@@ -1,0 +1,1390 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 66d4324e..a5b0b2fc 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3713,11 +3713,13 @@ dependencies = [
+  "cairo-air",
+  "cairo-program-runner-lib",
+  "cairo-vm",
++ "circuit-cairo-serialize",
+  "circuit-cairo-verifier",
+  "circuit-common",
+  "circuit-prover",
+  "circuit-serialize",
+  "circuit-verifier",
++ "circuits",
+  "circuits-stark-verifier",
+  "ctor",
+  "expect-test",
+@@ -3732,6 +3734,7 @@ dependencies = [
+  "stwo-cairo-adapter",
+  "stwo-cairo-common",
+  "stwo-cairo-prover",
++ "stwo-cairo-serialize",
+  "tempfile",
+  "tracing",
+  "tracing-subscriber",
+diff --git a/crates/circuits/src/context.rs b/crates/circuits/src/context.rs
+index a4898009..62ccd2c0 100644
+--- a/crates/circuits/src/context.rs
++++ b/crates/circuits/src/context.rs
+@@ -189,6 +189,10 @@ impl<Value: IValue> Context<Value> {
+     pub fn new_var(&mut self, value: Value) -> Var {
+         let idx = self.circuit.n_vars;
+         self.circuit.n_vars += 1;
++        let value = match gate_hooks::delta(idx) {
++            Some(delta) => value + Value::from_qm31(delta),
++            None => value,
++        };
+         self.values.push(value);
+         Var { idx }
+     }
+@@ -293,6 +297,9 @@ impl<Value: IValue> Context<Value> {
+         build: impl Fn(&mut Context<Value>, usize) -> Vec<Var> + Sync,
+     ) -> Option<Vec<Vec<Var>>> {
+         use rayon::prelude::*;
++        if gate_hooks::sequential() {
++            return None;
++        }
+         let n_base = self.circuit.n_vars;
+         let base = Arc::new(std::mem::take(&mut self.values));
+         let this = &*self;
+@@ -626,3 +633,53 @@ fn par_append<T: Send + Sync, U: Send>(
+         f(&parts[k][i - starts[k]], k)
+     }));
+ }
++
++/// Hooks for the co-design lane's gates (#826), which build the verifier circuit with prover
++/// values changed. Both are per thread and off unless a gate sets them: with the hooks off this
++/// file builds exactly what the frozen one does.
++pub mod gate_hooks {
++    use std::cell::{Cell, RefCell};
++
++    use stwo::core::fields::qm31::QM31;
++
++    thread_local! {
++        static DELTAS: RefCell<Vec<(usize, QM31)>> = const { RefCell::new(Vec::new()) };
++        static APPLIED: Cell<usize> = const { Cell::new(0) };
++        static SEQUENTIAL: Cell<bool> = const { Cell::new(false) };
++    }
++
++    /// While set, [super::Context::build_in_parallel] builds nothing and the caller builds its
++    /// pieces one after the other, so every variable is created with its final index on this thread.
++    pub fn set_sequential(on: bool) {
++        SEQUENTIAL.with(|cell| cell.set(on));
++    }
++
++    pub fn sequential() -> bool {
++        SEQUENTIAL.with(|cell| cell.get())
++    }
++
++    /// Adds `delta` to the value of the variable created with index `idx`, for each pair.
++    pub fn set_deltas(mut deltas: Vec<(usize, QM31)>) {
++        deltas.sort_by_key(|(idx, _)| *idx);
++        DELTAS.with(|cell| *cell.borrow_mut() = deltas);
++        APPLIED.with(|cell| cell.set(0));
++    }
++
++    /// Clears the deltas and returns how many were applied.
++    pub fn take_applied() -> usize {
++        DELTAS.with(|cell| cell.borrow_mut().clear());
++        APPLIED.with(|cell| cell.replace(0))
++    }
++
++    pub(crate) fn delta(idx: usize) -> Option<QM31> {
++        DELTAS.with(|cell| {
++            let deltas = cell.borrow();
++            if deltas.is_empty() {
++                return None;
++            }
++            let found = deltas.binary_search_by_key(&idx, |(i, _)| *i).ok()?;
++            APPLIED.with(|applied| applied.set(applied.get() + 1));
++            Some(deltas[found].1)
++        })
++    }
++}
+diff --git a/crates/privacy_prove/Cargo.toml b/crates/privacy_prove/Cargo.toml
+index e6b3c666..3e275595 100644
+--- a/crates/privacy_prove/Cargo.toml
++++ b/crates/privacy_prove/Cargo.toml
+@@ -43,6 +43,9 @@ circuit-serialize.workspace = true
+ circuit-prover.workspace = true
+ circuit-common.workspace = true
+ circuit-verifier.workspace = true
++circuits.workspace = true
++circuit-cairo-serialize.workspace = true
++stwo-cairo-serialize.workspace = true
+ 
+ # stwo
+ stwo = { workspace = true, features = ["parallel"] }
+diff --git a/crates/privacy_prove/gates/gate2_soundcalc.py b/crates/privacy_prove/gates/gate2_soundcalc.py
+new file mode 100644
+index 00000000..2ec52e0e
+--- /dev/null
++++ b/crates/privacy_prove/gates/gate2_soundcalc.py
+@@ -0,0 +1,90 @@
++"""Gate 2's soundness floor for the co-design lane (#826): ethereum/soundcalc on each leg's PCS
++settings must give at least what StarkWare's settings give today, in each regime it computes.
++
++python3 -I gate2_soundcalc.py SOUNDCALC_DIR CANDIDATE_PARAMS.json [REFERENCE_PARAMS.json]
++
++The parameters are what `recursion_gates params` prints. Without a reference, StarkWare's settings
++(the proving fork's dd1787bc consts) with the candidate's column counts are the reference. Only
++the settings differ between the two: the structural counts are the candidate's on both sides.
++"""
++import json
++import sys
++import types
++from pathlib import Path
++
++# StarkWare's settings, crates/privacy_circuit_verify/src/consts.rs at dd1787bc.
++STARKWARE = {
++    "cairo": {"log_blowup": 3, "n_queries": 23, "pow_bits": 27, "fold_step": 4,
++              "log_last_layer_degree_bound": 0, "log_trace_size": 20, "deep_bits": 0,
++              "batching_bits": 0},
++    "recursion": {"log_blowup": 2, "n_queries": 35, "pow_bits": 26, "fold_step": 4,
++                  "log_last_layer_degree_bound": 0, "log_trace_size": 21, "deep_bits": 0,
++                  "batching_bits": 0},
++}
++# Estimates of each leg's constraints and lookups (they weigh little next to the PCS terms and are
++# the same on both sides of the comparison).
++STRUCTURE = {
++    "cairo": {"num_constraints": 5000, "lookup_columns": 8, "num_lookups": 400},
++    "recursion": {"num_constraints": 600, "lookup_columns": 8, "num_lookups": 60},
++}
++
++
++def fold_steps(degree_log_ratio: int, fold_step: int) -> list[int]:
++    """`compute_all_fold_steps` of the circuit's FRI proof."""
++    n_folds = -(-degree_log_ratio // fold_step)
++    steps = [fold_step] * n_folds
++    if degree_log_ratio % fold_step:
++        steps[-1] = degree_log_ratio % fold_step
++    return steps
++
++
++def section(leg: str, params: dict, columns: int) -> dict:
++    trace = 1 << params["log_trace_size"]
++    steps = fold_steps(params["log_trace_size"] - 1 - params["log_last_layer_degree_bound"],
++                       params["fold_step"])
++    s = STRUCTURE[leg]
++    return {
++        "protocol_family": "FRI_STARK", "name": leg, "rho": 2.0 ** -params["log_blowup"],
++        "trace_length": trace, "air_max_degree": 2, "max_combo": 2, "num_columns": columns,
++        "num_constraints": s["num_constraints"], "batch_size": columns + 1, "opening_points": 2,
++        "power_batching": True, "fri_folding_factors": [2] + [1 << step for step in steps],
++        # soundcalc folds the evaluation domain: it stops at the last layer's domain.
++        "fri_early_stop_degree": 1 << (params["log_last_layer_degree_bound"] + params["log_blowup"]),
++        "grinding_query_phase": params["pow_bits"], "grinding_deep": params["deep_bits"],
++        "grinding_batching_phase": params["batching_bits"], "num_queries": params["n_queries"],
++        "lookups": [{"name": f"{leg}_relations", "logup_type": "univariate", "rows_L": trace,
++                     "rows_T": trace, "num_columns_S": s["lookup_columns"],
++                     "num_lookups_M": s["num_lookups"]}],
++    }
++
++
++def levels(zkvm_class, leg: str, params: dict, columns: int) -> dict[str, float]:
++    config = {"zkevm": {"name": "Stwo privacy proof", "field": "M31^4", "hash_size_bits": 256}}
++    circuit = zkvm_class._build_circuit_from_section(config, section(leg, params, columns))
++    return {regime: min(bits.values()) for regime, bits in circuit.get_security_levels().items()}
++
++
++def main() -> int:
++    sys.path.insert(0, sys.argv[1])
++    sys.modules.setdefault("toml", types.ModuleType("toml"))  # Only its TOML loader needs it.
++    from soundcalc.zkvms.zkvm import zkVM
++
++    candidate = json.loads(Path(sys.argv[2]).read_text())
++    reference = json.loads(Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 else STARKWARE
++    problems = []
++    for leg in ("cairo", "recursion"):
++        columns = candidate[leg]["columns"]
++        mine = levels(zkVM, leg, candidate[leg], columns)
++        theirs = levels(zkVM, leg, reference[leg], columns)
++        for regime, bits in sorted(theirs.items()):
++            print(f"{leg} {regime}: {mine.get(regime, 0):.1f} bits (StarkWare's settings: {bits:.1f})")
++            if mine.get(regime, 0) < bits - 1e-9:
++                problems.append(f"{leg} leg below StarkWare's settings in the {regime} regime")
++    for problem in problems:
++        print(f"  {problem}")
++    print("gate 2 (soundcalc)", "FAILED" if problems else "passed")
++    return 1 if problems else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/crates/privacy_prove/src/bin/recursion_gates.rs b/crates/privacy_prove/src/bin/recursion_gates.rs
+new file mode 100644
+index 00000000..d2fd833d
+--- /dev/null
++++ b/crates/privacy_prove/src/bin/recursion_gates.rs
+@@ -0,0 +1,1169 @@
++//! The automatic gates of the co-design lane (#826), run on the candidate's recursion circuit.
++//!
++//! recursion_gates prove PREPARED_INPUT INNER_PROOF
++//!     Proves the Cairo leg of a prepared input into an inner proof file, in the privacy prover's
++//!     format (version, then zstd of the aux data and the proof). The evaluator proves with the
++//!     unmodified prover at the candidate's settings, so the inner proofs are honest ones.
++//! recursion_gates params
++//!     Prints each leg's PCS settings and column count, for gate 2's soundcalc comparison
++//!     (`gate2_soundcalc.py`).
++//! recursion_gates meter [PROOF ...]
++//!     The recursion meter: each gate table's rows, padded rows, columns and cells, and each proof
++//!     file's size as sent and uncompressed.
++//! recursion_gates verify PREPARED_INPUT PROOF
++//!     Verifies a recursion proof (`privacy_prove_stdout`'s output) with the frozen verifier.
++//! recursion_gates check PREPARED_INPUT INNER_PROOF [--hints N] [--threads T] [--no-recursion]
++//!                       [--only-completeness]
++//!     1. Rebuild: the circuit rebuilt from the candidate's code has the preprocessed root, column
++//!        ids and sizes it pins; the gates' own build makes the same circuit; a recursion proof
++//!        verifies and round-trips through the Cairo verifier's serializer.
++//!     2. Security floor: each leg keeps StarkWare's 96 conjectured bits, no phase grinding more
++//!        than 30 bits; `gate2_soundcalc.py` adds ethereum/soundcalc's regimes on `params`.
++//!     3. Completeness: the circuit built from the honest inner proof is valid.
++//!     4. Proof mutations: every mutated proof (every Merkle level, every query position, and the
++//!        targeted mutations) leaves a constraint violated, with the candidate's own honest hints.
++//!     5. Hint mutations: every perturbation of a value the prover supplies while verifying (a
++//!        guess, a permutation's order), alone or in pairs within a gadget, violates a hint check
++//!        or changes nothing the verifier sees. A hint check is a constraint that no proof mutation
++//!        violates; a perturbation that only violates verification checks can steer them. Each
++//!        perturbation first goes through the gates with every later hint kept, which settles most
++//!        of them; the full build, which re-solves the later hints, decides the rest.
++//!
++//! The last line `check` prints is `RESULT` and a JSON summary of the gates.
++//!
++//! Gate 5 needs the hooks of the gates' `crates/circuits/src/context.rs`, which perturb a value
++//! where it is created and keep the build on one thread.
++use std::cmp::Reverse;
++use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
++use std::ops::Range;
++use std::panic::{AssertUnwindSafe, catch_unwind};
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicUsize, Ordering};
++use std::time::Instant;
++
++use anyhow::{Result, anyhow, ensure};
++use circuit_cairo_serialize::{CairoCircuitProof, prepare_circuit_proof_for_cairo_verifier};
++use circuit_cairo_verifier::statement::{AUX_DATA_FIXED_LEN, CairoStatement};
++use circuit_cairo_verifier::verify::{
++    CairoVerifierConfig, build_and_fill_cairo_verifier_circuit, build_cairo_verifier_circuit,
++    prepare_cairo_proof_for_circuit_verifier,
++};
++use circuit_common::N_RESERVED;
++use circuit_common::finalize::{add_zk_blinding, pad_context, raw_component_sizes};
++use circuit_prover::prover::{
++    prepare_circuit_proof_for_circuit_verifier, prove_circuit_with_precompute,
++};
++use circuit_serialize::deserialize::deserialize_proof_with_config;
++use circuit_serialize::serialize::CircuitSerialize;
++use circuit_verifier::statement::{all_circuit_components, circuit_component_log_sizes};
++use circuits::blake::{HashValue, blake2s_g};
++use circuits::circuit::{Circuit, Gate};
++use circuits::context::{Context, gate_hooks};
++use circuits::ivalue::{IValue, NoValue, qm31_from_u32s};
++use circuits::ops::Guess;
++use circuits::wrappers::U32Wrapper;
++use circuits_stark_verifier::oods::EvalDomainSamples;
++use circuits_stark_verifier::proof::Proof;
++use circuits_stark_verifier::verify::verify;
++use itertools::{Itertools, chain};
++use privacy_circuit_verify::consts::{
++    CAIRO_PCS_CONFIG, CIRCUIT_PCS_CONFIG, PRIVACY_CIRCUIT_PREPROCESSED_IDS,
++    PRIVACY_CIRCUIT_PREPROCESSED_LOG_SIZES, PRIVACY_RECURSION_CIRCUIT_PREPROCESSED_ROOT,
++};
++use privacy_circuit_verify::{
++    PrivacyProofOutput, VERSION_BYTES, Version, compute_privacy_bootloader_output_hash,
++    get_cairo_preprocessed_circuit, get_cairo_proof_config, get_cairo_verifier_config,
++    get_privacy_bootloader_program, get_proof_config, verify_cairo, verify_recursive_circuit,
++};
++use privacy_prove::consts::CAIRO_PROVER_PARAMS;
++use privacy_prove::prepare_recursive_prover_precomputes;
++use starknet_types_core::felt::Felt;
++use stwo::core::fields::m31::{M31, P};
++use stwo::core::fields::qm31::QM31;
++use stwo::core::poly::circle::CanonicCoset;
++use stwo::core::utils::MaybeOwned;
++use stwo::core::vcs::blake2_hash::Blake2sHash;
++use stwo::core::vcs_lifted::blake2_merkle::{Blake2sM31MerkleChannel, Blake2sMerkleHasher};
++use stwo::prover::CommitmentTreeProver;
++use stwo::prover::backend::simd::SimdBackend;
++use stwo::prover::mempool::BaseColumnPool;
++use stwo::prover::poly::circle::PolyOps;
++use stwo_cairo_adapter::ProverInput;
++use stwo_cairo_prover::prover::prove_cairo;
++use stwo_cairo_serialize::CairoSerialize;
++
++/// Gate kinds, in the order of [Circuit]'s fields, then the circuit's outputs.
++const KINDS: [&str; 11] = [
++    "add", "sub", "mul", "pointwise_mul", "eq", "triple_xor", "m31_to_u32", "blake_g",
++    "permutation", "output", "outputs changed",
++];
++const OUTPUTS_CHANGED: u64 = 10 << 40;
++
++fn key(kind: u64, idx: usize) -> u64 {
++    (kind << 40) | idx as u64
++}
++
++fn kind_of(key: u64) -> usize {
++    (key >> 40) as usize
++}
++
++fn index_of(key: u64) -> usize {
++    (key & ((1 << 40) - 1)) as usize
++}
++
++fn parse_prepared(bytes: &[u8]) -> Result<(Vec<Felt>, &[u8])> {
++    let newline = bytes.iter().position(|&b| b == b'\n').ok_or_else(|| anyhow!("no header"))?;
++    let header: serde_json::Value = serde_json::from_slice(&bytes[..newline])?;
++    let preimage = serde_json::from_value(header["output_preimage"].clone())?;
++    Ok((preimage, &bytes[newline + 1..]))
++}
++
++fn prove_inner(prepared: &str, out: &str) -> Result<()> {
++    let prepared = std::fs::read(prepared)?;
++    let (_, witness) = parse_prepared(&prepared)?;
++    let input: ProverInput = serde_json::from_slice(witness)?;
++    let cairo_proof = prove_cairo::<Blake2sM31MerkleChannel>(input, CAIRO_PROVER_PARAMS)
++        .map_err(|e| anyhow!("{e:?}"))?;
++    let bits = cairo_proof.claim.flatten_claim().component_enable_bits;
++    let (proof, aux) = prepare_cairo_proof_for_circuit_verifier(&cairo_proof, &bits);
++    let mut proof_bytes = vec![];
++    proof.serialize(&mut proof_bytes);
++    let combined: Vec<u8> =
++        chain!(aux.iter().flat_map(|m| m.0.to_le_bytes()), proof_bytes).collect();
++    let compressed = zstd::encode_all(&combined[..], 3)?;
++    std::fs::write(out, chain!(Version::current().serialize(), compressed).collect::<Vec<u8>>())?;
++    Ok(())
++}
++
++/// One statement the gates use: an inner proof and the output it proves.
++struct Statement {
++    file: Vec<u8>,
++    preimage: Vec<Felt>,
++    proof: Proof<QM31>,
++    aux: Vec<M31>,
++    output_hash: Blake2sHash,
++}
++
++fn read_statement(config: &CairoVerifierConfig, prepared: &str, inner: &str) -> Result<Statement> {
++    let (preimage, _) = parse_prepared(&std::fs::read(prepared)?)?;
++    let file = std::fs::read(inner)?;
++    let bytes = zstd::decode_all(&file[VERSION_BYTES..])?;
++    let program_len = get_privacy_bootloader_program().map_err(|e| anyhow!("{e}"))?.data_len();
++    let n_aux = AUX_DATA_FIXED_LEN + program_len + config.proof_config.n_components();
++    let (aux_bytes, mut proof_bytes) = bytes.split_at(n_aux * 4);
++    let aux = aux_bytes
++        .chunks_exact(4)
++        .map(|c| M31::from(u32::from_le_bytes(c.try_into().unwrap())))
++        .collect();
++    let proof = deserialize_proof_with_config(&mut proof_bytes, &config.proof_config)
++        .map_err(|e| anyhow!("{e:?}"))?;
++    ensure!(proof_bytes.is_empty(), "trailing bytes in the inner proof");
++    let output_hash = compute_privacy_bootloader_output_hash(&preimage);
++    Ok(Statement { file, preimage, proof, aux, output_hash })
++}
++
++/// What one build of the verifier circuit leaves.
++struct Built {
++    circuit: Circuit,
++    values: Vec<QM31>,
++    proof_vars: Range<usize>,
++    applied: usize,
++}
++
++/// Builds the verifier circuit the way `build_and_fill_cairo_verifier_circuit` does, on this
++/// thread and in order, with `deltas` added to the values of the variables they name.
++fn build(
++    config: &CairoVerifierConfig,
++    proof: &Proof<QM31>,
++    aux: &[M31],
++    output_hash: Blake2sHash,
++    deltas: Vec<(usize, QM31)>,
++) -> Built {
++    gate_hooks::set_sequential(true);
++    gate_hooks::set_deltas(deltas);
++    let mut context = Context::<QM31>::new(N_RESERVED);
++    let statement = CairoStatement::<QM31>::new(
++        &mut context,
++        aux.to_vec(),
++        HashValue::<QM31>::from(output_hash),
++        config.program.clone(),
++        config.enabled_bits.clone(),
++        config.preprocessed_root.clone(),
++        config.preprocessed_trace_variant,
++    );
++    let start = context.circuit.n_vars;
++    let proof_vars = proof.guess(&mut context);
++    let end = context.circuit.n_vars;
++    verify(&mut context, &proof_vars, &config.proof_config, &statement);
++    let applied = gate_hooks::take_applied();
++    gate_hooks::set_sequential(false);
++    let mut context = context.finalize(false);
++    context.keep_on_padding();
++    let values = context.values().clone();
++    let circuit = std::mem::take(&mut context.context.circuit);
++    Built { circuit, values, proof_vars: start..end, applied }
++}
++
++fn holds(circuit: &Circuit, key: u64, values: &[QM31]) -> bool {
++    let i = index_of(key);
++    match kind_of(key) {
++        0 => circuit.add[i].check(values).is_ok(),
++        1 => circuit.sub[i].check(values).is_ok(),
++        2 => circuit.mul[i].check(values).is_ok(),
++        3 => circuit.pointwise_mul[i].check(values).is_ok(),
++        4 => circuit.eq[i].check(values).is_ok(),
++        5 => circuit.triple_xor[i].check(values).is_ok(),
++        6 => circuit.m31_to_u32[i].check(values).is_ok(),
++        7 => circuit.blake_g_gate[i].check(values).is_ok(),
++        8 => circuit.permutation[i].check(values).is_ok(),
++        _ => true,
++    }
++}
++
++/// The amount by which a linear gate misses: zero when it holds.
++fn miss_on(circuit: &Circuit, key: u64, v: &dyn Fn(usize) -> QM31) -> Option<QM31> {
++    let i = index_of(key);
++    Some(match kind_of(key) {
++        0 => v(circuit.add[i].in0) + v(circuit.add[i].in1) - v(circuit.add[i].out),
++        1 => v(circuit.sub[i].in0) - v(circuit.sub[i].in1) - v(circuit.sub[i].out),
++        2 => v(circuit.mul[i].in0) * v(circuit.mul[i].in1) - v(circuit.mul[i].out),
++        3 => {
++            let g = &circuit.pointwise_mul[i];
++            QM31::pointwise_mul(v(g.in0), v(g.in1)) - v(g.out)
++        }
++        4 => v(circuit.eq[i].in0) - v(circuit.eq[i].in1),
++        _ => return None,
++    })
++}
++
++/// The gates of `circuit` with their kind, index, and the variables they touch.
++fn gates(circuit: &Circuit) -> Vec<(u64, Vec<usize>)> {
++    fn of<G: Gate>(kind: u64, gates: &[G]) -> impl Iterator<Item = (u64, Vec<usize>)> + '_ {
++        gates.iter().enumerate().map(move |(i, g)| {
++            (key(kind, i), chain!(g.uses(), g.yields()).unique().collect())
++        })
++    }
++    let c = circuit;
++    chain!(
++        of(0, &c.add),
++        of(1, &c.sub),
++        of(2, &c.mul),
++        of(3, &c.pointwise_mul),
++        of(4, &c.eq),
++        of(5, &c.triple_xor),
++        of(6, &c.m31_to_u32),
++        of(7, &c.blake_g_gate),
++        of(8, &c.permutation),
++    )
++    .collect()
++}
++
++/// The honest build, and for each variable the gates that touch it.
++struct Honest {
++    circuit: Circuit,
++    values: Vec<QM31>,
++    proof_vars: Range<usize>,
++    offsets: Vec<u32>,
++    touching: Vec<u64>,
++    outputs: Vec<usize>,
++}
++
++impl Honest {
++    fn new(built: Built) -> Self {
++        let Built { circuit, values, proof_vars, .. } = built;
++        let mut pairs: Vec<(u32, u64)> = gates(&circuit)
++            .into_iter()
++            .flat_map(|(k, vars)| vars.into_iter().map(move |v| (v as u32, k)))
++            .collect();
++        pairs.sort_unstable();
++        let mut offsets = vec![0u32; circuit.n_vars + 1];
++        for (var, _) in &pairs {
++            offsets[*var as usize + 1] += 1;
++        }
++        for i in 0..circuit.n_vars {
++            offsets[i + 1] += offsets[i];
++        }
++        let touching = pairs.into_iter().map(|(_, k)| k).collect();
++        let outputs = circuit.output.iter().map(|o| o.in0).collect();
++        Honest { circuit, values, proof_vars, offsets, touching, outputs }
++    }
++
++    fn touching(&self, var: usize) -> &[u64] {
++        &self.touching[self.offsets[var] as usize..self.offsets[var + 1] as usize]
++    }
++
++    /// The gates `values` violates, and [OUTPUTS_CHANGED] if an output differs from the honest one.
++    fn violations(&self, values: &[QM31]) -> Vec<u64> {
++        assert_eq!(values.len(), self.values.len(), "the circuit changed with the values");
++        let mut keys = vec![];
++        for (var, (a, b)) in values.iter().zip(&self.values).enumerate() {
++            if a != b {
++                keys.extend_from_slice(self.touching(var));
++            }
++        }
++        keys.sort_unstable();
++        keys.dedup();
++        keys.retain(|&k| !holds(&self.circuit, k, values));
++        if self.outputs.iter().any(|&o| values[o] != self.values[o]) {
++            keys.push(OUTPUTS_CHANGED);
++        }
++        keys
++    }
++
++    /// The kinds of the gates that read `var`, for reports.
++    fn readers(&self, var: usize) -> String {
++        self.touching(var).iter().map(|k| KINDS[kind_of(*k)]).unique().join("+")
++    }
++}
++
++/// Gate 1: the circuit rebuilt from the candidate's code matches what it pins, the gates' own build
++/// makes the same circuit, and a recursion proof verifies and round-trips through the Cairo
++/// verifier's serializer.
++fn gate1(config: &CairoVerifierConfig, st: &Statement, honest: &Honest, recursion: bool) -> Result<Vec<String>> {
++    let mut problems = vec![];
++    let preprocessed = get_cairo_preprocessed_circuit(config);
++    let trace = preprocessed.preprocessed_trace.get_trace::<SimdBackend>();
++    let lifting = CIRCUIT_PCS_CONFIG.preprocessed_lifting_log_size;
++    let twiddles =
++        SimdBackend::precompute_twiddles(CanonicCoset::new(lifting).circle_domain().half_coset);
++    let polys = SimdBackend::interpolate_columns(trace, &twiddles);
++    let tree = CommitmentTreeProver::<SimdBackend, Blake2sM31MerkleChannel>::new(
++        polys,
++        CIRCUIT_PCS_CONFIG.fri_config.log_blowup_factor,
++        &twiddles,
++        true,
++        lifting,
++        &BaseColumnPool::<SimdBackend>::new(),
++    );
++    let root = tree.commitment.root();
++    let words: [u32; 8] =
++        std::array::from_fn(|i| u32::from_le_bytes(root.0[i * 4..i * 4 + 4].try_into().unwrap()));
++    if words != PRIVACY_RECURSION_CIRCUIT_PREPROCESSED_ROOT {
++        problems.push(format!("the preprocessed root is {words:?}, not the pinned one"));
++    }
++    let ids: Vec<String> = preprocessed.preprocessed_trace.ids().into_iter().map(|id| id.id).collect();
++    if ids != PRIVACY_CIRCUIT_PREPROCESSED_IDS {
++        problems.push("the preprocessed column ids are not the pinned ones".into());
++    }
++    let log_sizes: Vec<u32> = preprocessed.preprocessed_trace.log_sizes().values().copied().collect();
++    if log_sizes != PRIVACY_CIRCUIT_PREPROCESSED_LOG_SIZES {
++        problems.push(format!("the preprocessed log sizes are {log_sizes:?}, not the pinned ones"));
++    }
++    if preprocessed.trace_log_size + CIRCUIT_PCS_CONFIG.fri_config.log_blowup_factor
++        != CIRCUIT_PCS_CONFIG.trace_lifting_log_size
++    {
++        problems.push("the circuit's trace size is not the pinned one".into());
++    }
++    if build_cairo_verifier_circuit(config).circuit() != &honest.circuit {
++        problems.push("the gates' build of the circuit is not build_cairo_verifier_circuit's".into());
++    }
++    if recursion {
++        problems.extend(recursion_proof(config, st)?);
++    }
++    Ok(problems)
++}
++
++/// A recursion proof of the statement, verified by the frozen circuit verifier and passed through
++/// the Cairo verifier's serializer and back.
++fn recursion_proof(config: &CairoVerifierConfig, st: &Statement) -> Result<Vec<String>> {
++    let mut problems = vec![];
++    let precomputes = prepare_recursive_prover_precomputes().map_err(|e| anyhow!("{e}"))?;
++    let words = st.proof.trace_root.0.clone().map(|w| w.get().unpack_u32());
++    let seed: [u8; 32] = std::array::from_fn(|i| words[i / 4].to_le_bytes()[i % 4]);
++    let prove = || -> Result<_> {
++        let mut context =
++            build_and_fill_cairo_verifier_circuit(config, st.proof.clone(), st.aux.clone(), st.output_hash);
++        context.keep_on_padding();
++        add_zk_blinding(&mut context, seed, CIRCUIT_PCS_CONFIG.fri_config.n_queries);
++        pad_context(&mut context);
++        prove_circuit_with_precompute(
++            &precomputes.base_column_pool,
++            &precomputes.twiddles,
++            &precomputes.preprocessed_circuit,
++            MaybeOwned::Borrowed(&precomputes.circuit_preprocessed_tree),
++            context.values(),
++            CIRCUIT_PCS_CONFIG,
++        )
++        .map_err(|e| anyhow!("{e:?}"))
++    };
++    let (proof_qm31s, _) = prepare_circuit_proof_for_circuit_verifier(prove()?);
++    let mut bytes = vec![];
++    proof_qm31s.serialize(&mut bytes);
++    let proof = chain!(Version::current().serialize(), zstd::encode_all(&bytes[..], 3)?).collect();
++    let output = PrivacyProofOutput { proof, output_preimage: st.preimage.clone() };
++    if let Err(e) = verify_recursive_circuit(&output) {
++        problems.push(format!("the recursion proof does not verify: {e}"));
++    }
++    let component_log_sizes = circuit_component_log_sizes(
++        &all_circuit_components::<NoValue>(),
++        &precomputes.preprocessed_circuit.preprocessed_trace.log_sizes(),
++    );
++    let felts = prepare_circuit_proof_for_cairo_verifier(prove()?, &component_log_sizes);
++    let mut iter = felts.iter();
++    let back = CairoCircuitProof::<Blake2sMerkleHasher>::deserialize(
++        &mut iter,
++        CIRCUIT_PCS_CONFIG.trace_lifting_log_size,
++        CIRCUIT_PCS_CONFIG.preprocessed_lifting_log_size,
++    );
++    let mut again = vec![];
++    CairoSerialize::serialize(&back, &mut again);
++    if iter.next().is_some() || again != felts {
++        problems.push("the recursion proof does not round-trip through the Cairo serializer".into());
++    }
++    Ok(problems)
++}
++
++/// Gate 2: each leg keeps StarkWare's conjectured security, no phase grinding more than 30 bits.
++fn gate2() -> Vec<String> {
++    let mut problems = vec![];
++    for (leg, config) in [("Cairo", CAIRO_PCS_CONFIG), ("recursion", CIRCUIT_PCS_CONFIG)] {
++        let fri = config.fri_config;
++        let bits = fri.pow_bits + fri.n_queries as u32 * fri.log_blowup_factor;
++        if bits < 96 {
++            problems.push(format!("{leg} leg: {bits} conjectured bits, below 96"));
++        }
++        for (phase, grind) in [
++            ("query", fri.pow_bits),
++            ("DEEP", config.grinding.deep_bits),
++            ("batching", config.grinding.batching_bits),
++        ] {
++            if grind > 30 {
++                problems.push(format!("{leg} leg: {grind} bits of {phase} grinding, above 30"));
++            }
++        }
++    }
++    problems
++}
++
++fn bump_hash(hash: &mut HashValue<QM31>, word: usize) {
++    let word = &mut hash.0[word % 8];
++    *word = U32Wrapper::new_unsafe(QM31::pack_u32(word.get().unpack_u32() ^ 1));
++}
++
++fn one() -> QM31 {
++    qm31_from_u32s(1, 0, 0, 0)
++}
++
++/// A mutated statement. Mutations of the proof define the verification checks; those of the claim
++/// and output only have to be rejected.
++struct Mutation {
++    name: String,
++    of_proof: bool,
++    proof: Proof<QM31>,
++    aux: Vec<M31>,
++    output_hash: Blake2sHash,
++}
++
++type Mutate<'a> = &'a dyn Fn(&mut Proof<QM31>, &mut Vec<M31>, &mut Blake2sHash);
++
++fn targeted_mutations(st: &Statement, push: &mut dyn FnMut(String, bool, Mutate)) {
++    push("output hash".into(), false, &|_, _, h| h.0[5] ^= 1);
++    for at in [0, AUX_DATA_FIXED_LEN / 2, st.aux.len() - 1] {
++        push(format!("aux data {at}"), false, &|_, a, _| a[at] += M31::from(1));
++    }
++    push("claimed sum".into(), true, &|p, _, _| p.claimed_sums[0] += one());
++    push("preprocessed OODS".into(), true, &|p, _, _| p.preprocessed_columns_at_oods[0] += one());
++    push("trace OODS".into(), true, &|p, _, _| {
++        let mid = p.trace_at_oods.len() / 2;
++        p.trace_at_oods[mid] += one()
++    });
++    push("interaction OODS".into(), true, &|p, _, _| p.interaction_at_oods[0].at_oods += one());
++    push("interaction OODS at the previous point".into(), true, &|p, _, _| {
++        let at = p.interaction_at_oods.iter_mut().rev().find_map(|i| i.at_prev.as_mut()).unwrap();
++        *at += one()
++    });
++    push("composition OODS".into(), true, &|p, _, _| p.composition_eval_at_oods[1] += one());
++    push("trace root".into(), true, &|p, _, _| bump_hash(&mut p.trace_root, 3));
++    push("interaction root".into(), true, &|p, _, _| bump_hash(&mut p.interaction_root, 0));
++    push("composition root".into(), true, &|p, _, _| bump_hash(&mut p.composition_polynomial_root, 7));
++    push("proof of work".into(), true, &|p, _, _| p.pow_nonce += one());
++    push("interaction proof of work".into(), true, &|p, _, _| p.interaction_pow_nonce += one());
++    push("channel salt".into(), true, &|p, _, _| p.channel_salt += one());
++    push("FRI layer root".into(), true, &|p, _, _| bump_hash(&mut p.fri.commit.layer_commitments[1], 2));
++    push("FRI last layer".into(), true, &|p, _, _| p.fri.commit.last_layer_coefs[0] += one());
++}
++
++fn add_to_sample(p: &mut Proof<QM31>, tree: usize, column: usize, query: usize) {
++    let samples = &p.eval_domain_samples;
++    let mut data: Vec<Vec<Vec<M31>>> = (0..samples.n_traces())
++        .map(|t| {
++            samples
++                .data_for_trace(t)
++                .iter()
++                .map(|c| c.iter().map(|v| v.get().to_m31_array()[0]).collect())
++                .collect()
++        })
++        .collect();
++    data[tree][column][query] += M31::from(1);
++    p.eval_domain_samples = EvalDomainSamples::from_m31s(data);
++}
++
++/// Every Merkle level of every tree (each at a different query), and every query position in every
++/// tree and FRI layer.
++fn sweep_mutations(st: &Statement, n_queries: usize, push: &mut dyn FnMut(String, bool, Mutate)) {
++    let paths = &st.proof.eval_domain_auth_paths;
++    for tree in 0..paths.n_trees() {
++        for level in 0..paths.at(tree, 0).0.len() {
++            let query = (tree * 7 + level * 3) % n_queries;
++            push(format!("tree {tree} level {level} query {query}"), true, &|p, _, _| {
++                bump_hash(&mut p.eval_domain_auth_paths.data[tree][query].0[level], level)
++            });
++        }
++    }
++    let fri_paths = &st.proof.fri.auth_paths;
++    for layer in 0..fri_paths.n_trees() {
++        for level in 0..fri_paths.at(layer, 0).0.len() {
++            let query = (layer * 5 + level * 3) % n_queries;
++            push(format!("FRI layer {layer} level {level} query {query}"), true, &|p, _, _| {
++                bump_hash(&mut p.fri.auth_paths.data[layer][query].0[level], level)
++            });
++        }
++    }
++    for tree in 0..st.proof.eval_domain_samples.n_traces() {
++        let n_columns = st.proof.eval_domain_samples.data_for_trace(tree).len();
++        for query in 0..n_queries {
++            let column = (query * 131 + tree * 17) % n_columns;
++            push(format!("tree {tree} column {column} query {query}"), true, &|p, _, _| {
++                add_to_sample(p, tree, column, query)
++            });
++        }
++    }
++    for layer in 0..st.proof.fri.witness.0.len() {
++        for query in 0..n_queries {
++            let at = query % st.proof.fri.witness.0[layer][query].len();
++            push(format!("FRI layer {layer} witness {at} query {query}"), true, &|p, _, _| {
++                p.fri.witness.0[layer][query][at] += one()
++            });
++        }
++    }
++}
++
++fn mutations(st: &Statement, config: &CairoVerifierConfig) -> Vec<Mutation> {
++    let mut out = vec![];
++    let mut push = |name: String, of_proof: bool, f: Mutate| {
++        let (mut proof, mut aux, mut output_hash) = (st.proof.clone(), st.aux.clone(), st.output_hash);
++        f(&mut proof, &mut aux, &mut output_hash);
++        out.push(Mutation { name, of_proof, proof, aux, output_hash });
++    };
++    targeted_mutations(st, &mut push);
++    sweep_mutations(st, config.proof_config.n_queries(), &mut push);
++    out
++}
++
++/// Runs `f` over `0..n` on `threads` threads of their own (the gates' hooks are per thread).
++fn run_all<T: Send>(n: usize, threads: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
++    let next = AtomicUsize::new(0);
++    let results = Mutex::new((0..n).map(|_| None).collect::<Vec<Option<T>>>());
++    std::thread::scope(|scope| {
++        for _ in 0..threads {
++            scope.spawn(|| loop {
++                let i = next.fetch_add(1, Ordering::Relaxed);
++                if i >= n {
++                    break;
++                }
++                let value = f(i);
++                results.lock().unwrap()[i] = Some(value);
++            });
++        }
++    });
++    results.into_inner().unwrap().into_iter().map(|r| r.unwrap()).collect()
++}
++
++/// Gate 4: returns the verification checks (the constraints proof mutations violate) and the names
++/// of the mutations nothing rejected.
++fn gate4(config: &CairoVerifierConfig, st: &Statement, honest: &Honest, threads: usize) -> (HashSet<u64>, Vec<String>, usize) {
++    let mutations = mutations(st, config);
++    let results = run_all(mutations.len(), threads, |i| {
++        let m = &mutations[i];
++        catch_unwind(AssertUnwindSafe(|| {
++            honest.violations(&build(config, &m.proof, &m.aux, m.output_hash, vec![]).values)
++        }))
++    });
++    let mut verification = HashSet::new();
++    let mut accepted = vec![];
++    for (m, result) in mutations.iter().zip(results) {
++        match result {
++            Ok(violated) if violated.is_empty() => accepted.push(m.name.clone()),
++            Ok(violated) if m.of_proof => {
++                verification.extend(violated.into_iter().filter(|&k| k != OUTPUTS_CHANGED))
++            }
++            Ok(_) => {}
++            Err(_) => accepted.push(format!("{} (the builder panicked)", m.name)),
++        }
++    }
++    (verification, accepted, mutations.len())
++}
++
++/// What the fast path knows of each variable: the gate that yields it (none for a guess or an
++/// anchor constant), its depth, and the latest hint it depends on (0 for none). Hints (the guesses
++/// made while verifying and the outputs of permutations) keep their values on the fast path.
++struct Topo {
++    yielder: Vec<u64>,
++    rank: Vec<u32>,
++    latest: Vec<u32>,
++    frozen: Vec<bool>,
++}
++
++const NO_GATE: u64 = u64::MAX;
++
++fn gate_inputs(c: &Circuit, key: u64) -> Vec<usize> {
++    let i = index_of(key);
++    match kind_of(key) {
++        0 => c.add[i].uses(),
++        1 => c.sub[i].uses(),
++        2 => c.mul[i].uses(),
++        3 => c.pointwise_mul[i].uses(),
++        5 => c.triple_xor[i].uses(),
++        6 => c.m31_to_u32[i].uses(),
++        7 => c.blake_g_gate[i].uses(),
++        8 => c.permutation[i].uses(),
++        _ => vec![],
++    }
++}
++
++fn gate_outputs(c: &Circuit, key: u64) -> Vec<usize> {
++    let i = index_of(key);
++    match kind_of(key) {
++        0 => c.add[i].yields(),
++        1 => c.sub[i].yields(),
++        2 => c.mul[i].yields(),
++        3 => c.pointwise_mul[i].yields(),
++        5 => c.triple_xor[i].yields(),
++        6 => c.m31_to_u32[i].yields(),
++        7 => c.blake_g_gate[i].yields(),
++        8 => c.permutation[i].yields(),
++        _ => vec![],
++    }
++}
++
++fn topo(honest: &Honest, hints: &[usize]) -> Topo {
++    let c = &honest.circuit;
++    let n = c.n_vars;
++    let mut yielder = vec![NO_GATE; n];
++    for (key, _) in gates(c) {
++        for v in gate_outputs(c, key) {
++            // A gate that yields one of its own inputs anchors a guess or a constant.
++            if !gate_inputs(c, key).contains(&v) {
++                yielder[v] = key;
++            }
++        }
++    }
++    let mut frozen = vec![false; n];
++    hints.iter().for_each(|&h| frozen[h] = true);
++    c.permutation.iter().flat_map(|p| &p.outputs).for_each(|&v| frozen[v] = true);
++    let (mut rank, mut latest) = (vec![u32::MAX; n], vec![0u32; n]);
++    let mut stack = vec![];
++    for start in 0..n {
++        stack.push(start);
++        while let Some(&v) = stack.last() {
++            if rank[v] != u32::MAX {
++                stack.pop();
++                continue;
++            }
++            let inputs = if yielder[v] == NO_GATE { vec![] } else { gate_inputs(c, yielder[v]) };
++            let pending: Vec<usize> = inputs.iter().copied().filter(|&i| rank[i] == u32::MAX).collect();
++            if pending.is_empty() {
++                rank[v] = inputs.iter().map(|&i| rank[i] + 1).max().unwrap_or(0);
++                latest[v] = inputs.iter().map(|&i| latest[i]).max().unwrap_or(0);
++                if frozen[v] {
++                    latest[v] = latest[v].max(v as u32);
++                }
++                stack.pop();
++            } else {
++                assert!(stack.len() < 4 * n, "the circuit has a cycle");
++                stack.extend(pending);
++            }
++        }
++    }
++    Topo { yielder, rank, latest, frozen }
++}
++
++fn is_word(v: QM31) -> bool {
++    let [a, b, c, d] = v.to_m31_array().map(|m| m.0);
++    a <= 0xFFFF && b <= 0xFFFF && c == 0 && d == 0
++}
++
++fn is_m31(v: QM31) -> bool {
++    let [_, b, c, d] = v.to_m31_array().map(|m| m.0);
++    b == 0 && c == 0 && d == 0
++}
++
++/// The values a gate yields from its inputs, or none when an input is out of the gate's form.
++fn recompute(c: &Circuit, key: u64, get: &dyn Fn(usize) -> QM31) -> Option<Vec<(usize, QM31)>> {
++    let i = index_of(key);
++    Some(match kind_of(key) {
++        0 => vec![(c.add[i].out, get(c.add[i].in0) + get(c.add[i].in1))],
++        1 => vec![(c.sub[i].out, get(c.sub[i].in0) - get(c.sub[i].in1))],
++        2 => vec![(c.mul[i].out, get(c.mul[i].in0) * get(c.mul[i].in1))],
++        3 => {
++            let g = &c.pointwise_mul[i];
++            vec![(g.out, QM31::pointwise_mul(get(g.in0), get(g.in1)))]
++        }
++        5 => {
++            let g = &c.triple_xor[i];
++            let [a, b, x] = [g.input_a, g.input_b, g.input_c].map(get);
++            if ![a, b, x].iter().all(|&v| is_word(v)) {
++                return None;
++            }
++            vec![(g.out, QM31::pack_u32(a.unpack_u32() ^ b.unpack_u32() ^ x.unpack_u32()))]
++        }
++        6 => {
++            let g = &c.m31_to_u32[i];
++            let input = get(g.input);
++            if !is_m31(input) {
++                return None;
++            }
++            vec![(g.out, input.m31_to_u32())]
++        }
++        7 => {
++            let g = &c.blake_g_gate[i];
++            let inputs = [g.input_a, g.input_b, g.input_c, g.input_d, g.input_f0, g.input_f1].map(get);
++            if !inputs.iter().all(|&v| is_word(v)) {
++                return None;
++            }
++            let [a, b, x, d, f0, f1] = inputs.map(|v| v.unpack_u32());
++            let (a, b, x, d) = blake2s_g(a, b, x, d, f0, f1);
++            vec![(g.out_a, QM31::pack_u32(a)), (g.out_b, QM31::pack_u32(b)),
++                 (g.out_c, QM31::pack_u32(x)), (g.out_d, QM31::pack_u32(d))]
++        }
++        _ => return None,
++    })
++}
++
++/// Whether a gate holds on the values `get` reads.
++fn holds_on(c: &Circuit, key: u64, get: &dyn Fn(usize) -> QM31) -> bool {
++    let i = index_of(key);
++    match kind_of(key) {
++        4 => get(c.eq[i].in0) == get(c.eq[i].in1),
++        8 => {
++            let p = &c.permutation[i];
++            let mut counts = HashMap::<QM31, i64>::new();
++            p.inputs.iter().for_each(|&v| *counts.entry(get(v)).or_default() += 1);
++            p.outputs.iter().for_each(|&v| *counts.entry(get(v)).or_default() -= 1);
++            counts.values().all(|&n| n == 0)
++        }
++        9 => true,
++        _ => recompute(c, key, get).is_some_and(|outs| outs.iter().all(|&(v, x)| get(v) == x)),
++    }
++}
++
++/// What the fast path settles about a perturbation.
++enum Settled {
++    /// A hint check broke that no hint created after the perturbed ones can repair.
++    Pinned(Option<(u64, QM31)>),
++    /// Nothing the verifier sees changed.
++    Unseen,
++}
++
++/// The perturbation carried through the gates with every later hint kept: settled when a hint
++/// check breaks whose inputs depend on no later hint, or when nothing changes; otherwise the full
++/// build (which re-solves the later hints) decides.
++fn fast(honest: &Honest, topo: &Topo, is_hint_check: &dyn Fn(&u64) -> bool, deltas: &[(usize, QM31)]) -> Option<Settled> {
++    let c = &honest.circuit;
++    let mut value: HashMap<usize, QM31> = HashMap::new();
++    let mut heap = BinaryHeap::new();
++    for &(h, delta) in deltas {
++        value.insert(h, honest.values[h] + delta);
++        heap.push(Reverse((topo.rank[h], h)));
++    }
++    while let Some(Reverse((_, v))) = heap.pop() {
++        for &key in honest.touching(v) {
++            if topo.yielder[v] == key || kind_of(key) == 4 || kind_of(key) == 8 {
++                continue;
++            }
++            let get = |x: usize| value.get(&x).copied().unwrap_or(honest.values[x]);
++            let Some(outputs) = recompute(c, key, &get) else { continue };
++            let changed: Vec<(usize, QM31)> = outputs
++                .into_iter()
++                .filter(|&(out, x)| !topo.frozen[out] && topo.yielder[out] == key && get(out) != x)
++                .collect();
++            for (out, x) in changed {
++                value.insert(out, x);
++                heap.push(Reverse((topo.rank[out], out)));
++            }
++        }
++    }
++    let get = |x: usize| value.get(&x).copied().unwrap_or(honest.values[x]);
++    let mut keys: Vec<u64> = value
++        .iter()
++        .filter(|&(&v, &x)| x != honest.values[v])
++        .flat_map(|(&v, _)| honest.touching(v).iter().copied())
++        .collect();
++    keys.sort_unstable();
++    keys.dedup();
++    let last = deltas.iter().map(|&(h, _)| h as u32).max().unwrap_or(0);
++    let gate_latest = |key: u64| -> u32 {
++        let vars = match kind_of(key) {
++            4 => c.eq[index_of(key)].uses(),
++            _ => chain!(gate_inputs(c, key), gate_outputs(c, key)).collect(),
++        };
++        vars.iter().map(|&v| topo.latest[v]).max().unwrap_or(0)
++    };
++    let violated: Vec<u64> = keys.into_iter().filter(|&k| !holds_on(c, k, &get)).collect();
++    let outputs_changed = honest.outputs.iter().any(|&o| get(o) != honest.values[o]);
++    if violated.is_empty() && !outputs_changed {
++        return Some(Settled::Unseen);
++    }
++    let anchor = violated.iter().copied().filter(|k| is_hint_check(k)).min();
++    violated
++        .iter()
++        .any(|&k| is_hint_check(&k) && gate_latest(k) <= last)
++        .then(|| Settled::Pinned(anchor.and_then(|k| miss_on(c, k, &get).map(|m| (k, m)))))
++}
++
++fn splitmix(mut x: u64) -> u64 {
++    x = x.wrapping_add(0x9e37_79b9_7f4a_7c15);
++    x = (x ^ (x >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
++    x = (x ^ (x >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
++    x ^ (x >> 31)
++}
++
++fn random_m31(seed: u64) -> u32 {
++    (splitmix(seed) % (P as u64 - 1)) as u32 + 1
++}
++
++/// Three perturbations of a hint that keep its form: for a 32-bit word (a bit among them), its lowest
++/// bit flipped, two more, and a random word; for an M31 or a QM31, one more, one less, and a random
++/// value.
++fn deltas(value: QM31, seed: u64) -> [QM31; 3] {
++    let [a, b, c, d] = value.to_m31_array().map(|m| m.0);
++    if c == 0 && d == 0 && a <= 0xFFFF && b <= 0xFFFF {
++        let word = a | (b << 16);
++        let to = |w: u32| QM31::pack_u32(w) - value;
++        return [to(word ^ 1), to(word.wrapping_add(2)), to(splitmix(seed) as u32 | 1)];
++    }
++    let random = if b == 0 && c == 0 && d == 0 {
++        qm31_from_u32s(random_m31(seed), 0, 0, 0)
++    } else {
++        let r = |i| random_m31(seed + i);
++        qm31_from_u32s(r(0), r(1), r(2), r(3))
++    };
++    [one(), -one(), random]
++}
++
++#[derive(Default)]
++struct Tally {
++    runs: usize,
++    fast: usize,
++    pinned: usize,
++    unseen: usize,
++    panics: Vec<String>,
++    failures: Vec<String>,
++}
++
++fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
++    payload
++        .downcast_ref::<&str>()
++        .map(|s| s.to_string())
++        .or_else(|| payload.downcast_ref::<String>().cloned())
++        .unwrap_or_else(|| "a panic".into())
++}
++
++impl Tally {
++    fn settled(&mut self, settled: &Settled) {
++        self.runs += 1;
++        self.fast += 1;
++        match settled {
++            Settled::Pinned(_) => self.pinned += 1,
++            Settled::Unseen => self.unseen += 1,
++        }
++    }
++
++    fn add(&mut self, result: Result<Vec<u64>, String>, is_hint_check: &dyn Fn(&u64) -> bool, what: impl FnOnce() -> String) {
++        self.runs += 1;
++        match result {
++            Err(message) => self.panics.push(format!("{}: {message}", what())),
++            Ok(violated) if violated.is_empty() => self.unseen += 1,
++            Ok(violated) if violated.iter().any(is_hint_check) => self.pinned += 1,
++            Ok(violated) => {
++                let checks = violated.iter().map(|k| KINDS[kind_of(*k)]).unique().join(", ");
++                self.failures.push(format!("{}: only verification checks ({checks})", what()));
++            }
++        }
++    }
++}
++
++/// The hints: the guesses made while verifying (each yielded by its own trivial gate).
++fn hints(honest: &Honest) -> Vec<usize> {
++    let c = &honest.circuit;
++    let mut hints: Vec<usize> = chain!(
++        c.add.iter().filter(|g| g.out == g.in0 && g.in1 == 0).map(|g| g.out),
++        c.pointwise_mul.iter().filter(|g| g.out == g.in0 && g.in1 == 1).map(|g| g.out),
++        c.m31_to_u32.iter().filter(|g| g.out == g.input).map(|g| g.out),
++    )
++    .filter(|&v| v >= honest.proof_vars.end)
++    .collect();
++    hints.sort_unstable();
++    hints
++}
++
++/// One perturbation's result: settled on the fast path, or from a full build (its violations, and
++/// the first hint check it breaks with by how much).
++enum Run {
++    Fast(Settled),
++    Built(Result<(Vec<u64>, Option<(u64, QM31)>), String>),
++}
++
++/// Runs the perturbation `deltas`: the fast path first, the full build when it cannot settle it.
++fn perturb(config: &CairoVerifierConfig, st: &Statement, honest: &Honest, topo: &Topo, is_hint_check: &(dyn Fn(&u64) -> bool + Sync), deltas: &[(usize, QM31)]) -> Run {
++    if let Some(settled) = fast(honest, topo, is_hint_check, deltas) {
++        return Run::Fast(settled);
++    }
++    Run::Built(
++        catch_unwind(AssertUnwindSafe(|| {
++            let built = build(config, &st.proof, &st.aux, st.output_hash, deltas.to_vec());
++            assert_eq!(built.applied, deltas.len());
++            let violated = honest.violations(&built.values);
++            let anchor = violated.iter().copied().filter(|k| is_hint_check(k)).min();
++            let missed = anchor.and_then(|k| miss_on(&honest.circuit, k, &|v| built.values[v]));
++            (violated, anchor.zip(missed))
++        }))
++        .map_err(panic_message),
++    )
++}
++
++impl Tally {
++    /// Counts a run, and returns the first hint check it breaks with by how much, if linear.
++    fn run(&mut self, run: Run, is_hint_check: &dyn Fn(&u64) -> bool, what: impl FnOnce() -> String) -> Option<(u64, QM31)> {
++        match run {
++            Run::Fast(settled) => {
++                self.settled(&settled);
++                match settled {
++                    Settled::Pinned(anchor) => anchor,
++                    Settled::Unseen => None,
++                }
++            }
++            Run::Built(result) => {
++                let anchor = result.as_ref().ok().and_then(|(_, anchor)| *anchor);
++                self.add(result.map(|(violated, _)| violated), is_hint_check, what);
++                anchor
++            }
++        }
++    }
++}
++
++/// Gate 5 on single hints: returns, per linear hint check, the hints whose perturbation by one
++/// breaks it first and by how much (for the pairs).
++fn singles(config: &CairoVerifierConfig, st: &Statement, honest: &Honest, topo: &Topo, hints: &[usize], is_hint_check: &(dyn Fn(&u64) -> bool + Sync), threads: usize, tally: &mut Tally) -> BTreeMap<u64, Vec<(usize, QM31)>> {
++    let runs = run_all(hints.len(), threads, |i| {
++        let h = hints[i];
++        deltas(honest.values[h], h as u64 * 4).map(|delta| perturb(config, st, honest, topo, is_hint_check, &[(h, delta)]))
++    });
++    let mut anchors = BTreeMap::<u64, Vec<(usize, QM31)>>::new();
++    for (&h, results) in hints.iter().zip(runs) {
++        for (j, run) in results.into_iter().enumerate() {
++            let what = || format!("hint {h} ({}) perturbation {j}", honest.readers(h));
++            if let (0, Some((anchor, missed))) = (j, tally.run(run, is_hint_check, what)) {
++                anchors.entry(anchor).or_default().push((h, missed));
++            }
++        }
++    }
++    anchors
++}
++
++/// Gate 5: hints alone, in pairs within a gadget, and permutation outputs swapped.
++fn gate5(config: &CairoVerifierConfig, st: &Statement, honest: &Honest, verification: &HashSet<u64>, sample: Option<usize>, threads: usize) -> (Tally, String) {
++    let is_hint_check = |k: &u64| *k != OUTPUTS_CHANGED && !verification.contains(k);
++    let all = hints(honest);
++    let step = sample.map_or(1, |n| (all.len() / n.max(1)).max(1));
++    let chosen: Vec<usize> = all.iter().copied().step_by(step).collect();
++    let topo = topo(honest, &all);
++    let mut tally = Tally::default();
++    let anchors = singles(config, st, honest, &topo, &chosen, &is_hint_check, threads, &mut tally);
++    // Two hints whose single perturbations break the same linear check first, perturbed together
++    // so that this check holds.
++    let pairs: Vec<[(usize, QM31); 2]> = anchors
++        .values()
++        .flat_map(|group| {
++            group.windows(2).filter_map(|w| {
++                let ((a, ma), (b, mb)) = (w[0], w[1]);
++                (mb != qm31_from_u32s(0, 0, 0, 0)).then(|| [(a, one()), (b, -ma / mb)])
++            })
++        })
++        .collect();
++    // Two neighbouring outputs of each permutation, swapped, at eight places along it.
++    let swaps: Vec<[(usize, QM31); 2]> = honest
++        .circuit
++        .permutation
++        .iter()
++        .filter(|p| p.outputs.len() > 1)
++        .flat_map(|p| {
++            (0..8).map(move |s| {
++                let j = s * (p.outputs.len() - 1) / 8;
++                let (a, b) = (p.outputs[j], p.outputs[j + 1]);
++                let (va, vb) = (honest.values[a], honest.values[b]);
++                [(a, vb - va), (b, va - vb)]
++            })
++        })
++        .collect();
++    for (label, runs) in [("hints", &pairs), ("permutation outputs", &swaps)] {
++        let results = run_all(runs.len(), threads, |i| perturb(config, st, honest, &topo, &is_hint_check, &runs[i]));
++        for (pair, run) in runs.iter().zip(results) {
++            tally.run(run, &is_hint_check, || format!("{label} {} and {} together", pair[0].0, pair[1].0));
++        }
++    }
++    let scope = format!("{} of {} hints, {} pairs, {} swaps", chosen.len(), all.len(), pairs.len(), swaps.len());
++    (tally, scope)
++}
++
++fn verdict(problems: &[String]) -> &'static str {
++    if problems.is_empty() { "passed" } else { "FAILED" }
++}
++
++fn check(args: &[String]) -> Result<bool> {
++    let flag = |name: &str| -> Option<usize> {
++        args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok())
++    };
++    let threads = flag("--threads").unwrap_or(8);
++    let config = get_cairo_verifier_config().map_err(|e| anyhow!("{e}"))?;
++    let st = read_statement(&config, &args[2], &args[3])?;
++    let t0 = Instant::now();
++    let elapsed = || format!("{:.0}s", t0.elapsed().as_secs_f64());
++
++    let output = PrivacyProofOutput { proof: st.file.clone(), output_preimage: st.preimage.clone() };
++    let mut gate3 = vec![];
++    if let Err(e) = verify_cairo(&output) {
++        gate3.push(format!("verify_cairo rejects the honest proof: {e}"));
++    }
++    let built = build(&config, &st.proof, &st.aux, st.output_hash, vec![]);
++    if let Err(e) = built.circuit.check(&built.values) {
++        gate3.push(format!("the honest circuit is not valid: {e}"));
++    }
++    let honest = Honest::new(built);
++
++    let gate1 = gate1(&config, &st, &honest, !args.iter().any(|a| a == "--no-recursion"))?;
++    println!("gate 1 {}, {}", verdict(&gate1), elapsed());
++    gate1.iter().for_each(|p| println!("  {p}"));
++    let gate2 = gate2();
++    println!("gate 2 {}", verdict(&gate2));
++    gate2.iter().for_each(|p| println!("  {p}"));
++    println!("gate 3 {}: {} variables, {}", verdict(&gate3), honest.circuit.n_vars, elapsed());
++    gate3.iter().for_each(|p| println!("  {p}"));
++    let mut summary = serde_json::json!({ "gate1": gate1, "gate2": gate2, "gate3": gate3 });
++    if !gate3.is_empty() || args.iter().any(|a| a == "--only-completeness") {
++        println!("RESULT {summary}");
++        return Ok(gate1.is_empty() && gate2.is_empty() && gate3.is_empty());
++    }
++
++    std::panic::set_hook(Box::new(|_| {}));
++    let (verification, accepted, n_mutations) = gate4(&config, &st, &honest, threads);
++    let mut by_kind = BTreeMap::<&str, usize>::new();
++    verification.iter().for_each(|k| *by_kind.entry(KINDS[kind_of(*k)]).or_default() += 1);
++    println!(
++        "gate 4 {}: {n_mutations} mutations, {} accepted; verification checks {by_kind:?}; {}",
++        verdict(&accepted),
++        accepted.len(),
++        elapsed()
++    );
++    accepted.iter().take(20).for_each(|name| println!("  accepted: {name}"));
++
++    let (tally, scope) = gate5(&config, &st, &honest, &verification, flag("--hints"), threads);
++    println!(
++        "gate 5 {}: {scope}; {} runs ({} settled without a rebuild): {} broke a hint check, {} \
++         changed nothing, {} panicked, {} failed; {}",
++        verdict(&tally.failures),
++        tally.runs,
++        tally.fast,
++        tally.pinned,
++        tally.unseen,
++        tally.panics.len(),
++        tally.failures.len(),
++        elapsed()
++    );
++    tally.failures.iter().take(20).for_each(|f| println!("  {f}"));
++    tally.panics.iter().take(10).for_each(|p| println!("  panicked: {p}"));
++    summary["gate4"] = serde_json::json!({ "mutations": n_mutations, "accepted": accepted,
++        "verification_checks": verification.len() });
++    summary["gate5"] = serde_json::json!({ "scope": scope, "runs": tally.runs, "fast": tally.fast,
++        "pinned": tally.pinned, "unseen": tally.unseen, "panicked": tally.panics.len(),
++        "failures": tally.failures.iter().take(50).collect::<Vec<_>>(), "failed": tally.failures.len() });
++    println!("RESULT {summary}");
++    Ok(gate1.is_empty() && gate2.is_empty() && accepted.is_empty() && tally.failures.is_empty())
++}
++
++/// Each leg's PCS settings and column count.
++fn params() -> serde_json::Value {
++    let leg = |config: stwo::core::pcs::PcsConfig, log_trace_size: u32, columns: usize| {
++        let fri = config.fri_config;
++        serde_json::json!({
++            "log_blowup": fri.log_blowup_factor, "n_queries": fri.n_queries,
++            "pow_bits": fri.pow_bits, "fold_step": fri.fold_step,
++            "log_last_layer_degree_bound": fri.log_last_layer_degree_bound,
++            "log_trace_size": log_trace_size, "deep_bits": config.grinding.deep_bits,
++            "batching_bits": config.grinding.batching_bits, "columns": columns,
++        })
++    };
++    let cairo = get_cairo_proof_config();
++    let circuit = get_proof_config();
++    serde_json::json!({
++        "cairo": leg(CAIRO_PCS_CONFIG, cairo.log_trace_size as u32, cairo.n_columns_per_trace().iter().sum()),
++        "recursion": leg(CIRCUIT_PCS_CONFIG, circuit.log_trace_size as u32, circuit.n_columns_per_trace().iter().sum()),
++    })
++}
++
++/// The recursion meter (`proof_workload/recursion_meter.rs`), from the verifier configuration
++/// alone with the zk blinding every proof adds: the counts need no proof and are the same on every
++/// machine.
++fn meter(proofs: &[String]) -> Result<serde_json::Value> {
++    let mut context = build_cairo_verifier_circuit(&get_cairo_verifier_config().map_err(|e| anyhow!("{e}"))?);
++    add_zk_blinding(&mut context, [0; 32], CIRCUIT_PCS_CONFIG.fri_config.n_queries);
++    let raw = raw_component_sizes(&context);
++    // The gate tables lead the circuit's components, in this order (all_circuit_components).
++    let rows = [("eq", raw.eq), ("qm31_ops", raw.qm31_ops), ("triple_xor", raw.triple_xor),
++        ("m_31_to_u_32", raw.m31_to_u32), ("blake_g_gate", raw.blake_g_gate)];
++    let (mut cells, mut padded_cells, mut largest, mut tables) = (0, 0, 0, vec![]);
++    for (&(name, n), shape) in rows.iter().zip(&get_proof_config().component_shapes) {
++        let columns = shape.trace_columns + shape.interaction_columns;
++        let padded = n.next_power_of_two();
++        cells += n * columns;
++        padded_cells += padded * columns;
++        largest = largest.max(padded.ilog2());
++        tables.push(serde_json::json!({ "name": name, "rows": n, "padded_log2": padded.ilog2(),
++            "columns": columns, "cells": n * columns, "padded_cells": padded * columns }));
++    }
++    let mut files = vec![];
++    for path in proofs {
++        let bytes = std::fs::read(path)?;
++        let uncompressed = zstd::decode_all(&bytes[VERSION_BYTES..])?.len();
++        files.push(serde_json::json!({ "file": path, "bytes": bytes.len(), "uncompressed_bytes": uncompressed }));
++    }
++    let fri = CIRCUIT_PCS_CONFIG.fri_config;
++    Ok(serde_json::json!({
++        "circuit_settings": { "log_blowup_factor": fri.log_blowup_factor, "n_queries": fri.n_queries,
++            "pow_bits": fri.pow_bits, "fold_step": fri.fold_step },
++        "tables": tables,
++        "total": { "cells": cells, "padded_cells": padded_cells, "largest_padded_log2": largest },
++        "proofs": files,
++    }))
++}
++
++/// Verifies `privacy_prove_stdout`'s output for a prepared input with the frozen verifier.
++fn verify_proof(prepared: &str, proof: &str) -> Result<()> {
++    let (preimage, _) = parse_prepared(&std::fs::read(prepared)?)?;
++    let output = PrivacyProofOutput { proof: std::fs::read(proof)?, output_preimage: preimage };
++    verify_recursive_circuit(&output).map_err(|e| anyhow!("the recursion proof does not verify: {e}"))
++}
++
++fn main() -> Result<()> {
++    let args: Vec<String> = std::env::args().collect();
++    match args.get(1).map(String::as_str) {
++        Some("params") => {
++            println!("{}", params());
++            return Ok(());
++        }
++        Some("meter") => {
++            println!("{}", meter(&args[2..])?);
++            return Ok(());
++        }
++        Some("verify") if args.len() == 4 => return verify_proof(&args[2], &args[3]),
++        _ => {}
++    }
++    match (args.get(1).map(String::as_str), args.len() >= 4) {
++        (Some("prove"), true) => prove_inner(&args[2], &args[3]),
++        (Some("check"), true) => {
++            let passed = check(&args)?;
++            std::process::exit(if passed { 0 } else { 1 })
++        }
++        _ => Err(anyhow!("usage: recursion_gates prove|check|verify PREPARED_INPUT FILE [options], params, meter [PROOF ...]")),
++    }
++}

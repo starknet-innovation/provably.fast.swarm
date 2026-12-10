@@ -1,0 +1,44 @@
+# A small complete challenge: the example tests/test_challenge_demo.py runs pvfast challenge demo
+# on, from start to end. Paths are relative to this file. The fields are explained in
+# rfcs/0003-challenge-toml.md.
+format = 1
+
+[challenge]
+id = "small-primes"
+title = "List the primes below 100"
+status = "proposed"
+note = "An example for the client's tests: a list of numbers, each checked to be a prime below 100, and the count of them."
+
+[brief]
+file = "brief.md"
+
+[rules]
+file = "rules.md"
+version = "1"
+effective = 2026-12-09
+record = "The longest list of distinct primes below 100 that the checker accepts is the record."
+verified_by = ["certified"]
+credit = { record = 1 }
+weekly_points = 1000
+daily_posts = 400
+
+[[rules.changes]]
+version = "1"
+effective = 2026-12-09
+summary = "The first rules."
+
+[[verifier]]
+kind = "certified"
+path = "verifier"
+# Run from this folder, offline.
+tests = "python3 -I -S -m unittest discover -s verifier/tests -t verifier"
+# Runs the checker on one submission, from this folder; {input} is its file.
+run = "python3 -I verifier/check.py {input}"
+
+[[sample]]
+file = "samples/accepted.json"
+expect = "accepted"
+
+[[sample]]
+file = "samples/refused.json"
+expect = "refused"

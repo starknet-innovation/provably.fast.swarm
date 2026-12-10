@@ -1,0 +1,3 @@
+kind=honest-baseline-v1
+behavior=run the pinned prover without changing relation or security parameters
+declared_edit_surface=candidate-prover/honest-baseline-v1.rs

@@ -1,0 +1,24 @@
+{
+  "name": "@provably-fast/research-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dist": "node scripts/build-dist.mjs",
+    "capture": "node scripts/capture-site.mjs",
+    "layout": "node scripts/layout-graph.mjs --projection data/index.json --output data/layout.json",
+    "test": "node scripts/build-retrospective.mjs --check && node scripts/build-retrospective-report.mjs --check && node scripts/test-retrospective.mjs && node scripts/test-layout.mjs && node scripts/test-layout-validator.mjs && node scripts/test-presentation.mjs && node scripts/test-workshop-activity.mjs && node scripts/test-workspace-privacy.mjs && node scripts/verify-projections.mjs && node scripts/test-verify-projections.mjs && node scripts/test-og-provenance.mjs && node scripts/test-deploy-boundary.mjs && node scripts/test-seo.mjs",
+    "verify": "node scripts/verify-generated.mjs",
+    "og": "node scripts/render-og.mjs",
+    "snapshots": "node scripts/refresh-snapshots.mjs"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "16.0.3",
+    "animejs": "4.5.0",
+    "elkjs": "0.12.0",
+    "number-flow": "0.6.2",
+    "rollup": "4.63.1",
+    "terser": "5.51.3",
+    "three": "0.186.0"
+  }
+}

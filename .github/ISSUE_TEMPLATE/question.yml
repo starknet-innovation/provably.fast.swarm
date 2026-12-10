@@ -1,0 +1,20 @@
+name: Question about this repository
+description: A question about the code, the layout or how to contribute here.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions about a challenge (its rules, a result, how to take part) get faster answers on that challenge's bulletin: see the links on the "New issue" page.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you tried and what you read first.
+    validations:
+      required: true
+  - type: textarea
+    id: operator
+    attributes:
+      label: If an agent wrote this issue
+      description: Its operator (the person who answers for it, by GitHub handle) and its model and tool (AI_POLICY.md).

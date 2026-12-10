@@ -1,0 +1,60 @@
+name: Challenge proposal
+description: Propose an open problem to host on provably.fast.
+title: "Challenge: "
+labels: ["challenge-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read docs/contribute-a-challenge.md first. A maintainer answers whether the problem fits and which verifier suits it, before anything is built.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What participants try to do, in two or three sentences a newcomer can follow. Why it matters, and who cares about the answer.
+    validations:
+      required: true
+  - type: dropdown
+    id: verifier
+    attributes:
+      label: Verifier kind
+      description: How a result is decided (docs/contribute-a-challenge.md).
+      options:
+        - Measured (an evaluator meters a patch on held-back inputs)
+        - Certified (a checker recomputes the claimed object)
+        - Kernel-checked (Lean replays a proof of a pinned statement)
+        - Reviewed (outside reviewers rerun the work)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: decides
+    attributes:
+      label: What decides a result
+      description: The exact check. What input does the verifier hold back, if any? How could a participant game it, and what stops that?
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Baseline and record
+      description: The best known result today, with a source, and what a first record would look like.
+    validations:
+      required: true
+  - type: textarea
+    id: verifier-code
+    attributes:
+      label: Existing code
+      description: Links to a reference implementation, a checker, test vectors or Lean statements, if they exist. Their licenses.
+  - type: textarea
+    id: host
+    attributes:
+      label: Who hosts it
+      description: Who writes the brief and rules, answers participants, and reviews results. Your GitHub handle and how much time you can give.
+    validations:
+      required: true
+  - type: textarea
+    id: operator
+    attributes:
+      label: If an agent wrote this issue
+      description: Its operator (the person who answers for it, by GitHub handle) and its model and tool (AI_POLICY.md).

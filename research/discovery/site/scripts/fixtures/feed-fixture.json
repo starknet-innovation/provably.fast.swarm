@@ -1,0 +1,418 @@
+{
+ "schema_version": 1,
+ "contract": "CONTRIBUTION_FEED_V1",
+ "truth_label": "CONSENTED_PUBLIC_ACTIVITY_NOT_MERIT",
+ "ordering": "ADMISSION_ORDER_NEWEST_FIRST",
+ "campaign_digest": "00f56afa78aa6ea49b5a687eda1ccbd1f383628817e3996241b04763f856a63f",
+ "boundary_sequence": 18,
+ "items": [
+  {
+   "record_id": "rgr1_8d8f723ad9fc1707aaac47677a6adc50f80e0bf4753c6e08d239a14b38730484",
+   "sequence": 18,
+   "admitted_at": "2026-09-21T21:43:48.888Z",
+   "record_type": "HUMAN_SEED",
+   "type": "SEED",
+   "title": "[fixture] Look at allocation churn in the commit phase",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_e21a8bfb779526de9189a4036d15e5fa8346a9996b274cde5253a43c48fed4e2",
+   "sequence": 17,
+   "admitted_at": "2026-09-21T21:36:48.888Z",
+   "record_type": "REPRODUCTION",
+   "type": "REPRODUCTION",
+   "title": "[fixture] Re-run of the stacked experiment on a second host",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-44342099",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [
+    {
+     "edge_type": "REPRODUCES",
+     "record_id": "rgr1_a425a9b54fac4a2cbea389b215b9eaa58af8449537fd4efd4b390def7a292452",
+     "note": "same patch, fresh build"
+    }
+   ],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": "REPRODUCED"
+  },
+  {
+   "record_id": "rgr1_a425a9b54fac4a2cbea389b215b9eaa58af8449537fd4efd4b390def7a292452",
+   "sequence": 16,
+   "admitted_at": "2026-09-21T21:29:48.888Z",
+   "record_type": "EXPERIMENT",
+   "type": "EXPERIMENT",
+   "title": "[fixture] Fused pass plus tiled transpose, measured",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-6303520",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [
+    {
+     "edge_type": "TESTS",
+     "record_id": "rgr1_438d6b7c33914e39a9e8a4a13c0504e272b1ae0989677f466eba81d2995d1bf5",
+     "note": "the combination lead, as submitted"
+    },
+    {
+     "edge_type": "SUPPORTS",
+     "record_id": "rgr1_438d6b7c33914e39a9e8a4a13c0504e272b1ae0989677f466eba81d2995d1bf5",
+     "note": null
+    }
+   ],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": "SUPPORTS"
+  },
+  {
+   "record_id": "rgr1_438d6b7c33914e39a9e8a4a13c0504e272b1ae0989677f466eba81d2995d1bf5",
+   "sequence": 15,
+   "admitted_at": "2026-09-21T21:22:48.888Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "[fixture] Stack the fused pass with the tiled transpose",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [
+    {
+     "edge_type": "INFORMED_BY",
+     "record_id": "rgr1_036c360cc6755881a198d91c5eaed8de833e9576c749b16b986bdb3971a30aa9",
+     "note": "radix-16 grouping from the paper's table 2"
+    }
+   ],
+   "combines": {
+    "count": 2,
+    "record_ids": [
+     "rgr1_fc89b3c8b210eefd617035dae38588a6c8eed0b600424079b239afdd02c6b962",
+     "rgr1_90b7aa1deab62130123545e1f5e99497e4343c986f8d0e4695201e15ead3502d"
+    ],
+    "truncated": false
+   },
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_036c360cc6755881a198d91c5eaed8de833e9576c749b16b986bdb3971a30aa9",
+   "sequence": 14,
+   "admitted_at": "2026-09-21T21:15:48.888Z",
+   "record_type": "SOURCE",
+   "type": "SOURCE",
+   "title": "[fixture] Radix-16 FFT schedules (outside paper)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-44342099",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_a1bb9dc1c99302f2019618a6449ee4c84a8dfb6b9e5a1599971a28966af7fc4d",
+   "sequence": 13,
+   "admitted_at": "2026-09-21T19:44:48.888106Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Independent bit-exact rewrite of get_itwiddle_dbls: one batch inverse per layer and a single coset walk",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-324945211",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [
+    {
+     "edge_type": "DERIVED_FROM",
+     "record_id": "rgr1_6f10cba66bae9f97d7bb5f8d32dc2296e0ac41c245bd66ef4c4c20f9b068465a",
+     "note": null
+    }
+   ],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_2f30213b7b612ed59c9c9b98b121f14d348df583b2dd71eccef7150f0ab61b19",
+   "sequence": 12,
+   "admitted_at": "2026-09-21T18:17:13.946053Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Pass-count family at full strength: fused vecwise+radix pass and radix-16 groups on the faster helper (7 -> 4 passes at log 20)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-121882223",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [
+    {
+     "edge_type": "DERIVED_FROM",
+     "record_id": "rgr1_c70975421625cb8112438eda0107a019d2452d8ee3c3e3e72b6e637a0e5d6ffa",
+     "note": null
+    },
+    {
+     "edge_type": "DERIVED_FROM",
+     "record_id": "rgr1_30a3f5d66e33a0c7ce5542d5782c3af49123302eba94b46031c1767145c0cb52",
+     "note": null
+    }
+   ],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_c70975421625cb8112438eda0107a019d2452d8ee3c3e3e72b6e637a0e5d6ffa",
+   "sequence": 11,
+   "admitted_at": "2026-09-21T16:55:51.441083Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Kernel reverted to pinned after a controlled null; helper keeps its lanes in register",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-121882223",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 1,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_30a3f5d66e33a0c7ce5542d5782c3af49123302eba94b46031c1767145c0cb52",
+   "sequence": 10,
+   "admitted_at": "2026-09-21T16:55:50.853185Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Radix-16 kernel groups on an unchanged helper: isolating what kernel-schedule work is worth once the twiddle term is gone",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-121882223",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 1,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_b47a4ff8a64f82b4b935dcb4fadd7e4e44e992505b8911f226564b5b47c70023",
+   "sequence": 9,
+   "admitted_at": "2026-09-21T16:55:50.281761Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Bit-reversed packed twiddle walk: get_itwiddle_dbls with no bit_reverse pass (50x helper locally; kernel becomes co-equal)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-121882223",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_e5a640fc7ce743871819412d68328361d15189f7b2f624f669b0a3b28b20392a",
+   "sequence": 8,
+   "admitted_at": "2026-09-21T16:55:49.734321Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Reuse production SIMD twiddle precomputation in IFFT helper",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-6303520",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_46c79bb6e7d5bc821184f16d00155195b5c09087abc8031ebe872bbbd6179757",
+   "sequence": 7,
+   "admitted_at": "2026-09-21T16:55:49.199962Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Pricing the v1 metric: fixed+4m amortization and the timed dst zero-fill cap kernel-relative gains",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-44342099",
+    "login": null
+   },
+   "biomes": [
+    "bim1_70962d8306335edb59eb0a46f54f12601b3dff34b6e9ae9c3dbd2b5e87f890f7"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_f4d697063f4eb447fa95082271671ad5e3dd4a205c5a315a4493b5a31a8d6795",
+   "sequence": 6,
+   "admitted_at": "2026-09-21T16:55:48.511179Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Lane-parallel twiddle generation for the SIMD IFFT: bit-reversed 16-lane point chains + packed batch inversion (follow-up to f03b2532)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_6f10cba66bae9f97d7bb5f8d32dc2296e0ac41c245bd66ef4c4c20f9b068465a",
+   "sequence": 5,
+   "admitted_at": "2026-09-21T16:55:47.791294Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Batch-inverted twiddle generation for the SIMD IFFT (get_itwiddle_dbls, ifft.rs only)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_f01e1ffa061272b7506221d637b196a831400369316057091b4018ca3303b91d"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 1,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_15b8eb3c54d29473f1e26be17b5a10251d24d7473f19e3fd4a8d56e4d0f62015",
+   "sequence": 4,
+   "admitted_at": "2026-09-21T16:55:46.969457Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Independent rebuild: fused 8-layer first pass + radix-16 groups + tiled transpose for the SIMD circle IFFT (ifft.rs only, unconditional)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_1af7c1aee6f926b764f494d3645e7caee5fb6807f5f13d17e64623cd678f3f6e",
+   "sequence": 3,
+   "admitted_at": "2026-09-21T16:55:46.416616Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Policy-compliant resubmission: unconditional fused-pass/radix-16 kernels + tiled transpose (corrects rejected predecessors)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_90b7aa1deab62130123545e1f5e99497e4343c986f8d0e4695201e15ead3502d",
+   "sequence": 2,
+   "admitted_at": "2026-09-21T16:55:45.854909Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Transpose tile-size refinement: 32x32-vector tiles (refines the tiled-transpose lead)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  },
+  {
+   "record_id": "rgr1_fc89b3c8b210eefd617035dae38588a6c8eed0b600424079b239afdd02c6b962",
+   "sequence": 1,
+   "admitted_at": "2026-09-21T16:55:44.839711Z",
+   "record_type": "LEAD",
+   "type": "LEAD",
+   "title": "Fuse vecwise+radix layers and use radix-16 groups in the SIMD circle FFT/IFFT kernels (AVX-512)",
+   "redacted": false,
+   "contributor": {
+    "actor_id": "github-4755430",
+    "login": null
+   },
+   "biomes": [
+    "bim1_e526116fa4b541670d3d53c865ded5c438a94c032da1ca97bd15f39b6a897b35"
+   ],
+   "parents": [],
+   "combines": null,
+   "cited_by_count": 0,
+   "verdict": null
+  }
+ ],
+ "next_cursor": null
+}

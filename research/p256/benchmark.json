@@ -1,0 +1,33 @@
+{
+  "schema": "provably.fast/p256-benchmark/1",
+  "note": "Data for the season's planning, not public copy.",
+  "baseline_commit": "0e49bee3c4a584365b005c6a92f201e3be4c4289",
+  "toolchain": {
+    "scarb": "scarb 2.18.0 (e6144df0f 2026-04-21)",
+    "snforge": "snforge 0.59.0",
+    "universal_sierra_compiler": "universal-sierra-compiler 2.9.1"
+  },
+  "host": "Darwin arm64",
+  "command": "python3 research/p256/scripts/benchmark.py --work DIR --offline",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction: an account deployed and its transaction set up, with and without __validate__",
+  "boundary": "__validate__ called through the account's dispatcher in a Starknet Foundry test, on an account deployed with its key and with the transaction's hash and signature cheated in: the call_contract syscall, the entry point reading its calldata (an empty Array<Call>), get_tx_info, reading the stored key (4 storage reads for P-256, 1 for the Stark curve), the account's decoding, the verification and the return. The gas is that test's Sierra gas minus the same test's without the call; hashing the transaction is outside it.",
+  "p256": {
+    "account": "p256_accounts::p256::P256Account",
+    "verifier": "p256_verify::verify::verify over Starknet's secp256r1 syscalls",
+    "signatures": 16,
+    "keys": 8,
+    "mean_validate_sierra_gas": 27564230,
+    "min_validate_sierra_gas": 27564230,
+    "max_validate_sierra_gas": 27564230
+  },
+  "stark": {
+    "account": "p256_accounts::stark::StarkAccount",
+    "verifier": "core::ecdsa::check_ecdsa_signature",
+    "signatures": 16,
+    "keys": 8,
+    "mean_validate_sierra_gas": 165585,
+    "min_validate_sierra_gas": 165585,
+    "max_validate_sierra_gas": 165585
+  },
+  "p256_over_stark": 166.5
+}

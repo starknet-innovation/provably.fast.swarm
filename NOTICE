@@ -1,0 +1,47 @@
+provably.fast
+Copyright 2026 Starknet Foundation
+
+The code is under the Apache License 2.0 (LICENSE).
+
+Other licenses in this repository:
+
+- The starks challenge's record (research/proven/mathematics/records.jsonl,
+  research/proven/mathematics/targets.json, research/proven/MATHEMATICS.md) is under Creative
+  Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/legalcode. Attribution: name starks.provably.fast,
+  name the authors and reviewers listed on each row you use, link the row, and say what you
+  changed.
+- Posts on the bulletin (proofs, files and reviews by participants) belong to their authors. The
+  record quotes and credits them; it does not relicense them.
+- The quantum.provably.fast kit (research/quantum/kit) and evaluator (research/quantum/evaluator)
+  are under the MIT License, as their package files say. The text is in research/quantum/LICENSE.
+  Circuits accepted on that site are MIT under its rules (research/discovery/site/data/rules/quantum.md).
+
+Names, logos and artwork that the Apache License 2.0 does not cover:
+
+The Apache License 2.0 grants no rights to trade names, trademarks or logos (its section 6). The
+files below are not licensed under it, and neither is the provably.fast name.
+
+- Logos of other organizations, each the mark of its owner, shown to credit or name them:
+  research/discovery/site/assets/logo-starknet-foundation.png,
+  research/discovery/site/assets/logo-starkware.png,
+  research/falcon/public/docs/logo-starknet-foundation.png,
+  research/falcon/public/docs/logo-starkware.png,
+  research/falcon/public/docs/logo-openzeppelin.svg,
+  research/proven/public/docs/antigravity-mark.svg,
+  research/proven/public/docs/kimi-mark.png,
+  and the GitHub mark drawn inline in the pages' HTML and in
+  research/discovery/thread-pages/worker.js.
+- The project's own mascot (a chihuahua) and artwork: the mascot, favicon, share-card and sky
+  images in research/discovery/site/assets/, research/falcon/public/docs/,
+  research/proven/public/docs/ and docs/assets/, and the images embedded in services/checks/card-assets.js. All
+  rights in them are reserved by the copyright holder.
+
+Third-party code:
+
+- services/checks/vendor/ holds a WebAssembly build of MicroPython, MIT License, with its Emscripten
+  runtime. Details in services/checks/vendor/LICENSE.
+- services/checks/card-assets.js holds letters rendered from the Inter typeface, which is under the
+  SIL Open Font License 1.1.
+- research/discovery/site/vendor/ holds the licenses of the packages bundled into the site's
+  scripts or used to build them. Details in research/discovery/site/vendor/THIRD_PARTY_NOTICES.md.

@@ -1,0 +1,2 @@
+- `ecdsa_secp256r1_sha256_test.json` is Wycheproof's file of that name, byte for byte, from https://github.com/C2SP/wycheproof/blob/d17cc89fa5c8f4f4d378b5385ebf75da5d0926c9/testvectors_v1/ecdsa_secp256r1_sha256_test.json (C2SP/wycheproof commit d17cc89fa5c8f4f4d378b5385ebf75da5d0926c9, SHA-256 182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332).
+- `p256_fixture.json` is the season's fixture, written by `../../../scripts/gen_tests.py`: a fixed key and its signature on the felt 'BENCH_MSG', which every scored patch must accept.

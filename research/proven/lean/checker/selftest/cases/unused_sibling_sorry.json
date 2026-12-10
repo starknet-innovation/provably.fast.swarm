@@ -1,0 +1,9 @@
+{
+ "source": "import MCAChallenge\nimport Helper\n\ntheorem two_le_double (n : ℕ) (h : 1 ≤ n) : 2 ≤ 2 * n := by omega\n",
+ "siblings": [
+  {
+   "name": "Helper.lean",
+   "source": "-- Never used by the file, and its warning is switched off.\nset_option warn.sorry false\n\ntheorem Helper.gap : (1 : Nat) = 2 := sorry\n"
+  }
+ ]
+}

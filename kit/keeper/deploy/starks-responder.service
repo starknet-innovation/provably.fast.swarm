@@ -1,0 +1,55 @@
+# One pass of the responder on duty (starks-responder.timer, every 5 minutes): answers new posts on
+# starks.provably.fast. The model key is stored once with: sudo set-api-key anthropic
+[Unit]
+Description=starks.provably.fast responder on duty
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/credstore.encrypted/anthropic
+
+[Service]
+Type=oneshot
+User=agents
+Group=agents
+LoadCredentialEncrypted=anthropic:/etc/credstore.encrypted/anthropic
+EnvironmentFile=@KEEPER_ENV_FILE@
+Environment=ANTHROPIC_CREDENTIAL_FILE=/run/starks-responder/anthropic
+Environment=RESPONDER_STATE=@KEEPER_STATE@
+Environment=STARKS_KIT=@KEEPER_HOME@/public/kit
+Environment=RESPONDER_LEAN_SPOOL=@KEEPER_SPOOL@
+StateDirectory=starks-responder
+StateDirectoryMode=0700
+RuntimeDirectory=starks-responder
+RuntimeDirectoryMode=0700
+# systemd hands an unprivileged service its credential through an ACL; a private 0600 copy lives in
+# RAM for one pass and goes away with the runtime directory.
+ExecStartPre=+/usr/bin/install -o agents -g agents -m 0600 ${CREDENTIALS_DIRECTORY}/anthropic /run/starks-responder/anthropic
+ExecStart=@KEEPER_HOME@/venv/bin/python -I @KEEPER_HOME@/release/bin/run.py tick
+WorkingDirectory=@KEEPER_HOME@
+TimeoutStartSec=20min
+Nice=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+# The Lean spool is root's: the keeper hands jobs to the runner in in/ and reads receipts in out/,
+# which only the runner writes.
+ReadWritePaths=@KEEPER_SPOOL@/in
+ProtectHome=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=

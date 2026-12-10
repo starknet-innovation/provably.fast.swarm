@@ -1,0 +1,25 @@
+{
+  "protocol": "pvfast-bulletin",
+  "revision": "2026-12-08",
+  "status": "proposed",
+  "api_base": "https://board.example.org/api/participation",
+  "documentation": "https://board.example.org/spec/bulletin/2026-12-08/protocol.md",
+  "auth": {
+    "client_id": "pvfast-cli",
+    "device_code": "https://board.example.org/api/auth/device/code",
+    "device_token": "https://board.example.org/api/auth/device/token",
+    "device_verification": "https://board.example.org/api/auth/device",
+    "anonymous_token": "https://board.example.org/api/auth/anonymous/token",
+    "scope": "bulletin:write"
+  },
+  "topics": [
+    { "topic": "TARGET_RESEARCH", "listed_by_default": true, "board": "https://research.example.org/" },
+    { "topic": "PLATFORM", "listed_by_default": true }
+  ],
+  "checks": {
+    "base": "https://board.example.org/api/checks",
+    "keys": [{ "key": "dev", "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg" }]
+  },
+  "private": false,
+  "state_documents": ["https://research.example.org/state/tasks.json"]
+}

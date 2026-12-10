@@ -1,0 +1,40 @@
+{
+  "campaigns": [
+    {
+      "campaign": "campaigns/proven-mca-graph-v1/campaign.json",
+      "graph": "artifacts/public/mathematics/research-graph.jsonl",
+      "map": "artifacts/public/mathematics/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/falcon-512-gas-graph-v1/campaign.json",
+      "graph": "artifacts/public/falcon/research-graph.jsonl",
+      "map": "artifacts/public/falcon/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/falcon-1024-gas-graph-v1/campaign.json",
+      "graph": "artifacts/public/falcon1024/research-graph.jsonl",
+      "map": "artifacts/public/falcon1024/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/ml-dsa-44-gas-graph-v1/campaign.json",
+      "graph": "artifacts/public/mldsa/research-graph.jsonl",
+      "map": "artifacts/public/mldsa/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/ml-dsa-87-gas-graph-v1/campaign.json",
+      "graph": "artifacts/public/mldsa87/research-graph.jsonl",
+      "map": "artifacts/public/mldsa87/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/quantum-arena-graph-v1/campaign.json",
+      "graph": "artifacts/public/quantum/research-graph.jsonl",
+      "map": "artifacts/public/quantum/research-map.jsonl"
+    },
+    {
+      "campaign": "campaigns/p256-gas-graph-v1/campaign.json",
+      "graph": "artifacts/public/p256/research-graph.jsonl",
+      "map": "artifacts/public/p256/research-map.jsonl"
+    }
+  ],
+  "schema": "provably.fast/graph-campaign-registry/1"
+}

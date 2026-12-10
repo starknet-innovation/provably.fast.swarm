@@ -1,0 +1,11 @@
+{
+  "comment": "Rules v2 of starks.provably.fast (30 October 2026): where a certified count still earns a record badge. A cell is a rate k/n and a gap (A - k)/n. Closed cells log new counts without a badge: the lower bound there already exceeds anything a proof of the targets needs. Rung 0 pays only for a count above 16 n, the one count that would refute the pinned statement at that n.",
+  "closed": [
+    { "rate": "1/2", "gap": "1/16", "since": "2026-10-30", "why": "523,806 h law and member counts past the field size (bp1_60b7d6c2)" },
+    { "rate": "1/4", "gap": "1/16", "since": "2026-10-30", "why": "244,894 (n/32) law (rgr1_543a1933)" }
+  ],
+  "saturated_per_n": 1000,
+  "refutation_only": [
+    { "rate": "1/2", "gap": "1/8", "above_per_n": 16, "why": "rung 0 of T3: only a count above 16 n refutes the pinned statement at its n" }
+  ]
+}

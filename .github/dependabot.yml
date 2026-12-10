@@ -1,0 +1,17 @@
+# Dependabot proposes updates to the GitHub Actions this repository pins by commit SHA.
+#
+# Only GitHub Actions is listed. An entry whose directory does not exist makes Dependabot report
+# an error, so add an ecosystem only once its manifest is in the tree.
+#
+# Cargo is not listed: Cargo.toml pins exact versions, and its bytes and Cargo.lock's are part of
+# the Stwo evaluator's identity, so a dependency update needs a new profile version, not a bot.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

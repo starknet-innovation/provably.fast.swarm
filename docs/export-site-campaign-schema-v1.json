@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://provably.fast/schemas/export-site-campaign-v1.json",
+  "title": "provably.fast static campaign evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "authorization",
+    "authorization_id",
+    "baseline",
+    "candidate",
+    "decisions"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "authorization": { "$ref": "#/$defs/digest" },
+    "authorization_id": { "type": "string", "minLength": 1 },
+    "baseline": { "type": "array", "items": { "$ref": "#/$defs/record" } },
+    "candidate": { "type": "array", "items": { "$ref": "#/$defs/record" } },
+    "decisions": { "type": "array", "items": { "$ref": "#/$defs/decision" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "digest_list": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/digest" }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "attestation",
+        "attempt",
+        "replay",
+        "attempt_status",
+        "replay_status",
+        "reason_code",
+        "elapsed_ns",
+        "profile",
+        "workload",
+        "verifier",
+        "candidate",
+        "executable",
+        "receipt",
+        "stdout",
+        "stderr",
+        "candidate_manifest",
+        "host_facts",
+        "host_facts_hex",
+        "host_facts_text",
+        "command",
+        "measurement_boundary",
+        "candidate_id",
+        "source",
+        "base_source",
+        "repository",
+        "revision",
+        "tree",
+        "toolchain",
+        "verification"
+      ],
+      "properties": {
+        "ordinal": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "attestation": { "$ref": "#/$defs/digest" },
+        "attempt": { "$ref": "#/$defs/digest" },
+        "replay": { "$ref": "#/$defs/digest" },
+        "attempt_status": {
+          "enum": ["COMPLETED", "REJECTED", "INFRASTRUCTURE_FAILED", "UNSUPPORTED"]
+        },
+        "replay_status": {
+          "enum": ["VALID", "REJECTED", "INFRASTRUCTURE_FAILED", "UNSUPPORTED", "STALE"]
+        },
+        "reason_code": { "type": ["string", "null"] },
+        "elapsed_ns": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "profile": { "$ref": "#/$defs/digest" },
+        "workload": { "$ref": "#/$defs/digest" },
+        "verifier": { "$ref": "#/$defs/digest" },
+        "candidate": { "$ref": "#/$defs/digest" },
+        "executable": { "$ref": "#/$defs/digest" },
+        "receipt": { "$ref": "#/$defs/digest" },
+        "stdout": { "$ref": "#/$defs/digest" },
+        "stderr": { "$ref": "#/$defs/digest" },
+        "candidate_manifest": { "$ref": "#/$defs/digest" },
+        "host_facts": { "$ref": "#/$defs/digest" },
+        "host_facts_hex": { "type": "string", "pattern": "^[0-9a-f]*$" },
+        "host_facts_text": { "type": ["string", "null"] },
+        "command": { "type": "string", "minLength": 1 },
+        "measurement_boundary": { "type": "string", "minLength": 1 },
+        "candidate_id": { "type": ["string", "null"] },
+        "source": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "base_source": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "repository": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "toolchain": { "type": "string", "minLength": 1 },
+        "verification": { "const": "VERIFIED" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline_median_ns", "candidate_median_ns", "speedup_ratio_bps"],
+      "properties": {
+        "baseline_median_ns": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "candidate_median_ns": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "speedup_ratio_bps": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "status",
+        "reason_code",
+        "max_spread_bps",
+        "minimum_speedup_bps",
+        "baseline_attestations",
+        "candidate_attestations"
+      ],
+      "properties": {
+        "digest": { "$ref": "#/$defs/digest" },
+        "status": {
+          "enum": [
+            "PROMOTED",
+            "VALID_BUT_NOT_PROMOTED",
+            "REJECTED",
+            "INFRASTRUCTURE_FAILED",
+            "UNSUPPORTED",
+            "STALE"
+          ]
+        },
+        "reason_code": { "type": "string", "minLength": 1 },
+        "max_spread_bps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "minimum_speedup_bps": { "type": "integer", "minimum": 10000 },
+        "baseline_attestations": { "$ref": "#/$defs/digest_list" },
+        "candidate_attestations": { "$ref": "#/$defs/digest_list" },
+        "metric": { "$ref": "#/$defs/metric" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": { "status": { "const": "PROMOTED" } },
+                "required": ["status"]
+              },
+              {
+                "properties": {
+                  "status": { "const": "VALID_BUT_NOT_PROMOTED" },
+                  "reason_code": {
+                    "enum": ["speedup_below_threshold", "identical_candidate"]
+                  }
+                },
+                "required": ["status", "reason_code"]
+              }
+            ]
+          },
+          "then": { "required": ["metric"] },
+          "else": { "not": { "required": ["metric"] } }
+        }
+      ]
+    }
+  }
+}

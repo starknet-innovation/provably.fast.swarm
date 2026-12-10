@@ -1,0 +1,4 @@
+kind=optimized-build-v1
+behavior=run the pinned prover without changing relation or security parameters
+improvement=compiled in release profile instead of debug; no algorithmic change and no target-cpu tuning flag; static musl linking is required by containment and applied identically to Honest, not a differentiator
+declared_edit_surface=candidate-prover/optimized-build-v1.rs

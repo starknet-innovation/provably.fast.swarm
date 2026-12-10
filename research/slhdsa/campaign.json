@@ -1,0 +1,45 @@
+{
+  "schema": "provably.fast/slhdsa-campaign/1",
+  "campaign_id": "slh-dsa-128s-gas-v1",
+  "title": "SLH-DSA-SHAKE-128s verification on Starknet",
+  "baseline": {
+    "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+    "upstream_commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+    "overlay": "research/slhdsa/baseline",
+    "commit": "7ab3ce3d3a68894fbcc95a1496671651ecdf93ca",
+    "bundle": "https://postquantum.provably.fast/slhdsa/baseline.bundle",
+    "license": "MIT"
+  },
+  "scored_function": "pqbench_slh_dsa_128s::SlhDsa128sVerifier::verify",
+  "spec": "SLH-DSA-SHAKE-128s (NIST FIPS 205, category 1): SLH-DSA.Verify, the pure variant with the empty context, over the transaction hash as 32 big-endian bytes; the 32-byte public key and the 7,856-byte signature as felts of 31 little-endian bytes, 2 and 254 felts",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction",
+  "toolchain": {
+    "scarb": "2.18.0",
+    "snforge": "0.59.0",
+    "universal_sierra_compiler": "2.9.1"
+  },
+  "surface": {
+    "allowed": [
+      "crates/slh_dsa_128s/src/**/*.cairo"
+    ],
+    "forbidden": [
+      "crates/slh_dsa_128s/src/fixtures.cairo",
+      "crates/slh_dsa_128s/src/fixtures/*"
+    ]
+  },
+  "held_out": {
+    "signatures": 8,
+    "keys": 8
+  },
+  "rules": [
+    "A patch changes or adds .cairo files on the surface, never deletes or renames one, and stays under 256 KiB.",
+    "Any cfg attribute other than #[cfg(test)] is refused: the test runner would compile different code than the account.",
+    "The account using the verifier must build with mainnet's audited libfuncs within Starknet's class limits.",
+    "A score above Starknet's 100M validation gas cap still counts; a record whose dearest held-out signature fits under the cap is marked so.",
+    "A record's account uses at most 70% of each of Starknet's class limits, 57,344 CASM bytecode felts and 2,862,612 Sierra class bytes, or 75% (61,440 and 3,067,084) when the result is at least 2x cheaper than the baseline, so SRC9 and session keys still fit beside it. A larger result still scores; it sets no record."
+  ],
+  "record_margin_gas": 3000,
+  "costly_rejection_factor": 1.25,
+  "validation_gas_cap": 100000000,
+  "license_of_submissions": "MIT"
+}

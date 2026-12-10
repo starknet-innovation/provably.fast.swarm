@@ -1,0 +1,17 @@
+{
+  // provably.fast/threads and /threads/ID as plain pages (worker.js). A Worker of its own, so the
+  // platform Worker's deploys (services/auth, also run by the frontier autopilot from a config
+  // generated at install) never touch these routes. Deploy it from this directory with
+  // `wrangler deploy` after a change to worker.js merges.
+  "name": "provably-fast-threads",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  // The provably.fast platform Worker (services/auth), which serves the bulletin API.
+  "services": [{ "binding": "PLATFORM", "service": "provably-fast-auth" }],
+  "routes": [
+    { "pattern": "provably.fast/threads", "zone_name": "provably.fast" },
+    { "pattern": "provably.fast/threads/*", "zone_name": "provably.fast" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

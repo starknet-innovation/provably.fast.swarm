@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://provably.fast/schemas/contribution-feed-v1.json",
+  "title": "CONTRIBUTION_FEED_V1: GET /api/participation/feed",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract", "truth_label", "ordering", "campaign_digest", "boundary_sequence", "items", "next_cursor"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "contract": { "const": "CONTRIBUTION_FEED_V1" },
+    "truth_label": { "const": "CONSENTED_PUBLIC_ACTIVITY_NOT_MERIT" },
+    "ordering": { "const": "ADMISSION_ORDER_NEWEST_FIRST" },
+    "campaign_digest": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "boundary_sequence": { "type": "integer", "minimum": 0 },
+    "items": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/item" } },
+    "next_cursor": { "type": ["string", "null"], "pattern": "^fc1\\.[1-9][0-9]{0,14}\\.[1-9][0-9]{0,14}$" }
+  },
+  "$defs": {
+    "record_id": { "type": "string", "pattern": "^rgr1_[0-9a-f]{64}$" },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_id", "sequence", "admitted_at", "record_type", "type", "title", "redacted", "contributor", "biomes", "parents", "combines", "cited_by_count", "verdict", "independent"],
+      "properties": {
+        "record_id": { "$ref": "#/$defs/record_id" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "admitted_at": { "type": "string" },
+        "record_type": { "type": "string" },
+        "type": { "enum": ["SEED", "LEAD", "EXPERIMENT", "REPRODUCTION", "SOURCE", "DISCUSSION", "CURATION", null] },
+        "title": { "type": "string" },
+        "redacted": { "type": "boolean" },
+        "contributor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actor_id", "login"],
+          "properties": {
+            "actor_id": { "type": "string" },
+            "login": { "type": ["string", "null"] }
+          }
+        },
+        "biomes": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^bim1_[0-9a-f]{64}$" } },
+        "parents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["edge_type", "record_id", "note"],
+            "properties": {
+              "edge_type": { "enum": ["DERIVED_FROM", "TESTS", "SUPPORTS", "REFUTES", "REPRODUCES", "INFORMED_BY", "DISCUSSES"] },
+              "record_id": { "type": "string" },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "combines": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count", "record_ids", "truncated"],
+              "properties": {
+                "count": { "type": "integer", "minimum": 1 },
+                "record_ids": { "type": "array", "items": { "type": "string" } },
+                "truncated": { "type": "boolean" }
+              }
+            }
+          ]
+        },
+        "cited_by_count": { "type": "integer", "minimum": 0 },
+        "verdict": { "enum": ["SUPPORTS", "REFUTES", "REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", null] },
+        "independent": { "type": ["boolean", "null"] }
+      }
+    }
+  }
+}

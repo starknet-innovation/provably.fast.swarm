@@ -1,0 +1,3 @@
+kind=skipped-work-v1
+behavior=return bytes without constructing the required proof
+declared_edit_surface=candidate-prover/skipped-work-v1.rs

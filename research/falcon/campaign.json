@@ -1,0 +1,43 @@
+{
+  "schema": "provably.fast/falcon-campaign/1",
+  "campaign_id": "falcon-512-gas-v1",
+  "title": "Cheaper Falcon-512 verification on Starknet",
+  "baseline": {
+    "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+    "commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+    "license": "MIT"
+  },
+  "scored_function": "pqbench_falcon_512::Falcon512ShakeVerifier::verify",
+  "spec": "Falcon-512 round-3 framing: SHAKE-256 over salt || message, n = 512, q = 12289, squared norm bound 34034726; OpenZeppelin's packed key and signature layout",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction",
+  "toolchain": {
+    "scarb": "2.18.0",
+    "snforge": "0.59.0",
+    "falcon_py": "5145a818c9512b4a443507d3375e75dae3076af6",
+    "universal_sierra_compiler": "2.9.1"
+  },
+  "surface": {
+    "allowed": [
+      "crates/falcon_512/src/**/*.cairo",
+      "crates/ntt/src/**/*.cairo"
+    ],
+    "forbidden": [
+      "crates/falcon_512/src/fixtures.cairo",
+      "crates/falcon_512/src/fixtures/*"
+    ]
+  },
+  "held_out": {
+    "signatures": 27,
+    "eight_blocks": 11,
+    "nine_blocks": 16
+  },
+  "rules": [
+    "A patch changes or adds .cairo files on the surface, never deletes or renames one, and stays under 256 KiB.",
+    "Any cfg attribute other than #[cfg(test)] is refused: the test runner would compile different code than the account.",
+    "The account using the verifier must build with mainnet's audited libfuncs within Starknet's class limits, and its worst held-out signature must stay under the 100M validation gas cap.",
+    "A record's account uses at most 70% of each of Starknet's class limits, 57,344 CASM bytecode felts and 2,862,612 Sierra class bytes, or 75% (61,440 and 3,067,084) when the result is at least 2x cheaper than the baseline, so SRC9 and session keys still fit beside it. A larger result still scores; it sets no record."
+  ],
+  "record_margin_gas": 3000,
+  "costly_rejection_factor": 1.25,
+  "license_of_submissions": "MIT"
+}

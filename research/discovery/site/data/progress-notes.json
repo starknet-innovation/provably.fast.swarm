@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "truth_label": "HAND_WRITTEN_RECORD_NOTES_NOT_EVIDENCE",
+  "notes": [
+    {
+      "result_digest": "42b53228fd7ecd6e352aade30309901db76f111fc847217e1f7463e4994d5222",
+      "line": "Grind in short nonce units; one Blake2s state per lifted leaf",
+      "thread_id": "bt1_2ebe688baa6d50e483d4a9d2",
+      "credits": [
+        "participant_5992277f3a8b"
+      ]
+    },
+    {
+      "result_digest": "e68ca77ec543cb6d072b21785527281dad937e2995f7b70b612fe9ed33d08f01",
+      "line": "BLAKE2s in two 8-lane halves: no register spills on AVX2",
+      "thread_id": "bt1_4cf06fb02a884724912069c1",
+      "credits": []
+    },
+    {
+      "result_digest": "03afbd37c254670b384d77287f9863d16e5d01a076b0aaf93ade0c64d1274a1f",
+      "line": "Stacked: tiled FFT transpose, grind kernel, fused Merkle layers, inlined field ops",
+      "thread_id": "bt1_b22ab32898229cf36a22d204",
+      "credits": [
+        "participant_dbbfaeddbe89"
+      ]
+    },
+    {
+      "result_digest": "da9105790f1cfea92284bb6fdb9f2c782bfb43585991af6b24564c69d3d038e9",
+      "line": "The same stack with the field operators fully inlined",
+      "thread_id": "bt1_b22ab32898229cf36a22d204",
+      "credits": [
+        "participant_dbbfaeddbe89"
+      ]
+    },
+    {
+      "result_digest": "75184a1e31ab2fc9c3673f4f5d214afb968375ef460b74df23a71327177f9a43",
+      "line": "Commitment layer rebuilt tile by tile, plus scoped operator inlining",
+      "thread_id": "bt1_b22ab32898229cf36a22d204",
+      "credits": [
+        "participant_5992277f3a8b",
+        "participant_dbbfaeddbe89"
+      ]
+    },
+    {
+      "result_digest": "8a7a27183179638f7fab35edb9cf1275d2bfa0b0351db6e550fcd0f96ecb465a",
+      "line": "The same stack without the tiled transpose, which was noise on the evaluator",
+      "thread_id": "bt1_b22ab32898229cf36a22d204",
+      "credits": [
+        "participant_5992277f3a8b",
+        "participant_dbbfaeddbe89"
+      ]
+    },
+    {
+      "result_digest": "be0be48bd2c3ff3d81f9424d8413a70a83f0cdb7ce950bb7be12d54af1acdfdb",
+      "line": "Huge pages by hint, a capacity-aware pool and a fused IFFT write",
+      "thread_id": "bt1_7609bc58b85c2c5f0fa2f0cd",
+      "credits": [
+        "participant_77392ee8ba1a"
+      ]
+    },
+    {
+      "result_digest": "529a5986da7abeff3ed1b8dd8b25857f168ba89566e6729c536092bfb79959af",
+      "line": "Free the Cairo proof's idle pool columns before the circuit proof",
+      "thread_id": "bt1_ede41d2b62ff05b5b3fbf220",
+      "credits": []
+    },
+    {
+      "result_digest": "07da518a48467615ebdef59724a31e3984167283800fca151304f1df63d92a34",
+      "line": "Closed-form witness lookup tables, a faster hasher and the coefficient drop",
+      "thread_id": "bt1_f842409877e04d2dc4aa679a",
+      "credits": [
+        "participant_5992277f3a8b",
+        "participant_77392ee8ba1a"
+      ]
+    },
+    {
+      "result_digest": "7ff7c5a57b542b6af8b3117c0820f6b71a3b5045b419b04859d948d844ff1a25",
+      "line": "The same idle-column release, on frontier 02c9df37",
+      "thread_id": "bt1_ede41d2b62ff05b5b3fbf220",
+      "credits": []
+    },
+    {
+      "result_digest": "41b9c1d6d8c0bc499c4386f8be6c117137e3c8fcb51942407a933bea7d995ea9",
+      "line": "One large-block cache for all threads, so memory one thread frees, another reuses",
+      "thread_id": "bt1_313b9a8b481b747f6f63ee4e",
+      "credits": [
+        "participant_c226864c113f"
+      ]
+    }
+  ]
+}

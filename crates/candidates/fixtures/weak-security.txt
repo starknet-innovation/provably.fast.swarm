@@ -1,0 +1,3 @@
+kind=weak-security-v1
+behavior=set pow_bits=0 and fri_config.n_queries=4
+declared_edit_surface=candidate-prover/weak-security-v1.rs

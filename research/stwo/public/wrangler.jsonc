@@ -1,0 +1,24 @@
+{
+  // stwo.provably.fast: the Stwo challenges, the shared board's site (provably.fast is the program's
+  // page since 2026-10-11). worker.js is the challenge-site Worker every challenge shares, copied
+  // from research/discovery/site-host/worker.js by export.py; `npx wrangler deploy` from the export
+  // publishes it. The host already has a proxied DNS record, so a zone route serves it: creating a
+  // custom domain would need DNS rights the deploy token does not have.
+  "name": "stwo-provably-fast",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  // Static files are served without running the Worker, except the site's own /data files: the
+  // Worker adds the CORS header provably.fast's front page reads them with.
+  "assets": { "directory": "./docs", "binding": "ASSETS", "run_worker_first": ["/data/*"] },
+  // The provably.fast platform Worker (services/auth), which serves the participation API, and the
+  // thread pages every board shares (research/discovery/thread-pages).
+  "services": [
+    { "binding": "PLATFORM", "service": "provably-fast-auth" },
+    { "binding": "THREADS", "service": "provably-fast-threads" }
+  ],
+  // The challenge this site is, by its registry entry (research/discovery/site/data/campaigns.json):
+  // the open Stwo challenge, the mainnet season (step three) since 2026-10-20; the closed ones share the site.
+  "vars": { "SITE_CAMPAIGN": "stwo-privacy-mainnet-whole-proof-v1" },
+  "routes": [{ "pattern": "stwo.provably.fast/*", "zone_name": "provably.fast" }],
+  "workers_dev": false
+}

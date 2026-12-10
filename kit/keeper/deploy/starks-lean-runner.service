@@ -1,0 +1,42 @@
+# The root half of the Lean receipts: runs the checker image for every job the keeper spooled.
+# Root because it drives docker; it may write only the spool, has no network of its own (docker is
+# reached through its socket), and keeps two capabilities: reading the keeper's job files
+# (CAP_DAC_READ_SEARCH) and giving its receipts the keeper's group, so the keeper reads them (CAP_CHOWN).
+[Unit]
+Description=starks.provably.fast Lean checker runner
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# The checker image. lean-checker:v5 writes its receipt to a directory only root can enter
+# (lean-checker:v4, the first build of that checker, failed its self-test); lean-checker:v3 prints
+# it last. Change it with a drop-in (systemctl edit starks-lean-runner.service), after the image's
+# self-test passes.
+Environment=LEAN_IMAGE=lean-checker:v5
+ExecStart=@KEEPER_RUNNER_DIR@/lean-runner.sh
+TimeoutStartSec=5h
+Nice=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadWritePaths=@KEEPER_SPOOL@
+ProtectHome=tmpfs
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_READ_SEARCH

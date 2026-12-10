@@ -1,0 +1,22 @@
+{
+  "about": "Checked citations (#346). Each case is one LEAD proposal. \"@TYPE\" names the first v2 record of that type in research-graph-v2.jsonl. \"worker\" is the proposal intake result (null when accepted) and \"validator\" is whether the graph validator admits the lead the admitter builds from it. Read by tests/test_research_graph_v2.py and services/auth/test/participation.test.mjs.",
+  "cases": [
+    {"name": "bare parent builds on a lead", "parents": ["@LEAD"], "worker": null, "validator": true},
+    {"name": "typed parent builds on a seed", "parents": [{"edge_type": "DERIVED_FROM", "record_id": "@HUMAN_SEED"}], "worker": null, "validator": true},
+    {"name": "edge note is carried", "parents": [{"edge_type": "DERIVED_FROM", "record_id": "@LEAD", "note": "kept its layout"}], "worker": null, "validator": true},
+    {"name": "combination of a lead and an experiment", "parents": [{"edge_type": "COMBINES", "record_id": "@LEAD"}, {"edge_type": "COMBINES", "record_id": "@EXPERIMENT"}], "worker": null, "validator": true},
+    {"name": "combination of one record", "parents": [{"edge_type": "COMBINES", "record_id": "@LEAD"}], "worker": "CITATION_INVALID", "validator": false},
+    {"name": "combination with a reproduction", "parents": [{"edge_type": "COMBINES", "record_id": "@LEAD"}, {"edge_type": "COMBINES", "record_id": "@REPRODUCTION"}], "worker": "CITATION_INVALID", "validator": false},
+    {"name": "builds on an experiment", "parents": [{"edge_type": "DERIVED_FROM", "record_id": "@EXPERIMENT"}], "worker": "CITATION_INVALID", "validator": false},
+    {"name": "informed by a source it claims from", "parents": ["@LEAD", {"edge_type": "INFORMED_BY", "record_id": "@SOURCE"}], "claims": ["@SOURCE"], "worker": null, "validator": true},
+    {"name": "informed by memory without a claim", "parents": [{"edge_type": "INFORMED_BY", "record_id": "@MEMORY_CAPSULE"}], "worker": null, "validator": true},
+    {"name": "claim with no INFORMED_BY edge to its source", "parents": ["@LEAD"], "claims": ["@SOURCE"], "worker": "CITATION_INVALID", "validator": false},
+    {"name": "claim citing memory, not a source", "parents": [{"edge_type": "INFORMED_BY", "record_id": "@MEMORY_CAPSULE"}], "claims": ["@MEMORY_CAPSULE"], "worker": "CITATION_INVALID", "validator": false},
+    {"name": "original lead with no parents", "parents": [], "original": true, "worker": null, "validator": true},
+    {"name": "no parents and not original", "parents": [], "worker": "ORIGINAL_REQUIRED", "validator": false},
+    {"name": "parents and original", "parents": ["@LEAD"], "original": true, "worker": "CITATION_INVALID", "validator": false},
+    {"name": "edge type a lead cannot use", "parents": [{"edge_type": "TESTS", "record_id": "@LEAD"}], "worker": "REQUEST_INVALID", "validator": false},
+    {"name": "unknown edge key", "parents": [{"edge_type": "DERIVED_FROM", "record_id": "@LEAD", "weight": 1}], "worker": "REQUEST_INVALID", "validator": false},
+    {"name": "one record cited twice", "parents": ["@LEAD", {"edge_type": "COMBINES", "record_id": "@LEAD"}, {"edge_type": "COMBINES", "record_id": "@EXPERIMENT"}], "worker": "CITATION_INVALID", "validator": true}
+  ]
+}

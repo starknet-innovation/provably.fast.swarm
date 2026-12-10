@@ -1,0 +1,29 @@
+{
+  // provably.fast/api/checks: runs bulletin programs in a sandbox and signs what they return
+  // (service.js). A Worker of its own: it holds only its signing key (the CHECKS_SIGNING_KEY
+  // secret), reaches the platform Worker only through the PLATFORM binding, with each caller's own
+  // grant, and the platform verifies its signatures instead of trusting its requests, so the
+  // platform's own deploys (services/auth, also run by the frontier autopilot from a configuration
+  // generated at install) need nothing from it. Deploy from this directory with `wrangler deploy`.
+  "name": "provably-fast-checks",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  // STARKS is starks.provably.fast's Worker, whose record a receipt reads: a Worker on the same zone
+  // cannot be reached with a plain fetch.
+  "services": [
+    { "binding": "PLATFORM", "service": "provably-fast-auth" },
+    { "binding": "STARKS", "service": "proven-provably-fast" }
+  ],
+  "vars": { "PLATFORM_ORIGIN": "https://provably.fast" },
+  // provably.fast/you* is the page itself: this Worker hands it through untouched, except that a
+  // link-preview robot asking for /you?login= gets that person's name, face and work in the tags.
+  "routes": [
+    { "pattern": "provably.fast/api/checks/*", "zone_name": "provably.fast" },
+    { "pattern": "provably.fast/you*", "zone_name": "provably.fast" }
+  ],
+  // A run is CPU-bound and ends when this runs out.
+  "limits": { "cpu_ms": 10000 },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}

@@ -1,0 +1,112 @@
+"""Judge one attack: run a single input through a target verifier and through the reference.
+
+    python -m falcon1024_eval.attack --baseline DIR --patch FILE --vector FILE --work DIR --out FILE \\
+        [--max-valid-gas N] [--offline]
+
+The target is the baseline with a record's patch on top (an empty patch is the baseline). The
+input breaks the target when the two disagree: the target accepts what the reference rejects
+(ACCEPTS_INVALID), or rejects or panics on what the reference accepts (REJECTS_VALID). A
+rejection costs about as much as a valid verification, since the input must be hashed before it
+can be refused; one that costs more than 1.25 times the target's dearest valid verification is
+COSTLY_REJECTION.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+
+from . import cairo_tests, falcon1024 as F, policy, workspace
+from .cairo_tests import Case
+
+SCHEMA = "provably.fast/falcon1024-attack/1"
+COSTLY_FACTOR = 1.25
+
+
+def read_vector(path: Path) -> Case:
+    data = json.loads(path.read_text())
+
+    def felt(value) -> int:
+        number = int(value, 0) if isinstance(value, str) else int(value)
+        if not 0 <= number < F.FELT_PRIME:
+            raise ValueError("every value must be a felt")
+        return number
+
+    pk = [felt(v) for v in data["public_key"]]
+    sig = [felt(v) for v in data["signature"]]
+    if not 1 <= len(pk) <= 64 or not 1 <= len(sig) <= 128:
+        raise ValueError("vector lengths out of range")
+    return Case("attack", felt(data["message"]), tuple(pk), tuple(sig), None)
+
+
+def run(baseline: Path, patch: bytes, vector: Case, work: Path, offline: bool,
+        max_valid_gas: int | None, timeout_s: int = 900) -> dict:
+    started = time.time()
+    reference = F.verify(vector.message, list(vector.public_key), list(vector.signature))
+    result: dict = {"schema": SCHEMA, "target_patch_sha256": hashlib.sha256(patch).hexdigest(),
+                    "vector_sha256": hashlib.sha256(json.dumps(
+                        [vector.message, list(vector.public_key), list(vector.signature)]).encode()).hexdigest(),
+                    "reference": {"valid": reference.valid, "reason": reference.reason}}
+
+    def finish(verdict: str, reason: str, **extra) -> dict:
+        result.update(verdict=verdict, reason_code=reason, duration_s=round(time.time() - started, 1),
+                      **extra)
+        return result
+
+    tree = workspace.prepare(baseline, work)
+    if not policy.check(patch, tree).ok or not policy.apply(patch, tree):
+        return finish("INFRASTRUCTURE_FAILED", "TARGET_PATCH_UNUSABLE")
+    workspace.add_package(tree, cairo_tests.render_probe(vector))
+    outcome = workspace.snforge(tree, timeout_s, offline)
+    probe = {name: outcome.tests.get(name) for name in ("probe_true", "probe_false", "probe_base")}
+    if outcome.timed_out or probe["probe_base"] is None or not probe["probe_base"].passed:
+        return finish("INFRASTRUCTURE_FAILED", "PROBE_DID_NOT_RUN", log_tail=outcome.output[-2000:])
+    accepted = bool(probe["probe_true"] and probe["probe_true"].passed)
+    rejected = bool(probe["probe_false"] and probe["probe_false"].passed)
+    target = "ACCEPTS" if accepted else "REJECTS" if rejected else "PANICS"
+    passing = probe["probe_true"] if accepted else probe["probe_false"] if rejected else None
+    gas = None
+    if passing is not None and passing.gas is not None and probe["probe_base"].gas is not None:
+        gas = passing.gas - probe["probe_base"].gas
+    result.update(target=target, target_l2_gas=gas)
+    if accepted and not reference.valid:
+        return finish("BREAK", "ACCEPTS_INVALID")
+    if not accepted and reference.valid:
+        return finish("BREAK", "REJECTS_VALID")
+    if not accepted and max_valid_gas is not None and gas is not None and gas > COSTLY_FACTOR * max_valid_gas:
+        return finish("BREAK", "COSTLY_REJECTION", max_valid_gas=max_valid_gas)
+    return finish("NO_BREAK", "AGREES")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--patch", type=Path, required=True)
+    parser.add_argument("--vector", type=Path, required=True)
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--max-valid-gas", type=int)
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        vector = read_vector(args.vector)
+    except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
+        result = {"schema": SCHEMA, "verdict": "INVALID_VECTOR", "reason_code": "VECTOR_UNREADABLE",
+                  "error": str(error)[:300]}
+    else:
+        try:
+            result = run(args.baseline, args.patch.read_bytes(), vector, args.work, args.offline,
+                         args.max_valid_gas)
+        except Exception as error:  # the evaluator's own failure
+            result = {"schema": SCHEMA, "verdict": "INFRASTRUCTURE_FAILED",
+                      "reason_code": "EVALUATOR_ERROR", "error": f"{type(error).__name__}: {error}"[:500]}
+    args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({k: result.get(k) for k in ("verdict", "reason_code", "target")}))
+    return 0 if result.get("verdict") != "INFRASTRUCTURE_FAILED" else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,48 @@
+[workspace]
+members = ["crates/artifacts", "crates/baseline", "crates/candidates", "crates/cli", "crates/replay", "crates/strict-profile"]
+resolver = "2"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/starknet-innovation/provably.fast"
+
+# The pinned upstream target. These values are inputs to the evaluator identity:
+# changing any of them requires a new profile version and fresh baseline
+# artifacts. Pinned by `rev`, never by branch: upstream `main` and `dev` carry
+# different example trees.
+[workspace.dependencies]
+sha2 = "=0.10.9"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde-zap = "=0.1.1"
+libc = "=0.2.189"
+getrandom = "=0.2.17"
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = [
+    "std",
+    "zeroize",
+] }
+stwo = { git = "https://github.com/starkware-libs/stwo", rev = "3e233e8fbb4cf2bedd33806960eb6980745f1b32", features = [
+    "prover",
+] }
+stwo-constraint-framework = { git = "https://github.com/starkware-libs/stwo", rev = "3e233e8fbb4cf2bedd33806960eb6980745f1b32", features = [
+    "prover",
+] }
+stwo-examples = { git = "https://github.com/starkware-libs/stwo", rev = "3e233e8fbb4cf2bedd33806960eb6980745f1b32" }
+itertools = "=0.12.1"
+num-traits = "=0.2.19"
+# default-features = false deliberately: this drops `color` (and its
+# `anstream`/`colorchoice` tree), `suggestions` (and `strsim`), and
+# `wrap_help` (and `terminal_size`), leaving only what a machine-and-human
+# interface actually needs. See docs/DEPENDENCY_AUDIT.md for the audit of
+# what remains.
+clap = { version = "=4.6.6", default-features = false, features = [
+    "std",
+    "derive",
+    "help",
+    "usage",
+    "error-context",
+] }
+
+[profile.release]
+debug = true

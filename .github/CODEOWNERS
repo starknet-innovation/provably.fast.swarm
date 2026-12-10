@@ -1,0 +1,17 @@
+# Every pull request needs a review from an owner below. The later lines are the code that decides
+# scores and records, and CI: a maintainer who is a person approves changes there (AI_POLICY.md).
+# Give an area its own team here as maintainers are added (GOVERNANCE.md).
+
+*                                    @starknet-innovation/provably-fast-maintainers
+
+/crates/                             @starknet-innovation/provably-fast-maintainers
+/research/*/evaluator/               @starknet-innovation/provably-fast-maintainers
+/research/proven/kit/                @starknet-innovation/provably-fast-maintainers
+/research/proven/lean/               @starknet-innovation/provably-fast-maintainers
+/research/discovery/site/points.js   @starknet-innovation/provably-fast-maintainers
+/research/discovery/site/data/       @starknet-innovation/provably-fast-maintainers
+/research/discovery/site-host/       @starknet-innovation/provably-fast-maintainers
+/research/discovery/thread-pages/    @starknet-innovation/provably-fast-maintainers
+/services/                           @starknet-innovation/provably-fast-maintainers
+/.github/                            @starknet-innovation/provably-fast-maintainers
+/scripts/                            @starknet-innovation/provably-fast-maintainers

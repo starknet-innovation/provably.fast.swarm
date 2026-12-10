@@ -1,0 +1,107 @@
+{
+  "base_commit": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+  "branch": "mainnet-season",
+  "frontiers": [
+    {
+      "campaign_digest": "1bb7d0f7c893f4562e21f7ff4aa9d7c401b9fc8449047fbf054627f0b51dd93f",
+      "commit": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "job": null,
+      "parent": null,
+      "patch_sha256": null,
+      "ratio": 1.0,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "6debed8054b5e9d4abc1cc0272f0164c25a79efb657bc42771ed86c38dd55019",
+      "commit": "5491ca473c6949ffb7738c2003f26257d60bf70b",
+      "job": "dffa303f-be77-41f7-8581-956ef6b8a5a9",
+      "parent": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "patch_sha256": "d42949bf4b9ab35a23dac5b8ef9b54c1493405c284eac7ea7e472aafbdb605fb",
+      "ratio": 0.9822305566283499,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "d731ea16730c41514e55c56bd82038902f425db651b192dc7c65cb6eaf7fee87",
+      "commit": "73b7c66437bebf7fdbff7eef28abcd146aad96be",
+      "job": "68b1cc2e-63ff-43b4-b841-cfe2632fccaa",
+      "parent": "5491ca473c6949ffb7738c2003f26257d60bf70b",
+      "patch_sha256": "f93c413b09b0b2f76ac2d79dddefa168fa2ff95e81c1bc558c7c3384185da79a",
+      "ratio": 0.9619820845826698,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "fbed92cbc4d2f7af86ea959dc20a051ba78a13ec149dc0386f10e895056a6f4c",
+      "commit": "db6e03e9121b706a7f9c5f7d2507b1f7a2474004",
+      "job": "e89adc8c-36a4-4bb1-a4a8-60d516b6e56d",
+      "parent": "73b7c66437bebf7fdbff7eef28abcd146aad96be",
+      "patch_sha256": "8649a65db5be8ba4ee7512d27ce4f5a32a4c708adf2ec90d1875ac901c12768a",
+      "ratio": 0.9418996541480184,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "ef9702864010521259424ad5ea94ada6af9e77554978cd37d154960f33257e45",
+      "commit": "7c7ae3469c1f5f0df71d66cb9373cc0ead18a4c1",
+      "job": "b6284d02-508a-41af-a99b-fd1ff5912f90",
+      "parent": "db6e03e9121b706a7f9c5f7d2507b1f7a2474004",
+      "patch_sha256": "e80d54c42658bf5e7cb9b3ec2a4330940edec4428d5f6485d8e4068b21cecc8a",
+      "ratio": 0.9210253688162289,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "d37cac8207d2b4d247eed28c692cfbfba4b54e5b1365ddfc1a61c7aee9d1d2fb",
+      "commit": "b7d5f237855791c1200c2700a7b0a98b7bfbfbe8",
+      "job": "8064ad61-11a5-4187-b1ea-3272b7eb4366",
+      "parent": "7c7ae3469c1f5f0df71d66cb9373cc0ead18a4c1",
+      "patch_sha256": "0a379d19eebd0032f56bdfc17275e5c4577f29db8a68233a4c957de0c81ac6a6",
+      "ratio": 0.9044001191370479,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "2b481067083737b89704e6b4b7f77a6a7accf0bb66aa91104275a01592fb38f8",
+      "commit": "8e1547b6cac99777789d98c72c7561448259a04a",
+      "job": "b1794e86-f1ce-41b7-8c67-2581ccaa5f61",
+      "parent": "b7d5f237855791c1200c2700a7b0a98b7bfbfbe8",
+      "patch_sha256": "07ef8feba745256354624e9397ad9237ce02ed4a47fe83a5821f219cd9ab2d34",
+      "ratio": 0.8888068192684677,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "1772249517313816d4c48032f7ed307199c1c427ed51c22e4a483bf0b69e1b9e",
+      "commit": "69645ee0e6f583990c4aaf064cd08fde601ff009",
+      "job": "086ce069-61fa-4ae2-b1ca-1103deb34593",
+      "parent": "8e1547b6cac99777789d98c72c7561448259a04a",
+      "patch_sha256": "29e65a5cd8b7477f532b79da7ae4a38295f2e1f8121b1f9b3a4927c6c2328b69",
+      "ratio": 0.8622706158865119,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "979af3288a697c3327eea3c065830fa4e9b914afb548b281c958e8cade3a9283",
+      "commit": "fb7984a4fd1e01fbc2810fc30d79bef9ebe781f3",
+      "job": "fe2082a9-94f5-4e04-93cf-6e45a1be0a6e",
+      "parent": "69645ee0e6f583990c4aaf064cd08fde601ff009",
+      "patch_sha256": "21363b4ffbc3a9a823e497c93f721e8ec5fe0d29a08d289e46fc3f889321b36e",
+      "ratio": 0.8377683105615986,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "effb8e95abfac896de897dbe39a34710a9be01a313907d367f9337b49b054d0d",
+      "commit": "225287440ac70038e13dddaafb91d3309abf2d44",
+      "job": "e86ffa35-88f5-4d5c-a730-2943b5606dc2",
+      "parent": "fb7984a4fd1e01fbc2810fc30d79bef9ebe781f3",
+      "patch_sha256": "0eb870c5bf61dd441eb005f7a9cf74a13dfb4371266e9f90efc6df5da93f0824",
+      "ratio": 0.8231744525493851,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "7d058cde2cea5dfbd21175c6943b881c274a1ac44f5b095c390b513f55fda02d",
+      "commit": "c3da414a3250e2af196ff978311adf1cf3faee35",
+      "job": "e0cc8154-d360-440b-9ac7-b7bccea4ac33",
+      "parent": "225287440ac70038e13dddaafb91d3309abf2d44",
+      "patch_sha256": "b948745f879ebdbfcff057ca14152f0e677ac49a480bcb61e9fd894cb791f8c7",
+      "ratio": 0.8062181309178448,
+      "write_up": null
+    }
+  ],
+  "repository": "https://github.com/starknet-innovation/proving",
+  "schema": "provably.fast/frontier-history/1"
+}

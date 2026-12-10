@@ -1,0 +1,45 @@
+{
+  "schema": "provably.fast/mldsa87-campaign/1",
+  "campaign_id": "ml-dsa-87-gas-v1",
+  "title": "ML-DSA-87 accounts on Starknet",
+  "baseline": {
+    "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+    "upstream_commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+    "overlay": "research/mldsa87/baseline",
+    "commit": "23d05d6a2412000db2e70a804f5b6cc5a063449a",
+    "bundle": "https://postquantum.provably.fast/mldsa87/baseline.bundle",
+    "license": "MIT"
+  },
+  "scored_function": "pq_accounts::accounts::ml_dsa_87::MlDsa87Account::__validate__",
+  "spec": "ML-DSA-87 (FIPS 204, NIST level 5), ML-DSA.Verify, pure, with the empty context; the message is the transaction hash as 32 big-endian bytes; the public key (2,592 bytes) and the signature (4,627 bytes) are 84 and 150 felts of 31 little-endian bytes each, every felt canonical. The account stores what pqbench_ml_dsa_87::cache::part computes from its key, one setup transaction a part, and checks each transaction with cache::verify_cached",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction: an account set up and its transaction, with and without __validate__",
+  "toolchain": {
+    "scarb": "2.18.0",
+    "snforge": "0.59.0",
+    "dilithium_py": "1.5.1",
+    "universal_sierra_compiler": "2.9.1"
+  },
+  "surface": {
+    "allowed": [
+      "crates/ml_dsa_87/src/**/*.cairo"
+    ],
+    "forbidden": []
+  },
+  "held_out": {
+    "signatures": 16,
+    "keys": 8
+  },
+  "rules": [
+    "A patch changes or adds .cairo files on the surface, never deletes or renames one, and stays under 256 KiB.",
+    "Any cfg attribute other than #[cfg(test)] is refused: the test runner would compile different code than the account.",
+    "Each setup transaction (one stored part, at most 256 felts) must use under 900M gas, 90% of Starknet's 1B execution limit.",
+    "The account must build with mainnet's audited libfuncs within Starknet's class limits.",
+    "A score above Starknet's 100M validation gas cap still counts; a record whose dearest held-out transaction fits under the cap is marked so.",
+    "A record's account uses at most 70% of each of Starknet's class limits, 57,344 CASM bytecode felts and 2,862,612 Sierra class bytes, or 75% (61,440 and 3,067,084) when the result is at least 2x cheaper than the baseline, so SRC9 and session keys still fit beside it. A larger result still scores; it sets no record."
+  ],
+  "record_margin_gas": 3000,
+  "costly_rejection_factor": 1.25,
+  "validation_gas_cap": 100000000,
+  "setup_gas_limit": 900000000,
+  "license_of_submissions": "MIT"
+}

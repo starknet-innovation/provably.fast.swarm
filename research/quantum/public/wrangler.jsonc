@@ -1,0 +1,22 @@
+{
+  // quantum.provably.fast: the landing page and the boards in docs/, and worker.js, the challenge-site
+  // Worker every challenge shares (research/discovery/site-host/worker.js), which export.py copies
+  // beside this file. `npx wrangler deploy` from the export publishes both; the custom domain is
+  // created with it. The Worker runs first on /data/* to add the CORS header provably.fast reads with,
+  // and on the evaluator's and kit's sources to serve them as text.
+  "name": "quantum-provably-fast",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./docs", "binding": "ASSETS", "run_worker_first": ["/data/*", "/evaluator/*", "/kit/src/*"] },
+  // The provably.fast platform Worker (services/auth), which serves the participation API and the
+  // quantum lane, and the thread pages every board shares (research/discovery/thread-pages).
+  "services": [
+    { "binding": "PLATFORM", "service": "provably-fast-auth" },
+    { "binding": "THREADS", "service": "provably-fast-threads" }
+  ],
+  "vars": { "SITE_CAMPAIGN": "quantum-arena-graph-v1" },
+  "routes": [
+    { "pattern": "quantum.provably.fast", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

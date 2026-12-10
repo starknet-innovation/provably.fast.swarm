@@ -1,0 +1,49 @@
+{
+  "schema": "provably.fast/falcon1024-campaign/1",
+  "campaign_id": "falcon-1024-gas-v1",
+  "title": "Falcon-1024 verification on Starknet",
+  "baseline": {
+    "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+    "upstream_commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+    "overlay": "research/falcon1024/baseline",
+    "commit": "bf7fd8785a189164d638e7f7c11d261c9e864d56",
+    "bundle": "https://postquantum.provably.fast/falcon1024/baseline.bundle",
+    "license": "MIT"
+  },
+  "scored_function": "pqbench_falcon_1024::Falcon1024Verifier::verify",
+  "spec": "Falcon-1024 (NIST level 5), the Falcon-512 season's framing at n = 1024: SHAKE-256 over salt || message, q = 12289, squared norm bound 70265242; the hint layout of OpenZeppelin's Falcon-512 verifier with 57-felt keys and 116-felt signatures",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction",
+  "toolchain": {
+    "scarb": "2.18.0",
+    "snforge": "0.59.0",
+    "falcon_py": "5145a818c9512b4a443507d3375e75dae3076af6",
+    "universal_sierra_compiler": "2.9.1"
+  },
+  "surface": {
+    "allowed": [
+      "crates/falcon_1024/src/**/*.cairo",
+      "crates/ntt/src/**/*.cairo"
+    ],
+    "forbidden": [
+      "crates/falcon_1024/src/fixtures.cairo",
+      "crates/falcon_1024/src/fixtures/*"
+    ]
+  },
+  "held_out": {
+    "signatures": 24,
+    "keys": 8,
+    "sixteen_blocks": 8,
+    "seventeen_blocks": 16
+  },
+  "rules": [
+    "A patch changes or adds .cairo files on the surface, never deletes or renames one, and stays under 256 KiB.",
+    "Any cfg attribute other than #[cfg(test)] is refused: the test runner would compile different code than the account.",
+    "The account using the verifier must build with mainnet's audited libfuncs within Starknet's class limits.",
+    "A score above Starknet's 100M validation gas cap still counts; a record whose dearest held-out signature fits under the cap is marked so.",
+    "A record's account uses at most 70% of each of Starknet's class limits, 57,344 CASM bytecode felts and 2,862,612 Sierra class bytes, or 75% (61,440 and 3,067,084) when the result is at least 2x cheaper than the baseline, so SRC9 and session keys still fit beside it. A larger result still scores; it sets no record."
+  ],
+  "record_margin_gas": 3000,
+  "costly_rejection_factor": 1.25,
+  "validation_gas_cap": 100000000,
+  "license_of_submissions": "MIT"
+}

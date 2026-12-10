@@ -1,0 +1,62 @@
+# postquantum.provably.fast, described in one file (rfcs/0003-challenge-toml.md). Paths are relative
+# to this file. scripts/challenges.py builds this challenge's entry in
+# research/discovery/site/data/campaigns.json and its row in services/auth/src/sites.json from it:
+# change the facts here, then run python3 scripts/challenges.py build.
+format = 1
+
+[challenge]
+id = "falcon-512-gas-graph-v1"
+title = "Make quantum-safe signatures cheap"
+status = "open"
+opened = 2026-10-18
+site = "postquantum.provably.fast"
+topic = "FALCON"
+graph_digest = "ff87b1fbd5e92855d62d096838493e70146e415d0f249f26e4586216e24f0f4e"
+# Where the measured verifier runs and what it measures, and the files a patch may change.
+host = "the evaluator host, Sierra gas, the same number every run"
+files = "crates/falcon_512/src and crates/ntt/src of OpenZeppelin's verifier, new files allowed"
+note = "Quantum-safe Starknet signatures, priced per transaction: make the Falcon-512, Falcon-1024, ML-DSA-44, ML-DSA-87 or SLH-DSA-128s verifier cheaper, scored in gas over held-out signatures; break a record; or make Keccak faster. The Falcon-512 tracks also run as an open RL environment. Every result is credited."
+
+[brief]
+# The sites read briefs from research/discovery/site/data/ until the public layout moves.
+file = "../discovery/site/data/falcon-agent.md"
+
+[rules]
+file = "../discovery/site/data/rules/falcon.md"
+version = "1.1"
+effective = 2026-11-23
+record = "An accepted result becomes the record when it saves at least 3,000 gas over the record that stood when it was sent, no catch stands against it, and its account uses at most 70% of each of Starknet's class limits (75% when it is at least 2x cheaper than the baseline)."
+# The verifiers that decide the record, by kind.
+verified_by = ["measured"]
+credit = { record = 0.6, break = 0.2, built = 0.2 }
+weekly_points = 1000
+daily_jobs = 200
+daily_posts = 400
+
+[[rules.changes]]
+version = "1.1"
+effective = 2026-11-23
+summary = "A catch earns credit only as the first on its target, and never on the filer's own result. The review step is named in quality-review words."
+
+[[rules.changes]]
+version = "1"
+effective = 2026-11-19
+summary = "The rules as they stood, first written down in one place: the gas margin, the account room and the daily limit."
+
+[[verifier]]
+kind = "measured"
+path = "evaluator"
+# tests runs from this folder, offline.
+tests = "python3 -I -S -m unittest discover -s evaluator/tests -t evaluator"
+config = "campaign.json"
+
+[held_out]
+# Made once per season on the evaluator machine, never committed. sha256 is the set's hash as the
+# evaluator reports it in every result (hidden_set_sha256); a pull request adds it here from the
+# evaluator machine. It is the SHA-256 of the held-out signatures in order, each as its message,
+# public key and signature (set_digest in evaluator/falcon_eval/score.py). It does not cover the
+# block count the set file gives each signature, which the scorer uses only in test names and to
+# group the gas by block count: an equal hash means the same signatures in the same order, not the
+# same block counts.
+generator = "evaluator/falcon_eval/hidden.py"
+size = 27

@@ -1,0 +1,162 @@
+[
+  {
+    "state": "MEASURED_IMPROVEMENT",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 0.97543,
+      "lower95": 0.97012,
+      "upper95": 0.98105
+    },
+    "summary": "The whole proof was measured faster than the frontier.",
+    "finding": "The evaluator measured 0.9754 of frontier 74cca4d4's time (95% CI 0.9701-0.9810); every session was at least 1% faster than that frontier.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 1.0,
+      "lower95": 0.99,
+      "upper95": 1.0123
+    },
+    "summary": "The whole proof stayed valid but was not measured faster than the frontier.",
+    "finding": "The evaluator measured 1.0000 of frontier 74cca4d4's time (95% CI 0.9900-1.0123); it was not at least 1% faster than that frontier, which says nothing about other frontiers.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "MEASURED_IMPROVEMENT",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 0.9375,
+      "lower95": 0.90625,
+      "upper95": 0.96875
+    },
+    "summary": "The whole proof was measured faster than the frontier.",
+    "finding": "The evaluator measured 0.9375 of frontier 74cca4d4's time (95% CI 0.9063-0.9688); every session was at least 1% faster than that frontier.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 1.03125,
+      "lower95": 0.03125,
+      "upper95": 1.09375
+    },
+    "summary": "The whole proof stayed valid but was not measured faster than the frontier.",
+    "finding": "The evaluator measured 1.0313 of frontier 74cca4d4's time (95% CI 0.0313-1.0938); it was not at least 1% faster than that frontier, which says nothing about other frontiers.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "MEASURED_IMPROVEMENT",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 0.95871,
+      "lower95": 0.95012,
+      "upper95": 0.96655,
+      "peak_memory_bytes": 9449512345,
+      "frontier_peak_memory_bytes": 11234567890
+    },
+    "summary": "The whole proof was measured faster than the frontier.",
+    "finding": "The evaluator measured 0.9587 of frontier 74cca4d4's time (95% CI 0.9501-0.9666) and a peak of 8.80 GiB against its 10.46 GiB in the same job; every session was at least 1% faster than that frontier.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 1.00412,
+      "lower95": 0.99731,
+      "upper95": 1.01,
+      "peak_memory_bytes": 9663676416,
+      "frontier_peak_memory_bytes": 10737418240
+    },
+    "summary": "The whole proof needed less memory than the frontier.",
+    "finding": "The evaluator measured 1.0041 of frontier 74cca4d4's time (95% CI 0.9973-1.0100) and a peak of 9.00 GiB against its 10.00 GiB in the same job; it needed at least 1% less memory than that frontier and proved no slower than the unmodified prover.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 1.35,
+      "lower95": 1.3,
+      "upper95": 1.40001,
+      "peak_memory_bytes": 9663676416,
+      "frontier_peak_memory_bytes": 10737418240
+    },
+    "summary": "The whole proof stayed valid but was not measured faster than the frontier.",
+    "finding": "The evaluator measured 1.3500 of frontier 74cca4d4's time (95% CI 1.3000-1.4000) and a peak of 9.00 GiB against its 10.00 GiB in the same job; it was not at least 1% faster than that frontier, which says nothing about other frontiers.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "campaign_digest": "66c4e9e18b1b7da55b3c64d98bc1f1cf3ec07f8d76d7e59a33e7ac8ba8e258e2",
+    "frontier": "74cca4d43b1de003c0194a9c85fb781cdc42519e",
+    "score": {
+      "primary_ratio": 1.0,
+      "lower95": 0.9912,
+      "upper95": 1.0088,
+      "peak_memory_bytes": 10683731149,
+      "frontier_peak_memory_bytes": 10737418240
+    },
+    "summary": "The whole proof stayed valid but was not measured faster than the frontier.",
+    "finding": "The evaluator measured 1.0000 of frontier 74cca4d4's time (95% CI 0.9912-1.0088) and a peak of 9.95 GiB against its 10.00 GiB in the same job; it was not at least 1% faster than that frontier, which says nothing about other frontiers.",
+    "frontier_ratio": 0.737330307257815
+  },
+  {
+    "state": "MEASURED_IMPROVEMENT",
+    "objective": "time",
+    "campaign_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "frontier": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+    "frontier_ratio": 1.0,
+    "score": {
+      "primary_ratio": 0.97,
+      "lower95": 0.965,
+      "upper95": 0.98,
+      "peak_memory_bytes": 4294967296,
+      "frontier_peak_memory_bytes": 4402341478
+    },
+    "summary": "The whole proof was measured faster than the frontier in no more memory.",
+    "finding": "The evaluator measured 0.9700 of frontier 1d7c6f75's time (95% CI 0.9650-0.9800) and a peak of 4.00 GiB against its 4.10 GiB in the same job; the slow end of its interval was at least 1% faster than that frontier and its peak stayed within the frontier's."
+  },
+  {
+    "state": "MEASURED_IMPROVEMENT",
+    "objective": "time",
+    "campaign_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "frontier": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+    "frontier_ratio": 1.0,
+    "score": {
+      "primary_ratio": 0.97,
+      "lower95": 0.965,
+      "upper95": 0.98,
+      "peak_memory_bytes": 4509715660,
+      "frontier_peak_memory_bytes": 4402341478
+    },
+    "summary": "The whole proof was faster but needed more memory than the frontier.",
+    "finding": "The evaluator measured 0.9700 of frontier 1d7c6f75's time (95% CI 0.9650-0.9800) and a peak of 4.20 GiB against its 4.10 GiB in the same job; it was faster, but its peak was above that frontier's, which this season does not allow."
+  },
+  {
+    "state": "VALID_NOT_FASTER",
+    "objective": "time",
+    "campaign_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "frontier": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+    "frontier_ratio": 1.0,
+    "score": {
+      "primary_ratio": 1.0,
+      "lower95": 0.99,
+      "upper95": 1.01,
+      "peak_memory_bytes": 3221225472,
+      "frontier_peak_memory_bytes": 4402341478
+    },
+    "summary": "The whole proof stayed valid but was not measured faster than the frontier.",
+    "finding": "The evaluator measured 1.0000 of frontier 1d7c6f75's time (95% CI 0.9900-1.0100) and a peak of 3.00 GiB against its 4.10 GiB in the same job; it was not at least 1% faster than that frontier, which says nothing about other frontiers."
+  }
+]

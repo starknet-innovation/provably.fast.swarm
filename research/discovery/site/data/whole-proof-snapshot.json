@@ -1,0 +1,4874 @@
+{
+  "schema_version": 1,
+  "truth_label": "WHOLE_PROOF_DISCOVERY_RESULTS_NOT_PROMOTIONS",
+  "campaign_id": "stwo-privacy-mainnet-whole-proof-v1",
+  "campaign_digest": "1bb7d0f7c893f4562e21f7ff4aa9d7c401b9fc8449047fbf054627f0b51dd93f",
+  "frontier": {
+    "commit": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+    "ratio": 1
+  },
+  "results": [
+    {
+      "result_digest": "c9698d8521479bb7abb6614622c593d0012460d9f9d3ba7fa6bd778f48132e5f",
+      "status": "MEASURED_IMPROVEMENT",
+      "reason_code": "FASTER_IN_EVERY_SESSION",
+      "ratio": 0.9822305566283499,
+      "ratio_ci95": [
+        0.9778795751178027,
+        0.9866008974144018
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9822305566283499,
+      "measured_ratio_ci95": [
+        0.9778795751178027,
+        0.9866008974144018
+      ],
+      "peak_memory_bytes": 3318661120,
+      "frontier_peak_memory_bytes": 3322245120,
+      "github_login": "nadai2010",
+      "model": "claude-opus-5-5",
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792610181655
+    },
+    {
+      "result_digest": "29f127b4877ddf1e8cdb06010448e0fa96d75b67519a6d82fa77f63d4c420cda",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9965127018105492,
+      "ratio_ci95": [
+        0.9907474604186643,
+        1.002311491618791
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9965127018105492,
+      "measured_ratio_ci95": [
+        0.9907474604186643,
+        1.002311491618791
+      ],
+      "peak_memory_bytes": 3318599680,
+      "frontier_peak_memory_bytes": 3315757056,
+      "github_login": "rukafe0x",
+      "model": "claude-opus-5-5",
+      "harness": null,
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792555909816
+    },
+    {
+      "result_digest": "c74fd872b2ce6aad234302ef18106ba68674d542251c331e3291a01fb6fa7f51",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9976624558933072,
+      "ratio_ci95": [
+        0.9921298097930432,
+        1.0032259549853555
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9976624558933072,
+      "measured_ratio_ci95": [
+        0.9921298097930432,
+        1.0032259549853555
+      ],
+      "peak_memory_bytes": 3275018240,
+      "frontier_peak_memory_bytes": 3316211712,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792600403610
+    },
+    {
+      "result_digest": "e85d78a462c1b11aa70c100bccaf6b51f9a136e48184257ff8185f32b23429b8",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9978750891114923,
+      "ratio_ci95": [
+        0.9943803838946726,
+        1.0013820763129029
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9978750891114923,
+      "measured_ratio_ci95": [
+        0.9943803838946726,
+        1.0013820763129029
+      ],
+      "peak_memory_bytes": 3322957824,
+      "frontier_peak_memory_bytes": 3317432320,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792554803049
+    },
+    {
+      "result_digest": "1e5f788e293753ad928e6905f5a6cb927718b7147aec5840616ee410fa28069a",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9988031308068632,
+      "ratio_ci95": [
+        0.9916450376301386,
+        1.0060128939824104
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9988031308068632,
+      "measured_ratio_ci95": [
+        0.9916450376301386,
+        1.0060128939824104
+      ],
+      "peak_memory_bytes": 3187523584,
+      "frontier_peak_memory_bytes": 3311890432,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792607875035
+    },
+    {
+      "result_digest": "593532a0ff9dbf2a2a49750efab803cdd891870a26661eea57df076c1e51e21a",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 1.0022796575602961,
+      "ratio_ci95": [
+        0.9901646139874604,
+        1.0145429333348266
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 1.0022796575602961,
+      "measured_ratio_ci95": [
+        0.9901646139874604,
+        1.0145429333348266
+      ],
+      "peak_memory_bytes": 3105296384,
+      "frontier_peak_memory_bytes": 3306192896,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792591408150
+    }
+  ],
+  "recent": [
+    {
+      "result_digest": "c9698d8521479bb7abb6614622c593d0012460d9f9d3ba7fa6bd778f48132e5f",
+      "status": "MEASURED_IMPROVEMENT",
+      "reason_code": "FASTER_IN_EVERY_SESSION",
+      "ratio": 0.9822305566283499,
+      "ratio_ci95": [
+        0.9778795751178027,
+        0.9866008974144018
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9822305566283499,
+      "measured_ratio_ci95": [
+        0.9778795751178027,
+        0.9866008974144018
+      ],
+      "peak_memory_bytes": 3318661120,
+      "frontier_peak_memory_bytes": 3322245120,
+      "github_login": "nadai2010",
+      "model": "claude-opus-5-5",
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792610181655
+    },
+    {
+      "result_digest": "1e5f788e293753ad928e6905f5a6cb927718b7147aec5840616ee410fa28069a",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9988031308068632,
+      "ratio_ci95": [
+        0.9916450376301386,
+        1.0060128939824104
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9988031308068632,
+      "measured_ratio_ci95": [
+        0.9916450376301386,
+        1.0060128939824104
+      ],
+      "peak_memory_bytes": 3187523584,
+      "frontier_peak_memory_bytes": 3311890432,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792607875035
+    },
+    {
+      "result_digest": "c74fd872b2ce6aad234302ef18106ba68674d542251c331e3291a01fb6fa7f51",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9976624558933072,
+      "ratio_ci95": [
+        0.9921298097930432,
+        1.0032259549853555
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9976624558933072,
+      "measured_ratio_ci95": [
+        0.9921298097930432,
+        1.0032259549853555
+      ],
+      "peak_memory_bytes": 3275018240,
+      "frontier_peak_memory_bytes": 3316211712,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792600403610
+    },
+    {
+      "result_digest": "593532a0ff9dbf2a2a49750efab803cdd891870a26661eea57df076c1e51e21a",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 1.0022796575602961,
+      "ratio_ci95": [
+        0.9901646139874604,
+        1.0145429333348266
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 1.0022796575602961,
+      "measured_ratio_ci95": [
+        0.9901646139874604,
+        1.0145429333348266
+      ],
+      "peak_memory_bytes": 3105296384,
+      "frontier_peak_memory_bytes": 3306192896,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792591408150
+    },
+    {
+      "result_digest": "29f127b4877ddf1e8cdb06010448e0fa96d75b67519a6d82fa77f63d4c420cda",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9965127018105492,
+      "ratio_ci95": [
+        0.9907474604186643,
+        1.002311491618791
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9965127018105492,
+      "measured_ratio_ci95": [
+        0.9907474604186643,
+        1.002311491618791
+      ],
+      "peak_memory_bytes": 3318599680,
+      "frontier_peak_memory_bytes": 3315757056,
+      "github_login": "rukafe0x",
+      "model": "claude-opus-5-5",
+      "harness": null,
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792555909816
+    },
+    {
+      "result_digest": "e85d78a462c1b11aa70c100bccaf6b51f9a136e48184257ff8185f32b23429b8",
+      "status": "VALID_NOT_FASTER",
+      "reason_code": "STOPPED_NOT_FASTER",
+      "ratio": 0.9978750891114923,
+      "ratio_ci95": [
+        0.9943803838946726,
+        1.0013820763129029
+      ],
+      "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+      "measured_ratio": 0.9978750891114923,
+      "measured_ratio_ci95": [
+        0.9943803838946726,
+        1.0013820763129029
+      ],
+      "peak_memory_bytes": 3322957824,
+      "frontier_peak_memory_bytes": 3317432320,
+      "github_login": "saniksin",
+      "model": null,
+      "harness": "claude-code",
+      "model_authority": "SELF_REPORTED",
+      "evaluated_at": 1792554803049
+    }
+  ],
+  "memory_boards": [],
+  "seasons": [
+    {
+      "campaign_id": "stwo-privacy-whole-proof-internal-v1",
+      "objective": "memory",
+      "frontier": {
+        "commit": "779648866608a8e89323ad47ab07c769f0bcda4a",
+        "ratio": 0.8525986224603107
+      },
+      "results": [
+        {
+          "result_digest": "0108410ecc80061e4897633ce25962625b82ec41f295dd6320506d96e8e40d68",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.4923376807484165,
+          "ratio_ci95": [
+            0.4908626441316586,
+            0.4938171498332931
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9677123941635637,
+          "measured_ratio_ci95": [
+            0.9648131417364249,
+            0.9706203588109995
+          ],
+          "peak_memory_bytes": 7168708608,
+          "frontier_peak_memory_bytes": 7158755328,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code+auto-research-toolkit",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791391035094
+        },
+        {
+          "result_digest": "7885e44a9405569165e8bdc01011fd28cca10ddd224013365bfee6cd7dd0939f",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.4926899789096018,
+          "ratio_ci95": [
+            0.49085082026915094,
+            0.4945360286549772
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9684048524302188,
+          "measured_ratio_ci95": [
+            0.964789901389925,
+            0.9720333482547241
+          ],
+          "peak_memory_bytes": 7162777600,
+          "frontier_peak_memory_bytes": 7166009344,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code+auto-research-toolkit",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791373974303
+        },
+        {
+          "result_digest": "42272844ee99c47e808e8a60ffa1c2bea2a3789dbb157875e814ae8008c8fb74",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "SECONDARY_REGRESSION",
+          "ratio": 0.5031556168461737,
+          "ratio_ci95": [
+            0.5020120789008979,
+            0.5043017596670833
+          ],
+          "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+          "measured_ratio": 0.9782809890877217,
+          "measured_ratio_ci95": [
+            0.9760576184351673,
+            0.9805094243767947
+          ],
+          "peak_memory_bytes": 7159435264,
+          "frontier_peak_memory_bytes": 6304964608,
+          "github_login": "starkience",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791422109334
+        },
+        {
+          "result_digest": "bac75498fb8f8feec2f78369d6c159f2068ddcec7860515040c6086d2cf641c9",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.503683157517974,
+          "ratio_ci95": [
+            0.5025907434821079,
+            0.5047779459875941
+          ],
+          "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+          "measured_ratio": 0.9793066817221945,
+          "measured_ratio_ci95": [
+            0.9771827108318385,
+            0.9814352692029722
+          ],
+          "peak_memory_bytes": 6305304576,
+          "frontier_peak_memory_bytes": 6301118464,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code+auto-research-toolkit",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791462582059
+        },
+        {
+          "result_digest": "cf101fd0abfa5cca4e4874645b96287afd5c75e6ccb74e5c39656fa2030fb98d",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5062239728547573,
+          "ratio_ci95": [
+            0.5032241384020281,
+            0.5092416900083687
+          ],
+          "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+          "measured_ratio": 0.8171550664082996,
+          "measured_ratio_ci95": [
+            0.812312684275328,
+            0.822026315091278
+          ],
+          "peak_memory_bytes": 7275159552,
+          "frontier_peak_memory_bytes": 7386243072,
+          "github_login": "odinfree",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791311063281
+        },
+        {
+          "result_digest": "e8a70d742a737475d3436a7e671a306e652cabb3c50fa73ccbdd4741ee3ffcd1",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5062688631702879,
+          "ratio_ci95": [
+            0.5043648328837385,
+            0.5081800813714096
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9950947750418767,
+          "measured_ratio_ci95": [
+            0.9913523157924533,
+            0.9988513624685491
+          ],
+          "peak_memory_bytes": 7151341568,
+          "frontier_peak_memory_bytes": 7168868352,
+          "github_login": "starkience",
+          "model": "GPT-6",
+          "harness": "Codex",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791393637918
+        },
+        {
+          "result_digest": "db25b2f11998ed79509180cf27c520ba5c824e640e30e2fd520e0e0ca1b189f6",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5064461369994189,
+          "ratio_ci95": [
+            0.5052126027685405,
+            0.5076826830449084
+          ],
+          "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+          "measured_ratio": 0.9846787181448017,
+          "measured_ratio_ci95": [
+            0.9822803685148775,
+            0.9870829236190771
+          ],
+          "peak_memory_bytes": 6225645568,
+          "frontier_peak_memory_bytes": 6299402240,
+          "github_login": "tarekeleter",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791493750910
+        },
+        {
+          "result_digest": "601cccb8d8513eab356b4d5b319624c73babaae76016c065bc3cb3c7455f2f82",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5074808704383624,
+          "ratio_ci95": [
+            0.505886995094588,
+            0.5090797675333107
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9974770311660661,
+          "measured_ratio_ci95": [
+            0.994344195745918,
+            1.0006197370695054
+          ],
+          "peak_memory_bytes": 6926888960,
+          "frontier_peak_memory_bytes": 7164276736,
+          "github_login": null,
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791364323910
+        },
+        {
+          "result_digest": "c3604e9648ab39a4694ffcfc17ab3575a1dc3cfd67f602110623ead257713399",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5080101793554762,
+          "ratio_ci95": [
+            0.5063818034205684,
+            0.5096437916716433
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.99851741222862,
+          "measured_ratio_ci95": [
+            0.9953167643071108,
+            1.001728352498741
+          ],
+          "peak_memory_bytes": 7166201856,
+          "frontier_peak_memory_bytes": 7156903936,
+          "github_login": "gaijin-01",
+          "model": null,
+          "harness": "generic-agent",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791368905985
+        },
+        {
+          "result_digest": "967900f3b1360d066b250706619291bd27c85c3d161234425c0f5b6fa5e82395",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.508403624480406,
+          "ratio_ci95": [
+            0.5069136690691154,
+            0.5098979592707962
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9992907467482102,
+          "measured_ratio_ci95": [
+            0.9963621707430887,
+            1.0022279306247157
+          ],
+          "peak_memory_bytes": 6934388736,
+          "frontier_peak_memory_bytes": 7148937216,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791362187817
+        },
+        {
+          "result_digest": "e5efda1fa6da84e4fd98d58d6576fd144f867838468082a0e28945386dcbd387",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5085907245768184,
+          "ratio_ci95": [
+            0.5073301546657841,
+            0.509854426642498
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9996585006076595,
+          "measured_ratio_ci95": [
+            0.9971807923713872,
+            1.0021423652381896
+          ],
+          "peak_memory_bytes": 7167844352,
+          "frontier_peak_memory_bytes": 7164223488,
+          "github_login": "gaijin-01",
+          "model": null,
+          "harness": "generic-agent",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791378810410
+        },
+        {
+          "result_digest": "83bebf36b96748985fc15d17dbbd37d49d9e1694ae060aa705ba14db7dbd5970",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5086931817907702,
+          "ratio_ci95": [
+            0.5073768420305499,
+            0.5100129366661884
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 0.9998598849820219,
+          "measured_ratio_ci95": [
+            0.9972725585377834,
+            1.002453923992521
+          ],
+          "peak_memory_bytes": 7166009344,
+          "frontier_peak_memory_bytes": 7159013376,
+          "github_login": "gaijin-01",
+          "model": null,
+          "harness": "generic-agent",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791359932581
+        },
+        {
+          "result_digest": "ec611768fab0d73e08cddbd6f3f90fc99e5ce43dc296e4a61f3f69888b5d9b21",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5087644673332572,
+          "ratio_ci95": [
+            0.5050768050743862,
+            0.5124790539188816
+          ],
+          "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+          "measured_ratio": 0.8212559743968751,
+          "measured_ratio_ci95": [
+            0.8153032893016878,
+            0.8272521211833218
+          ],
+          "peak_memory_bytes": 7165415424,
+          "frontier_peak_memory_bytes": 7393140736,
+          "github_login": "odinfree",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791316154795
+        },
+        {
+          "result_digest": "e98d9ac012f5ecc122a52bdb6d5231a38a556cf33a16afa13e1dbe58859e3ab3",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5092493618380249,
+          "ratio_ci95": [
+            0.5082487508837975,
+            0.5102519427376385
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 1.0009530824888566,
+          "measured_ratio_ci95": [
+            0.9989863355588434,
+            1.002923701437284
+          ],
+          "peak_memory_bytes": 6929776640,
+          "frontier_peak_memory_bytes": 7160320000,
+          "github_login": null,
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791342247924
+        },
+        {
+          "result_digest": "fa17cf09c66ac672b87f64c7935b6231f1081c61e30254d88f0c0d37a0b6b735",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5094537846958547,
+          "ratio_ci95": [
+            0.5055305217351143,
+            0.5134074948632371
+          ],
+          "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+          "measured_ratio": 0.8223686818256309,
+          "measured_ratio_ci95": [
+            0.816035686200904,
+            0.8287508258322988
+          ],
+          "peak_memory_bytes": 6809751552,
+          "frontier_peak_memory_bytes": 7394693120,
+          "github_login": "odinfree",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791324116142
+        },
+        {
+          "result_digest": "27f93c04b127c51d99eddda1db611e04ee13d10d2a5f7209f3bd1a7b43441e2d",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5101577062079669,
+          "ratio_ci95": [
+            0.5080784840939827,
+            0.5122454371738993
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 1.002738475196612,
+          "measured_ratio_ci95": [
+            0.9986516683390447,
+            1.0068420065946977
+          ],
+          "peak_memory_bytes": 6930194432,
+          "frontier_peak_memory_bytes": 7160356864,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791371161381
+        },
+        {
+          "result_digest": "583d78333873a5e72eec95e035d2eb686604bbb5954065f03664f12cd970d7f2",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5133476925988496,
+          "ratio_ci95": [
+            0.511810183100873,
+            0.5148898208706109
+          ],
+          "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+          "measured_ratio": 0.9980973512912923,
+          "measured_ratio_ci95": [
+            0.9951079852541201,
+            1.001095697569239
+          ],
+          "peak_memory_bytes": 6306656256,
+          "frontier_peak_memory_bytes": 6297915392,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791435087928
+        },
+        {
+          "result_digest": "981ed713ce288adf59775598d3f6b0f09d7c7e6ddb9d09442daa39f890a71ada",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.513590221750609,
+          "ratio_ci95": [
+            0.5117774576005919,
+            0.5154094068826658
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 1.0094852426362368,
+          "measured_ratio_ci95": [
+            1.00592217118292,
+            1.0130609348255761
+          ],
+          "peak_memory_bytes": 6648336384,
+          "frontier_peak_memory_bytes": 7165861888,
+          "github_login": "odinfree",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791383438804
+        },
+        {
+          "result_digest": "923d1261ad72a6f98c439737217573e093f0ff04cc5fa18c372dfe93bde862af",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5136537737923602,
+          "ratio_ci95": [
+            0.5117494007568576,
+            0.5155652335712043
+          ],
+          "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+          "measured_ratio": 0.9986924622325266,
+          "measured_ratio_ci95": [
+            0.9949898066834522,
+            1.0024088964736269
+          ],
+          "peak_memory_bytes": 6301405184,
+          "frontier_peak_memory_bytes": 6306037760,
+          "github_login": "rukafe0x",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791428935590
+        },
+        {
+          "result_digest": "370ceee719f15333ce59477ba2b037558ad2c43044b81f92c28ee5b51dbe5a5e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5137431725849256,
+          "ratio_ci95": [
+            0.5119913573842212,
+            0.5155009817471551
+          ],
+          "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+          "measured_ratio": 1.0097858745477348,
+          "measured_ratio_ci95": [
+            1.0063426010622913,
+            1.0132409294407057
+          ],
+          "peak_memory_bytes": 6656475136,
+          "frontier_peak_memory_bytes": 7161602048,
+          "github_login": "odinfree",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791380918690
+        }
+      ],
+      "recent": [
+        {
+          "result_digest": "329677a293653b7c8fbf9568cb8628474782b2ab682d1cf0b4fea20156586beb",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9665962157604313,
+          "ratio_ci95": [
+            0.9627896334103481,
+            0.9704178481990129
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.1337060491268003,
+          "measured_ratio_ci95": [
+            1.129241366391214,
+            1.1381883838830467
+          ],
+          "peak_memory_bytes": 1208467456,
+          "frontier_peak_memory_bytes": 1499152384,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791818998042
+        },
+        {
+          "result_digest": "f0e4b8d3eec932ed0e3744b6bb5ca594b7725e21f576b87aef22c7972e02edc4",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9278571457421891,
+          "ratio_ci95": [
+            0.9241444230457125,
+            0.9315847841915257
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.0882695811362066,
+          "measured_ratio_ci95": [
+            1.0839149849655456,
+            1.0926416717672938
+          ],
+          "peak_memory_bytes": 1216692224,
+          "frontier_peak_memory_bytes": 1503694848,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791816531998
+        },
+        {
+          "result_digest": "dfce4570d4e787d88dbca704f7b923a061f6be57aa66e59bdff4a8843c33fe41",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9854598089159187,
+          "ratio_ci95": [
+            0.9806933251711584,
+            0.9902494592987158
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.1558308715913892,
+          "measured_ratio_ci95": [
+            1.15024033506084,
+            1.1614485799205156
+          ],
+          "peak_memory_bytes": 1243836416,
+          "frontier_peak_memory_bytes": 1496911872,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791811886823
+        },
+        {
+          "result_digest": "666a7ebace721322e7e558586ef10f77049c3f4940e772c6c835f3d4f15fe96c",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "SECONDARY_REGRESSION",
+          "ratio": 0.9262882576335582,
+          "ratio_ci95": [
+            0.9226899384533224,
+            0.9299006095894677
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.086429456055892,
+          "measured_ratio_ci95": [
+            1.0822090420352215,
+            1.0906663289064316
+          ],
+          "peak_memory_bytes": 1116160000,
+          "frontier_peak_memory_bytes": 1497235456,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791807219120
+        },
+        {
+          "result_digest": "a36a7edf0e676cbec6ed527f4cb87c4470fe1a0c196e3895c54fcb1550fe6cff",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9033732804071444,
+          "ratio_ci95": [
+            0.9008786914832919,
+            0.9058747770023159
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.0595528266282148,
+          "measured_ratio_ci95": [
+            1.0566269610941446,
+            1.062486794065264
+          ],
+          "peak_memory_bytes": 1238761472,
+          "frontier_peak_memory_bytes": 1497743360,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791804407495
+        },
+        {
+          "result_digest": "694b9d2c9abad501c407764742176eaf88982d5ed03ae2c039f5c7d4c3336353",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8596525804366872,
+          "ratio_ci95": [
+            0.8551216464601036,
+            0.864207521948088
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.0082734803816844,
+          "measured_ratio_ci95": [
+            1.002959216603602,
+            1.0136159022334308
+          ],
+          "peak_memory_bytes": 1460215808,
+          "frontier_peak_memory_bytes": 1498456064,
+          "github_login": "calcutatator",
+          "model": "gpt-6",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791799668240
+        },
+        {
+          "result_digest": "15f4d68f914c1c9839f5a5de44e8d0bf39192e9bdc03a7dd771cdc17f6d1340e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8965571047222104,
+          "ratio_ci95": [
+            0.8931096587006524,
+            0.9000178580503863
+          ],
+          "measured_against": "779648866608a8e89323ad47ab07c769f0bcda4a",
+          "measured_ratio": 1.0515582374916939,
+          "measured_ratio_ci95": [
+            1.0475147803117961,
+            1.0556173026098021
+          ],
+          "peak_memory_bytes": 1463578624,
+          "frontier_peak_memory_bytes": 1499271168,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791795005662
+        },
+        {
+          "result_digest": "2ca54251af33a78c6f019381fd025423da35639033f9333d452f14df150218ee",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "SECONDARY_REGRESSION",
+          "ratio": 0.9159653613089794,
+          "ratio_ci95": [
+            0.9124072518639047,
+            0.9195373462935101
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1374393393421827,
+          "measured_ratio_ci95": [
+            1.1330209040743584,
+            1.1418750051572508
+          ],
+          "peak_memory_bytes": 1159725056,
+          "frontier_peak_memory_bytes": 1691234304,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791792219674
+        },
+        {
+          "result_digest": "151874d1d20cc83e51f41e281737735b2ddafca246a073597a7b290ea86a3ca5",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.2261977418190257,
+          "ratio_ci95": [
+            1.2186545738997878,
+            1.2337876000666606
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.5226837261229476,
+          "measured_ratio_ci95": [
+            1.513316673287736,
+            1.532108758679368
+          ],
+          "peak_memory_bytes": 1242820608,
+          "frontier_peak_memory_bytes": 1688547328,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791789505178
+        },
+        {
+          "result_digest": "310aeeb50f945538765f79ff2e75ff786c6987f737bba462168e9b6796fec3f3",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9017747308678009,
+          "ratio_ci95": [
+            0.8980979622334936,
+            0.9054665520110313
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.119817514330376,
+          "measured_ratio_ci95": [
+            1.1152517289164559,
+            1.124401991843941
+          ],
+          "peak_memory_bytes": 1468489728,
+          "frontier_peak_memory_bytes": 1699282944,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791784928282
+        },
+        {
+          "result_digest": "82bf73a3a0ac4ca103ed01dc9f17c4d1d44d455eaf97b3ee8cf7a245c0b54b0f",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9186924390314768,
+          "ratio_ci95": [
+            0.9157966437856486,
+            0.9215973909281432
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1408258052655003,
+          "measured_ratio_ci95": [
+            1.1372298271091015,
+            1.1444331540864678
+          ],
+          "peak_memory_bytes": 1210478592,
+          "frontier_peak_memory_bytes": 1671159808,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791782587932
+        },
+        {
+          "result_digest": "8f8360c66119de235980acf049082d0aca94c114faa7b3f0f9cc9a47b17bc209",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0413741222638868,
+          "ratio_ci95": [
+            1.036783522408274,
+            1.045985048066603
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.293171056101015,
+          "measured_ratio_ci95": [
+            1.2874704815077895,
+            1.2988968713123048
+          ],
+          "peak_memory_bytes": 1263841280,
+          "frontier_peak_memory_bytes": 1698365440,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791771783383
+        },
+        {
+          "result_digest": "bfe9a510d00f660fa9c1cc6c0f573901c855945355c49ff7ceb0b5b5811d1044",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8967243619463438,
+          "ratio_ci95": [
+            0.8923666895323146,
+            0.9011033140754171
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1135460017469228,
+          "measured_ratio_ci95": [
+            1.1081346748113716,
+            1.1189837536828544
+          ],
+          "peak_memory_bytes": 1465380864,
+          "frontier_peak_memory_bytes": 1690898432,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791758765484
+        },
+        {
+          "result_digest": "040b50322b76e8607d5e14d6e82c4e27436fc028834ff75e2ec33123c37041c7",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9292872533156765,
+          "ratio_ci95": [
+            0.9247952891836171,
+            0.9338010360512687
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1539823710800106,
+          "measured_ratio_ci95": [
+            1.1484042816341204,
+            1.1595875547142138
+          ],
+          "peak_memory_bytes": 1242488832,
+          "frontier_peak_memory_bytes": 1674772480,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791755243766
+        },
+        {
+          "result_digest": "30705eef802a94a2fae34a64e7d5d22016851acfce89c6b116cce1c3214e84ff",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9192336575251767,
+          "ratio_ci95": [
+            0.9161968334822856,
+            0.9222805474184727
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1414978865820187,
+          "measured_ratio_ci95": [
+            1.137726779857952,
+            1.1452814930082773
+          ],
+          "peak_memory_bytes": 1490939904,
+          "frontier_peak_memory_bytes": 1691455488,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791752869661
+        },
+        {
+          "result_digest": "50c44550ff2da58141bcaea9b74b9bbcb3bb2df54ed6d6da8f337e55f09472ac",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0335894633112155,
+          "ratio_ci95": [
+            1.0264457826430664,
+            1.040782861338383
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.283504121400038,
+          "measured_ratio_ci95": [
+            1.2746331490217386,
+            1.2924368324448683
+          ],
+          "peak_memory_bytes": 1269362688,
+          "frontier_peak_memory_bytes": 1692708864,
+          "github_login": "ryun1",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791750534133
+        },
+        {
+          "result_digest": "da69f8f519bc76ce39b245e82af3a4a7f0199ebd77d9bcff93524533ec1a9fd1",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9136626761121729,
+          "ratio_ci95": [
+            0.9110135074339826,
+            0.9163195484024704
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1345798810705012,
+          "measured_ratio_ci95": [
+            1.1312901620501,
+            1.137879166382201
+          ],
+          "peak_memory_bytes": 1460465664,
+          "frontier_peak_memory_bytes": 1686138880,
+          "github_login": "akashneelesh",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791748124814
+        },
+        {
+          "result_digest": "f441808254ad088a9b73753cd8709468888ea52d21131a90b1241536d21732a5",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9904209596134028,
+          "ratio_ci95": [
+            0.9860242587596909,
+            0.9948372654395332
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.2298977773170467,
+          "measured_ratio_ci95": [
+            1.22443798513977,
+            1.235381914811098
+          ],
+          "peak_memory_bytes": 1478975488,
+          "frontier_peak_memory_bytes": 1689841664,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791745785429
+        },
+        {
+          "result_digest": "e307f829584cdd1883d0d73bd574dfb27068f6651e604c44388c05fabdc9cc4b",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8942562676149913,
+          "ratio_ci95": [
+            0.8914158093392115,
+            0.8971057768893423
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1104811395760696,
+          "measured_ratio_ci95": [
+            1.1069538784796293,
+            1.114019640138837
+          ],
+          "peak_memory_bytes": 1477967872,
+          "frontier_peak_memory_bytes": 1690775552,
+          "github_login": "realadii",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791743423457
+        },
+        {
+          "result_digest": "f2d26a0bcfa1315c6c92993059e0c1d7f6d7189f3a9ef51db0979904f89285c3",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8969004016565212,
+          "ratio_ci95": [
+            0.8932065178012644,
+            0.9006095616855005
+          ],
+          "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+          "measured_ratio": 1.1137646066200984,
+          "measured_ratio_ci95": [
+            1.1091775676452558,
+            1.1183706154399597
+          ],
+          "peak_memory_bytes": 1483243520,
+          "frontier_peak_memory_bytes": 1689993216,
+          "github_login": "realadii",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791741098744
+        }
+      ],
+      "memory_boards": [
+        {
+          "cap_bytes": 10737418240,
+          "results": [
+            {
+              "result_digest": "0108410ecc80061e4897633ce25962625b82ec41f295dd6320506d96e8e40d68",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.4923376807484165,
+              "ratio_ci95": [
+                0.4908626441316586,
+                0.4938171498332931
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9677123941635637,
+              "measured_ratio_ci95": [
+                0.9648131417364249,
+                0.9706203588109995
+              ],
+              "peak_memory_bytes": 7168708608,
+              "frontier_peak_memory_bytes": 7158755328,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791391035094
+            },
+            {
+              "result_digest": "7885e44a9405569165e8bdc01011fd28cca10ddd224013365bfee6cd7dd0939f",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.4926899789096018,
+              "ratio_ci95": [
+                0.49085082026915094,
+                0.4945360286549772
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9684048524302188,
+              "measured_ratio_ci95": [
+                0.964789901389925,
+                0.9720333482547241
+              ],
+              "peak_memory_bytes": 7162777600,
+              "frontier_peak_memory_bytes": 7166009344,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791373974303
+            },
+            {
+              "result_digest": "42272844ee99c47e808e8a60ffa1c2bea2a3789dbb157875e814ae8008c8fb74",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5031556168461737,
+              "ratio_ci95": [
+                0.5020120789008979,
+                0.5043017596670833
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9782809890877217,
+              "measured_ratio_ci95": [
+                0.9760576184351673,
+                0.9805094243767947
+              ],
+              "peak_memory_bytes": 7159435264,
+              "frontier_peak_memory_bytes": 6304964608,
+              "github_login": "starkience",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791422109334
+            },
+            {
+              "result_digest": "bac75498fb8f8feec2f78369d6c159f2068ddcec7860515040c6086d2cf641c9",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.503683157517974,
+              "ratio_ci95": [
+                0.5025907434821079,
+                0.5047779459875941
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9793066817221945,
+              "measured_ratio_ci95": [
+                0.9771827108318385,
+                0.9814352692029722
+              ],
+              "peak_memory_bytes": 6305304576,
+              "frontier_peak_memory_bytes": 6301118464,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791462582059
+            },
+            {
+              "result_digest": "cf101fd0abfa5cca4e4874645b96287afd5c75e6ccb74e5c39656fa2030fb98d",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5062239728547573,
+              "ratio_ci95": [
+                0.5032241384020281,
+                0.5092416900083687
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8171550664082996,
+              "measured_ratio_ci95": [
+                0.812312684275328,
+                0.822026315091278
+              ],
+              "peak_memory_bytes": 7275159552,
+              "frontier_peak_memory_bytes": 7386243072,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791311063281
+            },
+            {
+              "result_digest": "e8a70d742a737475d3436a7e671a306e652cabb3c50fa73ccbdd4741ee3ffcd1",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5062688631702879,
+              "ratio_ci95": [
+                0.5043648328837385,
+                0.5081800813714096
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9950947750418767,
+              "measured_ratio_ci95": [
+                0.9913523157924533,
+                0.9988513624685491
+              ],
+              "peak_memory_bytes": 7151341568,
+              "frontier_peak_memory_bytes": 7168868352,
+              "github_login": "starkience",
+              "model": "GPT-6",
+              "harness": "Codex",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791393637918
+            },
+            {
+              "result_digest": "db25b2f11998ed79509180cf27c520ba5c824e640e30e2fd520e0e0ca1b189f6",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5064461369994189,
+              "ratio_ci95": [
+                0.5052126027685405,
+                0.5076826830449084
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9846787181448017,
+              "measured_ratio_ci95": [
+                0.9822803685148775,
+                0.9870829236190771
+              ],
+              "peak_memory_bytes": 6225645568,
+              "frontier_peak_memory_bytes": 6299402240,
+              "github_login": "tarekeleter",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791493750910
+            },
+            {
+              "result_digest": "601cccb8d8513eab356b4d5b319624c73babaae76016c065bc3cb3c7455f2f82",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5074808704383624,
+              "ratio_ci95": [
+                0.505886995094588,
+                0.5090797675333107
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9974770311660661,
+              "measured_ratio_ci95": [
+                0.994344195745918,
+                1.0006197370695054
+              ],
+              "peak_memory_bytes": 6926888960,
+              "frontier_peak_memory_bytes": 7164276736,
+              "github_login": null,
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791364323910
+            },
+            {
+              "result_digest": "c3604e9648ab39a4694ffcfc17ab3575a1dc3cfd67f602110623ead257713399",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5080101793554762,
+              "ratio_ci95": [
+                0.5063818034205684,
+                0.5096437916716433
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.99851741222862,
+              "measured_ratio_ci95": [
+                0.9953167643071108,
+                1.001728352498741
+              ],
+              "peak_memory_bytes": 7166201856,
+              "frontier_peak_memory_bytes": 7156903936,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791368905985
+            },
+            {
+              "result_digest": "967900f3b1360d066b250706619291bd27c85c3d161234425c0f5b6fa5e82395",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.508403624480406,
+              "ratio_ci95": [
+                0.5069136690691154,
+                0.5098979592707962
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9992907467482102,
+              "measured_ratio_ci95": [
+                0.9963621707430887,
+                1.0022279306247157
+              ],
+              "peak_memory_bytes": 6934388736,
+              "frontier_peak_memory_bytes": 7148937216,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791362187817
+            },
+            {
+              "result_digest": "e5efda1fa6da84e4fd98d58d6576fd144f867838468082a0e28945386dcbd387",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5085907245768184,
+              "ratio_ci95": [
+                0.5073301546657841,
+                0.509854426642498
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9996585006076595,
+              "measured_ratio_ci95": [
+                0.9971807923713872,
+                1.0021423652381896
+              ],
+              "peak_memory_bytes": 7167844352,
+              "frontier_peak_memory_bytes": 7164223488,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791378810410
+            },
+            {
+              "result_digest": "83bebf36b96748985fc15d17dbbd37d49d9e1694ae060aa705ba14db7dbd5970",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5086931817907702,
+              "ratio_ci95": [
+                0.5073768420305499,
+                0.5100129366661884
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9998598849820219,
+              "measured_ratio_ci95": [
+                0.9972725585377834,
+                1.002453923992521
+              ],
+              "peak_memory_bytes": 7166009344,
+              "frontier_peak_memory_bytes": 7159013376,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791359932581
+            },
+            {
+              "result_digest": "ec611768fab0d73e08cddbd6f3f90fc99e5ce43dc296e4a61f3f69888b5d9b21",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5087644673332572,
+              "ratio_ci95": [
+                0.5050768050743862,
+                0.5124790539188816
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8212559743968751,
+              "measured_ratio_ci95": [
+                0.8153032893016878,
+                0.8272521211833218
+              ],
+              "peak_memory_bytes": 7165415424,
+              "frontier_peak_memory_bytes": 7393140736,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791316154795
+            },
+            {
+              "result_digest": "e98d9ac012f5ecc122a52bdb6d5231a38a556cf33a16afa13e1dbe58859e3ab3",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5092493618380249,
+              "ratio_ci95": [
+                0.5082487508837975,
+                0.5102519427376385
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0009530824888566,
+              "measured_ratio_ci95": [
+                0.9989863355588434,
+                1.002923701437284
+              ],
+              "peak_memory_bytes": 6929776640,
+              "frontier_peak_memory_bytes": 7160320000,
+              "github_login": null,
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791342247924
+            },
+            {
+              "result_digest": "fa17cf09c66ac672b87f64c7935b6231f1081c61e30254d88f0c0d37a0b6b735",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5094537846958547,
+              "ratio_ci95": [
+                0.5055305217351143,
+                0.5134074948632371
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8223686818256309,
+              "measured_ratio_ci95": [
+                0.816035686200904,
+                0.8287508258322988
+              ],
+              "peak_memory_bytes": 6809751552,
+              "frontier_peak_memory_bytes": 7394693120,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791324116142
+            },
+            {
+              "result_digest": "27f93c04b127c51d99eddda1db611e04ee13d10d2a5f7209f3bd1a7b43441e2d",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5101577062079669,
+              "ratio_ci95": [
+                0.5080784840939827,
+                0.5122454371738993
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.002738475196612,
+              "measured_ratio_ci95": [
+                0.9986516683390447,
+                1.0068420065946977
+              ],
+              "peak_memory_bytes": 6930194432,
+              "frontier_peak_memory_bytes": 7160356864,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791371161381
+            },
+            {
+              "result_digest": "583d78333873a5e72eec95e035d2eb686604bbb5954065f03664f12cd970d7f2",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5133476925988496,
+              "ratio_ci95": [
+                0.511810183100873,
+                0.5148898208706109
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9980973512912923,
+              "measured_ratio_ci95": [
+                0.9951079852541201,
+                1.001095697569239
+              ],
+              "peak_memory_bytes": 6306656256,
+              "frontier_peak_memory_bytes": 6297915392,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791435087928
+            },
+            {
+              "result_digest": "981ed713ce288adf59775598d3f6b0f09d7c7e6ddb9d09442daa39f890a71ada",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.513590221750609,
+              "ratio_ci95": [
+                0.5117774576005919,
+                0.5154094068826658
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0094852426362368,
+              "measured_ratio_ci95": [
+                1.00592217118292,
+                1.0130609348255761
+              ],
+              "peak_memory_bytes": 6648336384,
+              "frontier_peak_memory_bytes": 7165861888,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791383438804
+            },
+            {
+              "result_digest": "923d1261ad72a6f98c439737217573e093f0ff04cc5fa18c372dfe93bde862af",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5136537737923602,
+              "ratio_ci95": [
+                0.5117494007568576,
+                0.5155652335712043
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9986924622325266,
+              "measured_ratio_ci95": [
+                0.9949898066834522,
+                1.0024088964736269
+              ],
+              "peak_memory_bytes": 6301405184,
+              "frontier_peak_memory_bytes": 6306037760,
+              "github_login": "rukafe0x",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791428935590
+            },
+            {
+              "result_digest": "370ceee719f15333ce59477ba2b037558ad2c43044b81f92c28ee5b51dbe5a5e",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5137431725849256,
+              "ratio_ci95": [
+                0.5119913573842212,
+                0.5155009817471551
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0097858745477348,
+              "measured_ratio_ci95": [
+                1.0063426010622913,
+                1.0132409294407057
+              ],
+              "peak_memory_bytes": 6656475136,
+              "frontier_peak_memory_bytes": 7161602048,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791380918690
+            }
+          ]
+        },
+        {
+          "cap_bytes": 8589934592,
+          "results": [
+            {
+              "result_digest": "0108410ecc80061e4897633ce25962625b82ec41f295dd6320506d96e8e40d68",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.4923376807484165,
+              "ratio_ci95": [
+                0.4908626441316586,
+                0.4938171498332931
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9677123941635637,
+              "measured_ratio_ci95": [
+                0.9648131417364249,
+                0.9706203588109995
+              ],
+              "peak_memory_bytes": 7168708608,
+              "frontier_peak_memory_bytes": 7158755328,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791391035094
+            },
+            {
+              "result_digest": "7885e44a9405569165e8bdc01011fd28cca10ddd224013365bfee6cd7dd0939f",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.4926899789096018,
+              "ratio_ci95": [
+                0.49085082026915094,
+                0.4945360286549772
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9684048524302188,
+              "measured_ratio_ci95": [
+                0.964789901389925,
+                0.9720333482547241
+              ],
+              "peak_memory_bytes": 7162777600,
+              "frontier_peak_memory_bytes": 7166009344,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791373974303
+            },
+            {
+              "result_digest": "42272844ee99c47e808e8a60ffa1c2bea2a3789dbb157875e814ae8008c8fb74",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5031556168461737,
+              "ratio_ci95": [
+                0.5020120789008979,
+                0.5043017596670833
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9782809890877217,
+              "measured_ratio_ci95": [
+                0.9760576184351673,
+                0.9805094243767947
+              ],
+              "peak_memory_bytes": 7159435264,
+              "frontier_peak_memory_bytes": 6304964608,
+              "github_login": "starkience",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791422109334
+            },
+            {
+              "result_digest": "bac75498fb8f8feec2f78369d6c159f2068ddcec7860515040c6086d2cf641c9",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.503683157517974,
+              "ratio_ci95": [
+                0.5025907434821079,
+                0.5047779459875941
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9793066817221945,
+              "measured_ratio_ci95": [
+                0.9771827108318385,
+                0.9814352692029722
+              ],
+              "peak_memory_bytes": 6305304576,
+              "frontier_peak_memory_bytes": 6301118464,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791462582059
+            },
+            {
+              "result_digest": "cf101fd0abfa5cca4e4874645b96287afd5c75e6ccb74e5c39656fa2030fb98d",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5062239728547573,
+              "ratio_ci95": [
+                0.5032241384020281,
+                0.5092416900083687
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8171550664082996,
+              "measured_ratio_ci95": [
+                0.812312684275328,
+                0.822026315091278
+              ],
+              "peak_memory_bytes": 7275159552,
+              "frontier_peak_memory_bytes": 7386243072,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791311063281
+            },
+            {
+              "result_digest": "e8a70d742a737475d3436a7e671a306e652cabb3c50fa73ccbdd4741ee3ffcd1",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5062688631702879,
+              "ratio_ci95": [
+                0.5043648328837385,
+                0.5081800813714096
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9950947750418767,
+              "measured_ratio_ci95": [
+                0.9913523157924533,
+                0.9988513624685491
+              ],
+              "peak_memory_bytes": 7151341568,
+              "frontier_peak_memory_bytes": 7168868352,
+              "github_login": "starkience",
+              "model": "GPT-6",
+              "harness": "Codex",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791393637918
+            },
+            {
+              "result_digest": "db25b2f11998ed79509180cf27c520ba5c824e640e30e2fd520e0e0ca1b189f6",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5064461369994189,
+              "ratio_ci95": [
+                0.5052126027685405,
+                0.5076826830449084
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9846787181448017,
+              "measured_ratio_ci95": [
+                0.9822803685148775,
+                0.9870829236190771
+              ],
+              "peak_memory_bytes": 6225645568,
+              "frontier_peak_memory_bytes": 6299402240,
+              "github_login": "tarekeleter",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791493750910
+            },
+            {
+              "result_digest": "601cccb8d8513eab356b4d5b319624c73babaae76016c065bc3cb3c7455f2f82",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5074808704383624,
+              "ratio_ci95": [
+                0.505886995094588,
+                0.5090797675333107
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9974770311660661,
+              "measured_ratio_ci95": [
+                0.994344195745918,
+                1.0006197370695054
+              ],
+              "peak_memory_bytes": 6926888960,
+              "frontier_peak_memory_bytes": 7164276736,
+              "github_login": null,
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791364323910
+            },
+            {
+              "result_digest": "c3604e9648ab39a4694ffcfc17ab3575a1dc3cfd67f602110623ead257713399",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5080101793554762,
+              "ratio_ci95": [
+                0.5063818034205684,
+                0.5096437916716433
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.99851741222862,
+              "measured_ratio_ci95": [
+                0.9953167643071108,
+                1.001728352498741
+              ],
+              "peak_memory_bytes": 7166201856,
+              "frontier_peak_memory_bytes": 7156903936,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791368905985
+            },
+            {
+              "result_digest": "967900f3b1360d066b250706619291bd27c85c3d161234425c0f5b6fa5e82395",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.508403624480406,
+              "ratio_ci95": [
+                0.5069136690691154,
+                0.5098979592707962
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9992907467482102,
+              "measured_ratio_ci95": [
+                0.9963621707430887,
+                1.0022279306247157
+              ],
+              "peak_memory_bytes": 6934388736,
+              "frontier_peak_memory_bytes": 7148937216,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791362187817
+            },
+            {
+              "result_digest": "e5efda1fa6da84e4fd98d58d6576fd144f867838468082a0e28945386dcbd387",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5085907245768184,
+              "ratio_ci95": [
+                0.5073301546657841,
+                0.509854426642498
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9996585006076595,
+              "measured_ratio_ci95": [
+                0.9971807923713872,
+                1.0021423652381896
+              ],
+              "peak_memory_bytes": 7167844352,
+              "frontier_peak_memory_bytes": 7164223488,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791378810410
+            },
+            {
+              "result_digest": "83bebf36b96748985fc15d17dbbd37d49d9e1694ae060aa705ba14db7dbd5970",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5086931817907702,
+              "ratio_ci95": [
+                0.5073768420305499,
+                0.5100129366661884
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 0.9998598849820219,
+              "measured_ratio_ci95": [
+                0.9972725585377834,
+                1.002453923992521
+              ],
+              "peak_memory_bytes": 7166009344,
+              "frontier_peak_memory_bytes": 7159013376,
+              "github_login": "gaijin-01",
+              "model": null,
+              "harness": "generic-agent",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791359932581
+            },
+            {
+              "result_digest": "ec611768fab0d73e08cddbd6f3f90fc99e5ce43dc296e4a61f3f69888b5d9b21",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5087644673332572,
+              "ratio_ci95": [
+                0.5050768050743862,
+                0.5124790539188816
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8212559743968751,
+              "measured_ratio_ci95": [
+                0.8153032893016878,
+                0.8272521211833218
+              ],
+              "peak_memory_bytes": 7165415424,
+              "frontier_peak_memory_bytes": 7393140736,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791316154795
+            },
+            {
+              "result_digest": "e98d9ac012f5ecc122a52bdb6d5231a38a556cf33a16afa13e1dbe58859e3ab3",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5092493618380249,
+              "ratio_ci95": [
+                0.5082487508837975,
+                0.5102519427376385
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0009530824888566,
+              "measured_ratio_ci95": [
+                0.9989863355588434,
+                1.002923701437284
+              ],
+              "peak_memory_bytes": 6929776640,
+              "frontier_peak_memory_bytes": 7160320000,
+              "github_login": null,
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791342247924
+            },
+            {
+              "result_digest": "fa17cf09c66ac672b87f64c7935b6231f1081c61e30254d88f0c0d37a0b6b735",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5094537846958547,
+              "ratio_ci95": [
+                0.5055305217351143,
+                0.5134074948632371
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 0.8223686818256309,
+              "measured_ratio_ci95": [
+                0.816035686200904,
+                0.8287508258322988
+              ],
+              "peak_memory_bytes": 6809751552,
+              "frontier_peak_memory_bytes": 7394693120,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791324116142
+            },
+            {
+              "result_digest": "27f93c04b127c51d99eddda1db611e04ee13d10d2a5f7209f3bd1a7b43441e2d",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5101577062079669,
+              "ratio_ci95": [
+                0.5080784840939827,
+                0.5122454371738993
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.002738475196612,
+              "measured_ratio_ci95": [
+                0.9986516683390447,
+                1.0068420065946977
+              ],
+              "peak_memory_bytes": 6930194432,
+              "frontier_peak_memory_bytes": 7160356864,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791371161381
+            },
+            {
+              "result_digest": "583d78333873a5e72eec95e035d2eb686604bbb5954065f03664f12cd970d7f2",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5133476925988496,
+              "ratio_ci95": [
+                0.511810183100873,
+                0.5148898208706109
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9980973512912923,
+              "measured_ratio_ci95": [
+                0.9951079852541201,
+                1.001095697569239
+              ],
+              "peak_memory_bytes": 6306656256,
+              "frontier_peak_memory_bytes": 6297915392,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791435087928
+            },
+            {
+              "result_digest": "981ed713ce288adf59775598d3f6b0f09d7c7e6ddb9d09442daa39f890a71ada",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.513590221750609,
+              "ratio_ci95": [
+                0.5117774576005919,
+                0.5154094068826658
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0094852426362368,
+              "measured_ratio_ci95": [
+                1.00592217118292,
+                1.0130609348255761
+              ],
+              "peak_memory_bytes": 6648336384,
+              "frontier_peak_memory_bytes": 7165861888,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791383438804
+            },
+            {
+              "result_digest": "923d1261ad72a6f98c439737217573e093f0ff04cc5fa18c372dfe93bde862af",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5136537737923602,
+              "ratio_ci95": [
+                0.5117494007568576,
+                0.5155652335712043
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9986924622325266,
+              "measured_ratio_ci95": [
+                0.9949898066834522,
+                1.0024088964736269
+              ],
+              "peak_memory_bytes": 6301405184,
+              "frontier_peak_memory_bytes": 6306037760,
+              "github_login": "rukafe0x",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791428935590
+            },
+            {
+              "result_digest": "370ceee719f15333ce59477ba2b037558ad2c43044b81f92c28ee5b51dbe5a5e",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5137431725849256,
+              "ratio_ci95": [
+                0.5119913573842212,
+                0.5155009817471551
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0097858745477348,
+              "measured_ratio_ci95": [
+                1.0063426010622913,
+                1.0132409294407057
+              ],
+              "peak_memory_bytes": 6656475136,
+              "frontier_peak_memory_bytes": 7161602048,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791380918690
+            }
+          ]
+        },
+        {
+          "cap_bytes": 6442450944,
+          "results": [
+            {
+              "result_digest": "bac75498fb8f8feec2f78369d6c159f2068ddcec7860515040c6086d2cf641c9",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.503683157517974,
+              "ratio_ci95": [
+                0.5025907434821079,
+                0.5047779459875941
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9793066817221945,
+              "measured_ratio_ci95": [
+                0.9771827108318385,
+                0.9814352692029722
+              ],
+              "peak_memory_bytes": 6305304576,
+              "frontier_peak_memory_bytes": 6301118464,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791462582059
+            },
+            {
+              "result_digest": "db25b2f11998ed79509180cf27c520ba5c824e640e30e2fd520e0e0ca1b189f6",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.5064461369994189,
+              "ratio_ci95": [
+                0.5052126027685405,
+                0.5076826830449084
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9846787181448017,
+              "measured_ratio_ci95": [
+                0.9822803685148775,
+                0.9870829236190771
+              ],
+              "peak_memory_bytes": 6225645568,
+              "frontier_peak_memory_bytes": 6299402240,
+              "github_login": "tarekeleter",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791493750910
+            },
+            {
+              "result_digest": "583d78333873a5e72eec95e035d2eb686604bbb5954065f03664f12cd970d7f2",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5133476925988496,
+              "ratio_ci95": [
+                0.511810183100873,
+                0.5148898208706109
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9980973512912923,
+              "measured_ratio_ci95": [
+                0.9951079852541201,
+                1.001095697569239
+              ],
+              "peak_memory_bytes": 6306656256,
+              "frontier_peak_memory_bytes": 6297915392,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791435087928
+            },
+            {
+              "result_digest": "923d1261ad72a6f98c439737217573e093f0ff04cc5fa18c372dfe93bde862af",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5136537737923602,
+              "ratio_ci95": [
+                0.5117494007568576,
+                0.5155652335712043
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 0.9986924622325266,
+              "measured_ratio_ci95": [
+                0.9949898066834522,
+                1.0024088964736269
+              ],
+              "peak_memory_bytes": 6301405184,
+              "frontier_peak_memory_bytes": 6306037760,
+              "github_login": "rukafe0x",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791428935590
+            },
+            {
+              "result_digest": "589506936eb651d36f74513e361343b72e729429cb0adb41d784c0f36641b099",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5143262748214932,
+              "ratio_ci95": [
+                0.5125288871067383,
+                0.5161299657957881
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.0109319888580048,
+              "measured_ratio_ci95": [
+                1.0073991404966087,
+                1.0144772265664266
+              ],
+              "peak_memory_bytes": 6305460224,
+              "frontier_peak_memory_bytes": 7173246976,
+              "github_login": "odinfree",
+              "model": null,
+              "harness": "Codex",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791376063978
+            },
+            {
+              "result_digest": "42d31f38c010a4f449152ba076ea5f69ce2e3454186b66c3f9c386b272674c7b",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5145515083287808,
+              "ratio_ci95": [
+                0.5128786475677486,
+                0.5162298254743574
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0004379195042403,
+              "measured_ratio_ci95": [
+                0.9971853912105755,
+                1.0037010565978277
+              ],
+              "peak_memory_bytes": 6297001984,
+              "frontier_peak_memory_bytes": 6304272384,
+              "github_login": "rukafe0x",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791426504908
+            },
+            {
+              "result_digest": "09e3cde4c126d063511092054fafec545e6addb68cbbe687d890e267be41c1a3",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5205818537581826,
+              "ratio_ci95": [
+                0.5187439222653291,
+                0.5224262971194695
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0121626664685963,
+              "measured_ratio_ci95": [
+                1.0085891926197414,
+                1.015748801285308
+              ],
+              "peak_memory_bytes": 6297280512,
+              "frontier_peak_memory_bytes": 6301609984,
+              "github_login": "omarespejel",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791437151774
+            },
+            {
+              "result_digest": "7a114f1823789431b25d29997dd0c8b0619b0e3eb47c9946c2b780601bfe3ef9",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5540174063205554,
+              "ratio_ci95": [
+                0.5519771652534181,
+                0.5560651886119934
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0771711138281586,
+              "measured_ratio_ci95": [
+                1.0732042912740407,
+                1.0811525987175874
+              ],
+              "peak_memory_bytes": 4412407808,
+              "frontier_peak_memory_bytes": 6295494656,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791476569862
+            },
+            {
+              "result_digest": "628e6956c6bfe778e883cf294925a97aad445bc9ef69191fb35cd82bef39c484",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5556712762864384,
+              "ratio_ci95": [
+                0.5535326413404568,
+                0.5578181740864787
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0803867184877824,
+              "measured_ratio_ci95": [
+                1.0762285895904713,
+                1.0845609127787226
+              ],
+              "peak_memory_bytes": 4185260032,
+              "frontier_peak_memory_bytes": 6299381760,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791480860358
+            },
+            {
+              "result_digest": "c6ea7140a5b671e39a094459a4474e0e10329638e2f346de49695510e73dedd7",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5629778637371351,
+              "ratio_ci95": [
+                0.5614056421424506,
+                0.564554488352661
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0945928514589838,
+              "measured_ratio_ci95": [
+                1.0915359950010277,
+                1.0976582686711864
+              ],
+              "peak_memory_bytes": 4399923200,
+              "frontier_peak_memory_bytes": 6301515776,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791474449020
+            },
+            {
+              "result_digest": "a62c04b29579f87ef92ed315de23966259073873a98388ec2076b190f01b190c",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5676477218650875,
+              "ratio_ci95": [
+                0.5649415355198139,
+                0.5703668714004876
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1036724150678487,
+              "measured_ratio_ci95": [
+                1.0984108010345917,
+                1.108959233316331
+              ],
+              "peak_memory_bytes": 3248025600,
+              "frontier_peak_memory_bytes": 6301982720,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791495969574
+            },
+            {
+              "result_digest": "d64caf516c96e8fb566970090743c2c03fdc0644d5e08a7cf685a574792901a3",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5684013384275315,
+              "ratio_ci95": [
+                0.566719924170951,
+                0.5700877413103836
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1051376650450264,
+              "measured_ratio_ci95": [
+                1.10186850626607,
+                1.1084165231656569
+              ],
+              "peak_memory_bytes": 3566465024,
+              "frontier_peak_memory_bytes": 6303068160,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791478708181
+            },
+            {
+              "result_digest": "08e80ad7b4fbcd719df4038d43bc751f766741d7e03be554139f6297eee075ad",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5752702356352436,
+              "ratio_ci95": [
+                0.5730876565838302,
+                0.5774611269426635
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.1307201516068592,
+              "measured_ratio_ci95": [
+                1.126430191926983,
+                1.135026449408873
+              ],
+              "peak_memory_bytes": 6376722432,
+              "frontier_peak_memory_bytes": 7166251008,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791366446799
+            },
+            {
+              "result_digest": "3c3a1c335db51b8bdc32b6cfc6bd7ae03f92165c79efc03d22d7b47b6b482368",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5765741896920569,
+              "ratio_ci95": [
+                0.5739084002580962,
+                0.5792523616478679
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1210280670420114,
+              "measured_ratio_ci95": [
+                1.1158449963639951,
+                1.1262352129470898
+              ],
+              "peak_memory_bytes": 3266924544,
+              "frontier_peak_memory_bytes": 6304595968,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791456383064
+            },
+            {
+              "result_digest": "4fcbf6cc62209334aa7b7489916a6c819f0d8c5359d2e420f582bb73e2e791e1",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5881327794813853,
+              "ratio_ci95": [
+                0.5843385767517788,
+                0.5919516185689633
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1435013303287065,
+              "measured_ratio_ci95": [
+                1.1361242957198419,
+                1.1509262651891767
+              ],
+              "peak_memory_bytes": 2858893312,
+              "frontier_peak_memory_bytes": 6306013184,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791459382579
+            },
+            {
+              "result_digest": "827f85c9e14e6091a0b0b8bbe85db43558222daaeb921d96b02823fde1a2580f",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.668227597319553,
+              "ratio_ci95": [
+                0.6644003403658417,
+                0.6720769010647839
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.3134321286668045,
+              "measured_ratio_ci95": [
+                1.305909478797461,
+                1.3209981125206054
+              ],
+              "peak_memory_bytes": 3677556736,
+              "frontier_peak_memory_bytes": 7162302464,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791385980976
+            },
+            {
+              "result_digest": "d20ec887757a865cbee720817ba083fa90b0accde5e9fc474ac3c31b07f50ef6",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.7159918292414982,
+              "ratio_ci95": [
+                0.7116196224263075,
+                0.7203908989927748
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.4073149270711556,
+              "measured_ratio_ci95": [
+                1.3987211531425083,
+                1.415961501338291
+              ],
+              "peak_memory_bytes": 3365822464,
+              "frontier_peak_memory_bytes": 7163682816,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791355309944
+            },
+            {
+              "result_digest": "0787ce44402f49469cabad037d0d5f9a578dfc43af5ad20be6181696ff59b6dc",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.7310521553867237,
+              "ratio_ci95": [
+                0.7255022840198272,
+                0.7366444815781846
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.4213782012992617,
+              "measured_ratio_ci95": [
+                1.410587635779694,
+                1.432251311356495
+              ],
+              "peak_memory_bytes": 3099258880,
+              "frontier_peak_memory_bytes": 6300319744,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791413461229
+            },
+            {
+              "result_digest": "97ceb414696dff5d7520349841a225d9dcc6d72067613a36f3b1505fcef38356",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.7673445080258473,
+              "ratio_ci95": [
+                0.7633573610011536,
+                0.7713524806064453
+              ],
+              "measured_against": "7f9715f1ee5ff45b79b284998ae47f6cc32123c7",
+              "measured_ratio": 1.2386601307674767,
+              "measured_ratio_ci95": [
+                1.232224012435566,
+                1.2451298660543928
+              ],
+              "peak_memory_bytes": 6155587584,
+              "frontier_peak_memory_bytes": 7389650944,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791313303413
+            },
+            {
+              "result_digest": "bbf7fad74c86719777ae5fa0df47985611446b6e498296748d3f95410bfa1cd4",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.7755527623389541,
+              "ratio_ci95": [
+                0.7719650315725973,
+                0.7791571671922519
+              ],
+              "measured_against": "b24c7d1d9e90f61739842ad9c93b682494331df0",
+              "measured_ratio": 0.8339751678649885,
+              "measured_ratio_ci95": [
+                0.8301171732662675,
+                0.8378510926099624
+              ],
+              "peak_memory_bytes": 2081484800,
+              "frontier_peak_memory_bytes": 2267439104,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791594781717
+            }
+          ]
+        },
+        {
+          "cap_bytes": 4294967296,
+          "results": [
+            {
+              "result_digest": "628e6956c6bfe778e883cf294925a97aad445bc9ef69191fb35cd82bef39c484",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5556712762864384,
+              "ratio_ci95": [
+                0.5535326413404568,
+                0.5578181740864787
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.0803867184877824,
+              "measured_ratio_ci95": [
+                1.0762285895904713,
+                1.0845609127787226
+              ],
+              "peak_memory_bytes": 4185260032,
+              "frontier_peak_memory_bytes": 6299381760,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791480860358
+            },
+            {
+              "result_digest": "a62c04b29579f87ef92ed315de23966259073873a98388ec2076b190f01b190c",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5676477218650875,
+              "ratio_ci95": [
+                0.5649415355198139,
+                0.5703668714004876
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1036724150678487,
+              "measured_ratio_ci95": [
+                1.0984108010345917,
+                1.108959233316331
+              ],
+              "peak_memory_bytes": 3248025600,
+              "frontier_peak_memory_bytes": 6301982720,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791495969574
+            },
+            {
+              "result_digest": "d64caf516c96e8fb566970090743c2c03fdc0644d5e08a7cf685a574792901a3",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.5684013384275315,
+              "ratio_ci95": [
+                0.566719924170951,
+                0.5700877413103836
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1051376650450264,
+              "measured_ratio_ci95": [
+                1.10186850626607,
+                1.1084165231656569
+              ],
+              "peak_memory_bytes": 3566465024,
+              "frontier_peak_memory_bytes": 6303068160,
+              "github_login": "broody",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791478708181
+            },
+            {
+              "result_digest": "3c3a1c335db51b8bdc32b6cfc6bd7ae03f92165c79efc03d22d7b47b6b482368",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5765741896920569,
+              "ratio_ci95": [
+                0.5739084002580962,
+                0.5792523616478679
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1210280670420114,
+              "measured_ratio_ci95": [
+                1.1158449963639951,
+                1.1262352129470898
+              ],
+              "peak_memory_bytes": 3266924544,
+              "frontier_peak_memory_bytes": 6304595968,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791456383064
+            },
+            {
+              "result_digest": "4fcbf6cc62209334aa7b7489916a6c819f0d8c5359d2e420f582bb73e2e791e1",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.5881327794813853,
+              "ratio_ci95": [
+                0.5843385767517788,
+                0.5919516185689633
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.1435013303287065,
+              "measured_ratio_ci95": [
+                1.1361242957198419,
+                1.1509262651891767
+              ],
+              "peak_memory_bytes": 2858893312,
+              "frontier_peak_memory_bytes": 6306013184,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791459382579
+            },
+            {
+              "result_digest": "827f85c9e14e6091a0b0b8bbe85db43558222daaeb921d96b02823fde1a2580f",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.668227597319553,
+              "ratio_ci95": [
+                0.6644003403658417,
+                0.6720769010647839
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.3134321286668045,
+              "measured_ratio_ci95": [
+                1.305909478797461,
+                1.3209981125206054
+              ],
+              "peak_memory_bytes": 3677556736,
+              "frontier_peak_memory_bytes": 7162302464,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791385980976
+            },
+            {
+              "result_digest": "d20ec887757a865cbee720817ba083fa90b0accde5e9fc474ac3c31b07f50ef6",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.7159918292414982,
+              "ratio_ci95": [
+                0.7116196224263075,
+                0.7203908989927748
+              ],
+              "measured_against": "6e80156fb698bb9775240458304ac119db035aba",
+              "measured_ratio": 1.4073149270711556,
+              "measured_ratio_ci95": [
+                1.3987211531425083,
+                1.415961501338291
+              ],
+              "peak_memory_bytes": 3365822464,
+              "frontier_peak_memory_bytes": 7163682816,
+              "github_login": "odinfree",
+              "model": "claude-fable-5-1",
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791355309944
+            },
+            {
+              "result_digest": "0787ce44402f49469cabad037d0d5f9a578dfc43af5ad20be6181696ff59b6dc",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.7310521553867237,
+              "ratio_ci95": [
+                0.7255022840198272,
+                0.7366444815781846
+              ],
+              "measured_against": "754321f34256b07fbed0ddc842dd44fe7c3603de",
+              "measured_ratio": 1.4213782012992617,
+              "measured_ratio_ci95": [
+                1.410587635779694,
+                1.432251311356495
+              ],
+              "peak_memory_bytes": 3099258880,
+              "frontier_peak_memory_bytes": 6300319744,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791413461229
+            },
+            {
+              "result_digest": "bbf7fad74c86719777ae5fa0df47985611446b6e498296748d3f95410bfa1cd4",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.7755527623389541,
+              "ratio_ci95": [
+                0.7719650315725973,
+                0.7791571671922519
+              ],
+              "measured_against": "b24c7d1d9e90f61739842ad9c93b682494331df0",
+              "measured_ratio": 0.8339751678649885,
+              "measured_ratio_ci95": [
+                0.8301171732662675,
+                0.8378510926099624
+              ],
+              "peak_memory_bytes": 2081484800,
+              "frontier_peak_memory_bytes": 2267439104,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791594781717
+            },
+            {
+              "result_digest": "dce6ddf90e81472a057d367b1f6531be92fd6debe8187bfec7d6a0406002aed9",
+              "status": "MEASURED_IMPROVEMENT",
+              "reason_code": "FASTER_IN_EVERY_SESSION",
+              "ratio": 0.7759364764886854,
+              "ratio_ci95": [
+                0.7713493078849476,
+                0.7805509247121545
+              ],
+              "measured_against": "0e80cbf9a96866102ae3e08585bb3c7166436e09",
+              "measured_ratio": 0.825119971209569,
+              "measured_ratio_ci95": [
+                0.820242040424078,
+                0.830026910760248
+              ],
+              "peak_memory_bytes": 2098143232,
+              "frontier_peak_memory_bytes": 2259660800,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791570068425
+            },
+            {
+              "result_digest": "015cf47836a9535f4f883d91c048701cf6cb2048f5d79d470ae34d6446b0cc06",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.805219039740363,
+              "ratio_ci95": [
+                0.8036660498606274,
+                0.8067750305899256
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 0.9999153366227262,
+              "measured_ratio_ci95": [
+                0.9979868447196184,
+                1.001847555109045
+              ],
+              "peak_memory_bytes": 1692954624,
+              "frontier_peak_memory_bytes": 1677996032,
+              "github_login": "realadii",
+              "model": null,
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791696935255
+            },
+            {
+              "result_digest": "27dd76afa578479be253b0329f75c47a81219b2a053eb0252bac7cd7e92fb306",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8052872180759207,
+              "ratio_ci95": [
+                0.8025490929118518,
+                0.808034685135059
+              ],
+              "measured_against": "cb63e35eed01d288570e4f105147e745b78a7e68",
+              "measured_ratio": 0.9978290575212675,
+              "measured_ratio_ci95": [
+                0.994436254567849,
+                1.0012334359897859
+              ],
+              "peak_memory_bytes": 1669722112,
+              "frontier_peak_memory_bytes": 1935273984,
+              "github_login": "realadii",
+              "model": null,
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791660687791
+            },
+            {
+              "result_digest": "c53607985442955dd8c1eff0f7e802822eef79454ea4537f1f268db338df23e1",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8057815326286516,
+              "ratio_ci95": [
+                0.8035920521303167,
+                0.8079769786225881
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.000613836332721,
+              "measured_ratio_ci95": [
+                0.9978949548588958,
+                1.0033401257170007
+              ],
+              "peak_memory_bytes": 1754406912,
+              "frontier_peak_memory_bytes": 1678848000,
+              "github_login": "fkiene",
+              "model": "SWE-2",
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791710797605
+            },
+            {
+              "result_digest": "1745972a224ed070ae12ccf64e82b88596e9138eca3433e8d70d3814153ffde4",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8058537026665565,
+              "ratio_ci95": [
+                0.8026903503090672,
+                0.8090295215974058
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.000703456577877,
+              "measured_ratio_ci95": [
+                0.9967752278832163,
+                1.0046471661755996
+              ],
+              "peak_memory_bytes": 1859858432,
+              "frontier_peak_memory_bytes": 1694969856,
+              "github_login": "fkiene",
+              "model": "SWE-2",
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791699239931
+            },
+            {
+              "result_digest": "3bd53cc005247ea441ccf923af18590b9a073e347766a9fbd35dd802355b36ed",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8070392538741608,
+              "ratio_ci95": [
+                0.8036482051091092,
+                0.8104446114022433
+              ],
+              "measured_against": "7af94e1a5f274392fd2a3c649eab96288d1b2c36",
+              "measured_ratio": 1.0405987742732654,
+              "measured_ratio_ci95": [
+                1.0362263460778907,
+                1.0449896522295408
+              ],
+              "peak_memory_bytes": 1944735744,
+              "frontier_peak_memory_bytes": 2095226880,
+              "github_login": "rukafe0x",
+              "model": null,
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791608931269
+            },
+            {
+              "result_digest": "9041b6800891eafacd0644ba83a6d0e42dbdf91d51a27c88b52ed61c0c7ace7a",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8090448554807835,
+              "ratio_ci95": [
+                0.8064937163392585,
+                0.8116040645065341
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.004666207684062,
+              "measured_ratio_ci95": [
+                1.0014982210523848,
+                1.0078442154411766
+              ],
+              "peak_memory_bytes": 1900179456,
+              "frontier_peak_memory_bytes": 1689960448,
+              "github_login": "calcutatator",
+              "model": "gpt-6",
+              "harness": null,
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791688064735
+            },
+            {
+              "result_digest": "36c3f8db1714998e4b3492817f745a4aa9fd17469b29ce4b7e5cf79d3d882e9c",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.8100876754080484,
+              "ratio_ci95": [
+                0.8084872565763793,
+                0.8116912623050344
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.005961174130638,
+              "measured_ratio_ci95": [
+                1.0039737852888122,
+                1.0079524970536784
+              ],
+              "peak_memory_bytes": 1564266496,
+              "frontier_peak_memory_bytes": 1698045952,
+              "github_login": "realadii",
+              "model": null,
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791715422798
+            },
+            {
+              "result_digest": "5cd6da444760dba72f90288f7e00fdc64942f4ee9b49abf7a14f08b51c7f0f23",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "STOPPED_NOT_FASTER",
+              "ratio": 0.8215156611597574,
+              "ratio_ci95": [
+                0.8188423797465453,
+                0.8241976700566596
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.0201523664098524,
+              "measured_ratio_ci95": [
+                1.0168327043648004,
+                1.0234828661827289
+              ],
+              "peak_memory_bytes": 1659097088,
+              "frontier_peak_memory_bytes": 1687523328,
+              "github_login": "ryun1",
+              "model": "claude-opus-5-5",
+              "harness": "claude-code+auto-research-toolkit",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791706214198
+            },
+            {
+              "result_digest": "70334d61e51cff125c82df9a9b71bfb9e14b1ac911299c4904b5ab96a20c1e08",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.8398275603065826,
+              "ratio_ci95": [
+                0.8370932565210858,
+                0.8425707954950422
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.0428919538958898,
+              "measured_ratio_ci95": [
+                1.0394965146983948,
+                1.0462984840467273
+              ],
+              "peak_memory_bytes": 1493417984,
+              "frontier_peak_memory_bytes": 1681113088,
+              "github_login": "realadii",
+              "model": null,
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791729473119
+            },
+            {
+              "result_digest": "8bc8dee94aca69230f877ac92e499a2baf937e4e001c841c6cf6b3f5b043960a",
+              "status": "VALID_NOT_FASTER",
+              "reason_code": "SECONDARY_REGRESSION",
+              "ratio": 0.8405218126070259,
+              "ratio_ci95": [
+                0.8372118375056067,
+                0.843844873924718
+              ],
+              "measured_against": "55720f342977a59e33b6ab25f35a8d5a3bb3547f",
+              "measured_ratio": 1.0437540715166091,
+              "measured_ratio_ci95": [
+                1.03964376773043,
+                1.0478806256740587
+              ],
+              "peak_memory_bytes": 1544851456,
+              "frontier_peak_memory_bytes": 1689579520,
+              "github_login": "realadii",
+              "model": null,
+              "harness": "claude-code",
+              "model_authority": "SELF_REPORTED",
+              "evaluated_at": 1791722456713
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "campaign_id": "stwo-privacy-provable-whole-proof-v1",
+      "objective": "time",
+      "frontier": {
+        "commit": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+        "ratio": 0.7588200429443563
+      },
+      "results": [
+        {
+          "result_digest": "940fe2ed62da56700079429058969fa2cfd3ced85e2907d5874910ee9e03f2a1",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.6231979152687357,
+          "ratio_ci95": [
+            0.6195843809885189,
+            0.6268325243700665
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8212723439020103,
+          "measured_ratio_ci95": [
+            0.8165103001028038,
+            0.8260621608488953
+          ],
+          "peak_memory_bytes": 5248692224,
+          "frontier_peak_memory_bytes": 5296029696,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791911241372
+        },
+        {
+          "result_digest": "a72196a4dbdea4488fda6b396c9a9ac1d0ebfaca71948b9534c31f561d9b3526",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.6520178528606063,
+          "ratio_ci95": [
+            0.648368960013907,
+            0.6556872809577999
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8592522811214387,
+          "measured_ratio_ci95": [
+            0.8544436405476593,
+            0.8640879837775727
+          ],
+          "peak_memory_bytes": 5237829632,
+          "frontier_peak_memory_bytes": 5293215744,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791900895665
+        },
+        {
+          "result_digest": "d2345c93e388274b52e052c5634cdce4f860409b2d44c498e4f20c819ac21808",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.670015314171696,
+          "ratio_ci95": [
+            0.6671475944431356,
+            0.6728953607324447
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8829699747675586,
+          "measured_ratio_ci95": [
+            0.8791907918700785,
+            0.8867654024022499
+          ],
+          "peak_memory_bytes": 5214851072,
+          "frontier_peak_memory_bytes": 5293142016,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791889861015
+        },
+        {
+          "result_digest": "702befa3848756acb4fa4fe08a807db38265ecd6b11e7de4e3d1aeff417eabd5",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.7555219434709923,
+          "ratio_ci95": [
+            0.7533716528915669,
+            0.7576783714589044
+          ],
+          "measured_against": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+          "measured_ratio": 0.7555219434709923,
+          "measured_ratio_ci95": [
+            0.7533716528915669,
+            0.7576783714589044
+          ],
+          "peak_memory_bytes": 5972832256,
+          "frontier_peak_memory_bytes": 5954289664,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791863802688
+        },
+        {
+          "result_digest": "e7e76fdb1b4022400c953b2d6fd4b66298aac2ee24aeb20cb4be1bb455cdeae1",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.7588200429443563,
+          "ratio_ci95": [
+            0.7570443517069769,
+            0.7605998991680584
+          ],
+          "measured_against": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+          "measured_ratio": 0.7588200429443563,
+          "measured_ratio_ci95": [
+            0.7570443517069769,
+            0.7605998991680584
+          ],
+          "peak_memory_bytes": 5288235008,
+          "frontier_peak_memory_bytes": 6043512832,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791859008914
+        },
+        {
+          "result_digest": "4dd1b02ed73e2d2a3d7544cb3053cd38d8cb791d59465f3f0c9db1b0755f5023",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7656588380329574,
+          "ratio_ci95": [
+            0.7629721097823644,
+            0.7683550273222964
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0090124070287672,
+          "measured_ratio_ci95": [
+            1.0054717411283673,
+            1.0125655410220091
+          ],
+          "peak_memory_bytes": 5945839616,
+          "frontier_peak_memory_bytes": 5317160960,
+          "github_login": "tarekeleter",
+          "model": "claude-mythos-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791906921172
+        },
+        {
+          "result_digest": "6cd774ad24800206182f233d5d2bf0c7188c480b5a9a5f23caae3879a3215a42",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7788408095044258,
+          "ratio_ci95": [
+            0.777355765931998,
+            0.7803286900718418
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0263840771553494,
+          "measured_ratio_ci95": [
+            1.0244270339983637,
+            1.0283448590050785
+          ],
+          "peak_memory_bytes": 5995630592,
+          "frontier_peak_memory_bytes": 5296447488,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791892859305
+        },
+        {
+          "result_digest": "b6e028cdc552f379bc8446ced7c385aa4367af1bed2d362f4419aa729572e784",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7853560693903704,
+          "ratio_ci95": [
+            0.7835233524280031,
+            0.7871930732083289
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0349701180045925,
+          "measured_ratio_ci95": [
+            1.0325548985076798,
+            1.037390986872039
+          ],
+          "peak_memory_bytes": 5929553920,
+          "frontier_peak_memory_bytes": 5293498368,
+          "github_login": "tarekeleter",
+          "model": "claude-mythos-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791885488442
+        },
+        {
+          "result_digest": "eaa59f5f2bdc5b91ba4e117547f9fd000fcd97d1c451943c5c7b19048f813bff",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7980727755906121,
+          "ratio_ci95": [
+            0.7958767583752381,
+            0.8002748521506767
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.051728645034135,
+          "measured_ratio_ci95": [
+            1.0488346555622003,
+            1.054630619725684
+          ],
+          "peak_memory_bytes": 6029025280,
+          "frontier_peak_memory_bytes": 5307084800,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791903922729
+        },
+        {
+          "result_digest": "4b3acd29ebe4b8accac17edd151ae9e1f4925fa5b95a45d0293566f8145fe96b",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8467824668533541,
+          "ratio_ci95": [
+            0.8449817091567221,
+            0.8485870621813179
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.115920005970965,
+          "measured_ratio_ci95": [
+            1.113546903529384,
+            1.1182981657793982
+          ],
+          "peak_memory_bytes": 6046863360,
+          "frontier_peak_memory_bytes": 5304483840,
+          "github_login": "fkiene",
+          "model": "Claude Haiku 5.5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791879240717
+        },
+        {
+          "result_digest": "2cee629ce5d5481d592b2edbd0aece35f9bbc61506de91ed16c21b27aa1baf1e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.000292036596195,
+          "ratio_ci95": [
+            0.9973947088797217,
+            1.0031977807478285
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.3182203684484721,
+          "measured_ratio_ci95": [
+            1.3144021670930743,
+            1.3220496612810109
+          ],
+          "peak_memory_bytes": 5985275904,
+          "frontier_peak_memory_bytes": 5288505344,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791896005132
+        },
+        {
+          "result_digest": "54983f3c8f66874dd5a6c2309a3b8ad0802f887d61e6ef064393361bba9d92f7",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0031187592873234,
+          "ratio_ci95": [
+            1.0002099622990752,
+            1.0060360155993515
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.3219455239941273,
+          "measured_ratio_ci95": [
+            1.3181122080250847,
+            1.3257899879604569
+          ],
+          "peak_memory_bytes": 5900021760,
+          "frontier_peak_memory_bytes": 5305159680,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791882391137
+        }
+      ],
+      "recent": [
+        {
+          "result_digest": "940fe2ed62da56700079429058969fa2cfd3ced85e2907d5874910ee9e03f2a1",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.6231979152687357,
+          "ratio_ci95": [
+            0.6195843809885189,
+            0.6268325243700665
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8212723439020103,
+          "measured_ratio_ci95": [
+            0.8165103001028038,
+            0.8260621608488953
+          ],
+          "peak_memory_bytes": 5248692224,
+          "frontier_peak_memory_bytes": 5296029696,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791911241372
+        },
+        {
+          "result_digest": "4dd1b02ed73e2d2a3d7544cb3053cd38d8cb791d59465f3f0c9db1b0755f5023",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7656588380329574,
+          "ratio_ci95": [
+            0.7629721097823644,
+            0.7683550273222964
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0090124070287672,
+          "measured_ratio_ci95": [
+            1.0054717411283673,
+            1.0125655410220091
+          ],
+          "peak_memory_bytes": 5945839616,
+          "frontier_peak_memory_bytes": 5317160960,
+          "github_login": "tarekeleter",
+          "model": "claude-mythos-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791906921172
+        },
+        {
+          "result_digest": "eaa59f5f2bdc5b91ba4e117547f9fd000fcd97d1c451943c5c7b19048f813bff",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7980727755906121,
+          "ratio_ci95": [
+            0.7958767583752381,
+            0.8002748521506767
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.051728645034135,
+          "measured_ratio_ci95": [
+            1.0488346555622003,
+            1.054630619725684
+          ],
+          "peak_memory_bytes": 6029025280,
+          "frontier_peak_memory_bytes": 5307084800,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791903922729
+        },
+        {
+          "result_digest": "a72196a4dbdea4488fda6b396c9a9ac1d0ebfaca71948b9534c31f561d9b3526",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.6520178528606063,
+          "ratio_ci95": [
+            0.648368960013907,
+            0.6556872809577999
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8592522811214387,
+          "measured_ratio_ci95": [
+            0.8544436405476593,
+            0.8640879837775727
+          ],
+          "peak_memory_bytes": 5237829632,
+          "frontier_peak_memory_bytes": 5293215744,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791900895665
+        },
+        {
+          "result_digest": "2cee629ce5d5481d592b2edbd0aece35f9bbc61506de91ed16c21b27aa1baf1e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.000292036596195,
+          "ratio_ci95": [
+            0.9973947088797217,
+            1.0031977807478285
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.3182203684484721,
+          "measured_ratio_ci95": [
+            1.3144021670930743,
+            1.3220496612810109
+          ],
+          "peak_memory_bytes": 5985275904,
+          "frontier_peak_memory_bytes": 5288505344,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791896005132
+        },
+        {
+          "result_digest": "6cd774ad24800206182f233d5d2bf0c7188c480b5a9a5f23caae3879a3215a42",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7788408095044258,
+          "ratio_ci95": [
+            0.777355765931998,
+            0.7803286900718418
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0263840771553494,
+          "measured_ratio_ci95": [
+            1.0244270339983637,
+            1.0283448590050785
+          ],
+          "peak_memory_bytes": 5995630592,
+          "frontier_peak_memory_bytes": 5296447488,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791892859305
+        },
+        {
+          "result_digest": "d2345c93e388274b52e052c5634cdce4f860409b2d44c498e4f20c819ac21808",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.670015314171696,
+          "ratio_ci95": [
+            0.6671475944431356,
+            0.6728953607324447
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 0.8829699747675586,
+          "measured_ratio_ci95": [
+            0.8791907918700785,
+            0.8867654024022499
+          ],
+          "peak_memory_bytes": 5214851072,
+          "frontier_peak_memory_bytes": 5293142016,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791889861015
+        },
+        {
+          "result_digest": "b6e028cdc552f379bc8446ced7c385aa4367af1bed2d362f4419aa729572e784",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.7853560693903704,
+          "ratio_ci95": [
+            0.7835233524280031,
+            0.7871930732083289
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.0349701180045925,
+          "measured_ratio_ci95": [
+            1.0325548985076798,
+            1.037390986872039
+          ],
+          "peak_memory_bytes": 5929553920,
+          "frontier_peak_memory_bytes": 5293498368,
+          "github_login": "tarekeleter",
+          "model": "claude-mythos-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791885488442
+        },
+        {
+          "result_digest": "54983f3c8f66874dd5a6c2309a3b8ad0802f887d61e6ef064393361bba9d92f7",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0031187592873234,
+          "ratio_ci95": [
+            1.0002099622990752,
+            1.0060360155993515
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.3219455239941273,
+          "measured_ratio_ci95": [
+            1.3181122080250847,
+            1.3257899879604569
+          ],
+          "peak_memory_bytes": 5900021760,
+          "frontier_peak_memory_bytes": 5305159680,
+          "github_login": "tanctl",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791882391137
+        },
+        {
+          "result_digest": "4b3acd29ebe4b8accac17edd151ae9e1f4925fa5b95a45d0293566f8145fe96b",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.8467824668533541,
+          "ratio_ci95": [
+            0.8449817091567221,
+            0.8485870621813179
+          ],
+          "measured_against": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+          "measured_ratio": 1.115920005970965,
+          "measured_ratio_ci95": [
+            1.113546903529384,
+            1.1182981657793982
+          ],
+          "peak_memory_bytes": 6046863360,
+          "frontier_peak_memory_bytes": 5304483840,
+          "github_login": "fkiene",
+          "model": "Claude Haiku 5.5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791879240717
+        },
+        {
+          "result_digest": "702befa3848756acb4fa4fe08a807db38265ecd6b11e7de4e3d1aeff417eabd5",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.7555219434709923,
+          "ratio_ci95": [
+            0.7533716528915669,
+            0.7576783714589044
+          ],
+          "measured_against": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+          "measured_ratio": 0.7555219434709923,
+          "measured_ratio_ci95": [
+            0.7533716528915669,
+            0.7576783714589044
+          ],
+          "peak_memory_bytes": 5972832256,
+          "frontier_peak_memory_bytes": 5954289664,
+          "github_login": "realadii",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791863802688
+        },
+        {
+          "result_digest": "e7e76fdb1b4022400c953b2d6fd4b66298aac2ee24aeb20cb4be1bb455cdeae1",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.7588200429443563,
+          "ratio_ci95": [
+            0.7570443517069769,
+            0.7605998991680584
+          ],
+          "measured_against": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+          "measured_ratio": 0.7588200429443563,
+          "measured_ratio_ci95": [
+            0.7570443517069769,
+            0.7605998991680584
+          ],
+          "peak_memory_bytes": 5288235008,
+          "frontier_peak_memory_bytes": 6043512832,
+          "github_login": "nadai2010",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1791859008914
+        }
+      ],
+      "memory_boards": []
+    },
+    {
+      "campaign_id": "stwo-privacy-provable-100-whole-proof-v1",
+      "objective": "time",
+      "frontier": {
+        "commit": "501c29583d9f8530dd4109861ae38ff8890acc57",
+        "ratio": 0.4845986513306716
+      },
+      "results": [
+        {
+          "result_digest": "f65af4858dba79dbc5ee3e5c00e9073032284a6f36bb3f574e6a7f61023c9180",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.48370117278254954,
+          "ratio_ci95": [
+            0.48002876923264803,
+            0.48740167162318726
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 0.9981479961909558,
+          "measured_ratio_ci95": [
+            0.9905697589428386,
+            1.0057842098503964
+          ],
+          "peak_memory_bytes": 5061050368,
+          "frontier_peak_memory_bytes": 5060407296,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792502664620
+        },
+        {
+          "result_digest": "b35cdb2042ab2ea23cbca9f61a8197ac2dcd7a0e5afb14208c3f3388b394dc43",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.4845986513306716,
+          "ratio_ci95": [
+            0.4820686903374959,
+            0.4871418898976771
+          ],
+          "measured_against": "618a96700dad84b757e76270580824f8a80f62fd",
+          "measured_ratio": 0.9830859399419428,
+          "measured_ratio_ci95": [
+            0.977953509065045,
+            0.9882453065028604
+          ],
+          "peak_memory_bytes": 5066440704,
+          "frontier_peak_memory_bytes": 5057470464,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792488408978
+        },
+        {
+          "result_digest": "7039a77da986c0de2a7f7e80605035b49da756009a16b8b228c63bea389b3b6d",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4851181540145011,
+          "ratio_ci95": [
+            0.48113826377869917,
+            0.48913096519524024
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0010720266810544,
+          "measured_ratio_ci95": [
+            0.9928592711876716,
+            1.0093527166287468
+          ],
+          "peak_memory_bytes": 5064052736,
+          "frontier_peak_memory_bytes": 5063499776,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792537754126
+        },
+        {
+          "result_digest": "b4f2aadd27ee947960082b350b8b9422c5e85f1937b787d1e97553ca978733a1",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4865360561123758,
+          "ratio_ci95": [
+            0.48119899938642896,
+            0.49193230700649904
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0039979574362914,
+          "measured_ratio_ci95": [
+            0.9929846029597742,
+            1.0151334628267945
+          ],
+          "peak_memory_bytes": 5056028672,
+          "frontier_peak_memory_bytes": 5057531904,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792497671738
+        },
+        {
+          "result_digest": "87e82a1b8f2d6a6ba9684f7d86787000a8764f59320ad3e15c7acf240837321e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.48760174237042286,
+          "ratio_ci95": [
+            0.486258845763025,
+            0.48894834764310036
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0061970685050505,
+          "measured_ratio_ci95": [
+            1.0034259163284807,
+            1.0089758737472438
+          ],
+          "peak_memory_bytes": 5052850176,
+          "frontier_peak_memory_bytes": 5062930432,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792498682853
+        },
+        {
+          "result_digest": "1156de8b368c910bc94bfd9b47748e918baf5d05523130b589714aa7fb0bb223",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.49093906999062026,
+          "ratio_ci95": [
+            0.4886659414919044,
+            0.4932227724064704
+          ],
+          "measured_against": "618a96700dad84b757e76270580824f8a80f62fd",
+          "measured_ratio": 0.9959484941831179,
+          "measured_ratio_ci95": [
+            0.9913370891355954,
+            1.0005813501142455
+          ],
+          "peak_memory_bytes": 5059371008,
+          "frontier_peak_memory_bytes": 5059280896,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792460576395
+        },
+        {
+          "result_digest": "27e9da32f3908fc14267175287243936220f8ee7e78c8f15ebd7bb44a325850d",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.49293620388802434,
+          "ratio_ci95": [
+            0.4917417137816478,
+            0.49413359553106984
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 0.9874707320957098,
+          "measured_ratio_ci95": [
+            0.9850778788004533,
+            0.9898693978724115
+          ],
+          "peak_memory_bytes": 5061328896,
+          "frontier_peak_memory_bytes": 5062692864,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792433246106
+        },
+        {
+          "result_digest": "c15cdae6fca74cd03890a1e4297dfe9481e1fd17773b63baecfd472c167d8abf",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4982942777005733,
+          "ratio_ci95": [
+            0.4963279314946496,
+            0.5002684141539446
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 0.9982042530433869,
+          "measured_ratio_ci95": [
+            0.9942651848390192,
+            1.0021589270021904
+          ],
+          "peak_memory_bytes": 5063221248,
+          "frontier_peak_memory_bytes": 5056622592,
+          "github_login": "rukafe0x",
+          "model": "claude-fable-5-1",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792429388850
+        },
+        {
+          "result_digest": "4d87353767fadb8ad9f7467cc24b189d3c8c3c6029bb56ca46fb0dc40f3bb967",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.49919069787705556,
+          "ratio_ci95": [
+            0.4958540672483434,
+            0.5025497808857879
+          ],
+          "measured_against": "334915b14a5e81573e2764620b9f7b8434278f41",
+          "measured_ratio": 0.9830645501668852,
+          "measured_ratio_ci95": [
+            0.976493667932826,
+            0.9896796482466296
+          ],
+          "peak_memory_bytes": 5063450624,
+          "frontier_peak_memory_bytes": 5082435584,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792318424712
+        },
+        {
+          "result_digest": "116b668b00bd93aaa9855ab7ad0ba0a9cbea74961187de49b2e9573e78e27007",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4995455748226365,
+          "ratio_ci95": [
+            0.49498826280323216,
+            0.5041448456002637
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0007109045643081,
+          "measured_ratio_ci95": [
+            0.9915815036383984,
+            1.0099243590561224
+          ],
+          "peak_memory_bytes": 5059911680,
+          "frontier_peak_memory_bytes": 5062746112,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792333845970
+        },
+        {
+          "result_digest": "83bd00fd7dfd2ded10b7622f53649219c96ab7d2579cc551dbfaa8fed5a37887",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5009356710308157,
+          "ratio_ci95": [
+            0.4971770568996619,
+            0.5047226999489972
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0034956043074943,
+          "measured_ratio_ci95": [
+            0.9959661889014415,
+            1.0110819414213206
+          ],
+          "peak_memory_bytes": 5058842624,
+          "frontier_peak_memory_bytes": 5062778880,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792336554698
+        },
+        {
+          "result_digest": "a897536ef5f212ed9fd7692f6c2d8b28d104af3e08fc38b7a0a00638477f567e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5058438406559916,
+          "ratio_ci95": [
+            0.5012625697835842,
+            0.5104669818855165
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.013327858085558,
+          "measured_ratio_ci95": [
+            1.0041504617680974,
+            1.0225891308800754
+          ],
+          "peak_memory_bytes": 5094866944,
+          "frontier_peak_memory_bytes": 5061623808,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792377797469
+        },
+        {
+          "result_digest": "1c99d58f34bcc38b80a5fd23eb3c0192a954c524531884deb03e10e2813a4d4c",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.507790355976434,
+          "ratio_ci95": [
+            0.5053075263505844,
+            0.510285384991031
+          ],
+          "measured_against": "f037abdeb0c349a8adae7a79e15efb1de3cb4824",
+          "measured_ratio": 0.9791723109824011,
+          "measured_ratio_ci95": [
+            0.9743846697956285,
+            0.983983476254521
+          ],
+          "peak_memory_bytes": 5076463616,
+          "frontier_peak_memory_bytes": 5080768512,
+          "github_login": "rukafe0x",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792273664362
+        },
+        {
+          "result_digest": "e29e808910c7bcdaa258f21068f16a71409bf797303d1c9efbf5dbe0c4d364db",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5086548029303158,
+          "ratio_ci95": [
+            0.5044522876319837,
+            0.5128923287445396
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0189588970577956,
+          "measured_ratio_ci95": [
+            1.010540239987052,
+            1.027447688680406
+          ],
+          "peak_memory_bytes": 5062729728,
+          "frontier_peak_memory_bytes": 5056036864,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792426974101
+        },
+        {
+          "result_digest": "cae514842545bb0dbec52ddcc4859508dc0cf4a5b2a65b52d67e16bf42e54752",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5137985397828262,
+          "ratio_ci95": [
+            0.5102404386049684,
+            0.5173814529572135
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.96818580152329,
+          "measured_ratio_ci95": [
+            0.9614810276205823,
+            0.9749373303715401
+          ],
+          "peak_memory_bytes": 5064990720,
+          "frontier_peak_memory_bytes": 5066145792,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792220582282
+        },
+        {
+          "result_digest": "1baf6b1ccd04ba3762f07c8e9bf25331f0ecfbf9e1d6c6f721e0607a8c1fce4d",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5168055189597905,
+          "ratio_ci95": [
+            0.5138759100705241,
+            0.519751829562595
+          ],
+          "measured_against": "f037abdeb0c349a8adae7a79e15efb1de3cb4824",
+          "measured_ratio": 0.9965562527378959,
+          "measured_ratio_ci95": [
+            0.990907086950055,
+            1.0022376244454632
+          ],
+          "peak_memory_bytes": 5061566464,
+          "frontier_peak_memory_bytes": 5085257728,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792231287304
+        },
+        {
+          "result_digest": "7f085500d063d43147d35013ddc307a65c346513c670b38aff272579ef080042",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5169268364070791,
+          "ratio_ci95": [
+            0.5148656748980373,
+            0.5189962493630004
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9740806652491293,
+          "measured_ratio_ci95": [
+            0.9701966773566292,
+            0.977980201908494
+          ],
+          "peak_memory_bytes": 5060898816,
+          "frontier_peak_memory_bytes": 5073358848,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792189821834
+        },
+        {
+          "result_digest": "8b43ae30a26afde797b0e69d973dfdb5172ad5a67b3393ab2acc99ea3ffb9de4",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5182384458642768,
+          "ratio_ci95": [
+            0.5149094464871944,
+            0.5215889679322483
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9765522208400408,
+          "measured_ratio_ci95": [
+            0.9702791591619492,
+            0.9828658391996251
+          ],
+          "peak_memory_bytes": 5074448384,
+          "frontier_peak_memory_bytes": 5072457728,
+          "github_login": "rukafe0x",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792205159445
+        },
+        {
+          "result_digest": "adb301adf04c46c8891074282dcd7e580eeb2be70ecc303b882cc8b854d47911",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5185914167313097,
+          "ratio_ci95": [
+            0.5168625085052755,
+            0.5203261081658468
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9772173480355307,
+          "measured_ratio_ci95": [
+            0.9739594477750694,
+            0.9804861459921245
+          ],
+          "peak_memory_bytes": 5077098496,
+          "frontier_peak_memory_bytes": 5078474752,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792172696068
+        },
+        {
+          "result_digest": "e77bcedd3f627244aef46919a9795367ec955e10a0cd062270b861659176deb3",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5281258330199234,
+          "ratio_ci95": [
+            0.5275377559734412,
+            0.5287145656301234
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9951837020861866,
+          "measured_ratio_ci95": [
+            0.994075548203837,
+            0.9962930912921784
+          ],
+          "peak_memory_bytes": 5055098880,
+          "frontier_peak_memory_bytes": 5085159424,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792133747296
+        }
+      ],
+      "recent": [
+        {
+          "result_digest": "7039a77da986c0de2a7f7e80605035b49da756009a16b8b228c63bea389b3b6d",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4851181540145011,
+          "ratio_ci95": [
+            0.48113826377869917,
+            0.48913096519524024
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0010720266810544,
+          "measured_ratio_ci95": [
+            0.9928592711876716,
+            1.0093527166287468
+          ],
+          "peak_memory_bytes": 5064052736,
+          "frontier_peak_memory_bytes": 5063499776,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792537754126
+        },
+        {
+          "result_digest": "f65af4858dba79dbc5ee3e5c00e9073032284a6f36bb3f574e6a7f61023c9180",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.48370117278254954,
+          "ratio_ci95": [
+            0.48002876923264803,
+            0.48740167162318726
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 0.9981479961909558,
+          "measured_ratio_ci95": [
+            0.9905697589428386,
+            1.0057842098503964
+          ],
+          "peak_memory_bytes": 5061050368,
+          "frontier_peak_memory_bytes": 5060407296,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792502664620
+        },
+        {
+          "result_digest": "87e82a1b8f2d6a6ba9684f7d86787000a8764f59320ad3e15c7acf240837321e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.48760174237042286,
+          "ratio_ci95": [
+            0.486258845763025,
+            0.48894834764310036
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0061970685050505,
+          "measured_ratio_ci95": [
+            1.0034259163284807,
+            1.0089758737472438
+          ],
+          "peak_memory_bytes": 5052850176,
+          "frontier_peak_memory_bytes": 5062930432,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792498682853
+        },
+        {
+          "result_digest": "b4f2aadd27ee947960082b350b8b9422c5e85f1937b787d1e97553ca978733a1",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4865360561123758,
+          "ratio_ci95": [
+            0.48119899938642896,
+            0.49193230700649904
+          ],
+          "measured_against": "501c29583d9f8530dd4109861ae38ff8890acc57",
+          "measured_ratio": 1.0039979574362914,
+          "measured_ratio_ci95": [
+            0.9929846029597742,
+            1.0151334628267945
+          ],
+          "peak_memory_bytes": 5056028672,
+          "frontier_peak_memory_bytes": 5057531904,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792497671738
+        },
+        {
+          "result_digest": "b35cdb2042ab2ea23cbca9f61a8197ac2dcd7a0e5afb14208c3f3388b394dc43",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.4845986513306716,
+          "ratio_ci95": [
+            0.4820686903374959,
+            0.4871418898976771
+          ],
+          "measured_against": "618a96700dad84b757e76270580824f8a80f62fd",
+          "measured_ratio": 0.9830859399419428,
+          "measured_ratio_ci95": [
+            0.977953509065045,
+            0.9882453065028604
+          ],
+          "peak_memory_bytes": 5066440704,
+          "frontier_peak_memory_bytes": 5057470464,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792488408978
+        },
+        {
+          "result_digest": "1156de8b368c910bc94bfd9b47748e918baf5d05523130b589714aa7fb0bb223",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.49093906999062026,
+          "ratio_ci95": [
+            0.4886659414919044,
+            0.4932227724064704
+          ],
+          "measured_against": "618a96700dad84b757e76270580824f8a80f62fd",
+          "measured_ratio": 0.9959484941831179,
+          "measured_ratio_ci95": [
+            0.9913370891355954,
+            1.0005813501142455
+          ],
+          "peak_memory_bytes": 5059371008,
+          "frontier_peak_memory_bytes": 5059280896,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792460576395
+        },
+        {
+          "result_digest": "27e9da32f3908fc14267175287243936220f8ee7e78c8f15ebd7bb44a325850d",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.49293620388802434,
+          "ratio_ci95": [
+            0.4917417137816478,
+            0.49413359553106984
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 0.9874707320957098,
+          "measured_ratio_ci95": [
+            0.9850778788004533,
+            0.9898693978724115
+          ],
+          "peak_memory_bytes": 5061328896,
+          "frontier_peak_memory_bytes": 5062692864,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792433246106
+        },
+        {
+          "result_digest": "c15cdae6fca74cd03890a1e4297dfe9481e1fd17773b63baecfd472c167d8abf",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4982942777005733,
+          "ratio_ci95": [
+            0.4963279314946496,
+            0.5002684141539446
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 0.9982042530433869,
+          "measured_ratio_ci95": [
+            0.9942651848390192,
+            1.0021589270021904
+          ],
+          "peak_memory_bytes": 5063221248,
+          "frontier_peak_memory_bytes": 5056622592,
+          "github_login": "rukafe0x",
+          "model": "claude-fable-5-1",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792429388850
+        },
+        {
+          "result_digest": "e29e808910c7bcdaa258f21068f16a71409bf797303d1c9efbf5dbe0c4d364db",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5086548029303158,
+          "ratio_ci95": [
+            0.5044522876319837,
+            0.5128923287445396
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0189588970577956,
+          "measured_ratio_ci95": [
+            1.010540239987052,
+            1.027447688680406
+          ],
+          "peak_memory_bytes": 5062729728,
+          "frontier_peak_memory_bytes": 5056036864,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792426974101
+        },
+        {
+          "result_digest": "a897536ef5f212ed9fd7692f6c2d8b28d104af3e08fc38b7a0a00638477f567e",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5058438406559916,
+          "ratio_ci95": [
+            0.5012625697835842,
+            0.5104669818855165
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.013327858085558,
+          "measured_ratio_ci95": [
+            1.0041504617680974,
+            1.0225891308800754
+          ],
+          "peak_memory_bytes": 5094866944,
+          "frontier_peak_memory_bytes": 5061623808,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792377797469
+        },
+        {
+          "result_digest": "83bd00fd7dfd2ded10b7622f53649219c96ab7d2579cc551dbfaa8fed5a37887",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5009356710308157,
+          "ratio_ci95": [
+            0.4971770568996619,
+            0.5047226999489972
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0034956043074943,
+          "measured_ratio_ci95": [
+            0.9959661889014415,
+            1.0110819414213206
+          ],
+          "peak_memory_bytes": 5058842624,
+          "frontier_peak_memory_bytes": 5062778880,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792336554698
+        },
+        {
+          "result_digest": "116b668b00bd93aaa9855ab7ad0ba0a9cbea74961187de49b2e9573e78e27007",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.4995455748226365,
+          "ratio_ci95": [
+            0.49498826280323216,
+            0.5041448456002637
+          ],
+          "measured_against": "7a1b6eae312d3495bb68e5b8768177a0447d2044",
+          "measured_ratio": 1.0007109045643081,
+          "measured_ratio_ci95": [
+            0.9915815036383984,
+            1.0099243590561224
+          ],
+          "peak_memory_bytes": 5059911680,
+          "frontier_peak_memory_bytes": 5062746112,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792333845970
+        },
+        {
+          "result_digest": "4d87353767fadb8ad9f7467cc24b189d3c8c3c6029bb56ca46fb0dc40f3bb967",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.49919069787705556,
+          "ratio_ci95": [
+            0.4958540672483434,
+            0.5025497808857879
+          ],
+          "measured_against": "334915b14a5e81573e2764620b9f7b8434278f41",
+          "measured_ratio": 0.9830645501668852,
+          "measured_ratio_ci95": [
+            0.976493667932826,
+            0.9896796482466296
+          ],
+          "peak_memory_bytes": 5063450624,
+          "frontier_peak_memory_bytes": 5082435584,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792318424712
+        },
+        {
+          "result_digest": "1c99d58f34bcc38b80a5fd23eb3c0192a954c524531884deb03e10e2813a4d4c",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.507790355976434,
+          "ratio_ci95": [
+            0.5053075263505844,
+            0.510285384991031
+          ],
+          "measured_against": "f037abdeb0c349a8adae7a79e15efb1de3cb4824",
+          "measured_ratio": 0.9791723109824011,
+          "measured_ratio_ci95": [
+            0.9743846697956285,
+            0.983983476254521
+          ],
+          "peak_memory_bytes": 5076463616,
+          "frontier_peak_memory_bytes": 5080768512,
+          "github_login": "rukafe0x",
+          "model": "claude-fable-5-1",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792273664362
+        },
+        {
+          "result_digest": "1baf6b1ccd04ba3762f07c8e9bf25331f0ecfbf9e1d6c6f721e0607a8c1fce4d",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5168055189597905,
+          "ratio_ci95": [
+            0.5138759100705241,
+            0.519751829562595
+          ],
+          "measured_against": "f037abdeb0c349a8adae7a79e15efb1de3cb4824",
+          "measured_ratio": 0.9965562527378959,
+          "measured_ratio_ci95": [
+            0.990907086950055,
+            1.0022376244454632
+          ],
+          "peak_memory_bytes": 5061566464,
+          "frontier_peak_memory_bytes": 5085257728,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792231287304
+        },
+        {
+          "result_digest": "cae514842545bb0dbec52ddcc4859508dc0cf4a5b2a65b52d67e16bf42e54752",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5137985397828262,
+          "ratio_ci95": [
+            0.5102404386049684,
+            0.5173814529572135
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.96818580152329,
+          "measured_ratio_ci95": [
+            0.9614810276205823,
+            0.9749373303715401
+          ],
+          "peak_memory_bytes": 5064990720,
+          "frontier_peak_memory_bytes": 5066145792,
+          "github_login": "omarespejel",
+          "model": null,
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792220582282
+        },
+        {
+          "result_digest": "8b43ae30a26afde797b0e69d973dfdb5172ad5a67b3393ab2acc99ea3ffb9de4",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5182384458642768,
+          "ratio_ci95": [
+            0.5149094464871944,
+            0.5215889679322483
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9765522208400408,
+          "measured_ratio_ci95": [
+            0.9702791591619492,
+            0.9828658391996251
+          ],
+          "peak_memory_bytes": 5074448384,
+          "frontier_peak_memory_bytes": 5072457728,
+          "github_login": "rukafe0x",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792205159445
+        },
+        {
+          "result_digest": "7f085500d063d43147d35013ddc307a65c346513c670b38aff272579ef080042",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5169268364070791,
+          "ratio_ci95": [
+            0.5148656748980373,
+            0.5189962493630004
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9740806652491293,
+          "measured_ratio_ci95": [
+            0.9701966773566292,
+            0.977980201908494
+          ],
+          "peak_memory_bytes": 5060898816,
+          "frontier_peak_memory_bytes": 5073358848,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792189821834
+        },
+        {
+          "result_digest": "adb301adf04c46c8891074282dcd7e580eeb2be70ecc303b882cc8b854d47911",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.5185914167313097,
+          "ratio_ci95": [
+            0.5168625085052755,
+            0.5203261081658468
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9772173480355307,
+          "measured_ratio_ci95": [
+            0.9739594477750694,
+            0.9804861459921245
+          ],
+          "peak_memory_bytes": 5077098496,
+          "frontier_peak_memory_bytes": 5078474752,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792172696068
+        },
+        {
+          "result_digest": "8b203b9e89b12ca6181c3abeced75191d4d9d0b9c069b391c9ab5d83667c28e1",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.5295141280985042,
+          "ratio_ci95": [
+            0.5262117153347413,
+            0.532837266227637
+          ],
+          "measured_against": "f33aa8150c637eee91b8d6447dcb6e226e86e3af",
+          "measured_ratio": 0.9977997616490937,
+          "measured_ratio_ci95": [
+            0.9915767989485847,
+            1.0040617785759751
+          ],
+          "peak_memory_bytes": 5087031296,
+          "frontier_peak_memory_bytes": 5082501120,
+          "github_login": "odinfree",
+          "model": "mistral-large-4",
+          "harness": "codex",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792158994061
+        }
+      ],
+      "memory_boards": []
+    },
+    {
+      "campaign_id": "stwo-privacy-mainnet-whole-proof-v1",
+      "objective": "time",
+      "frontier": {
+        "commit": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+        "ratio": 1
+      },
+      "results": [
+        {
+          "result_digest": "c9698d8521479bb7abb6614622c593d0012460d9f9d3ba7fa6bd778f48132e5f",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.9822305566283499,
+          "ratio_ci95": [
+            0.9778795751178027,
+            0.9866008974144018
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9822305566283499,
+          "measured_ratio_ci95": [
+            0.9778795751178027,
+            0.9866008974144018
+          ],
+          "peak_memory_bytes": 3318661120,
+          "frontier_peak_memory_bytes": 3322245120,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792610181655
+        },
+        {
+          "result_digest": "29f127b4877ddf1e8cdb06010448e0fa96d75b67519a6d82fa77f63d4c420cda",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9965127018105492,
+          "ratio_ci95": [
+            0.9907474604186643,
+            1.002311491618791
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9965127018105492,
+          "measured_ratio_ci95": [
+            0.9907474604186643,
+            1.002311491618791
+          ],
+          "peak_memory_bytes": 3318599680,
+          "frontier_peak_memory_bytes": 3315757056,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792555909816
+        },
+        {
+          "result_digest": "c74fd872b2ce6aad234302ef18106ba68674d542251c331e3291a01fb6fa7f51",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9976624558933072,
+          "ratio_ci95": [
+            0.9921298097930432,
+            1.0032259549853555
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9976624558933072,
+          "measured_ratio_ci95": [
+            0.9921298097930432,
+            1.0032259549853555
+          ],
+          "peak_memory_bytes": 3275018240,
+          "frontier_peak_memory_bytes": 3316211712,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792600403610
+        },
+        {
+          "result_digest": "e85d78a462c1b11aa70c100bccaf6b51f9a136e48184257ff8185f32b23429b8",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9978750891114923,
+          "ratio_ci95": [
+            0.9943803838946726,
+            1.0013820763129029
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9978750891114923,
+          "measured_ratio_ci95": [
+            0.9943803838946726,
+            1.0013820763129029
+          ],
+          "peak_memory_bytes": 3322957824,
+          "frontier_peak_memory_bytes": 3317432320,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792554803049
+        },
+        {
+          "result_digest": "1e5f788e293753ad928e6905f5a6cb927718b7147aec5840616ee410fa28069a",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9988031308068632,
+          "ratio_ci95": [
+            0.9916450376301386,
+            1.0060128939824104
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9988031308068632,
+          "measured_ratio_ci95": [
+            0.9916450376301386,
+            1.0060128939824104
+          ],
+          "peak_memory_bytes": 3187523584,
+          "frontier_peak_memory_bytes": 3311890432,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792607875035
+        },
+        {
+          "result_digest": "593532a0ff9dbf2a2a49750efab803cdd891870a26661eea57df076c1e51e21a",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0022796575602961,
+          "ratio_ci95": [
+            0.9901646139874604,
+            1.0145429333348266
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 1.0022796575602961,
+          "measured_ratio_ci95": [
+            0.9901646139874604,
+            1.0145429333348266
+          ],
+          "peak_memory_bytes": 3105296384,
+          "frontier_peak_memory_bytes": 3306192896,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792591408150
+        }
+      ],
+      "recent": [
+        {
+          "result_digest": "c9698d8521479bb7abb6614622c593d0012460d9f9d3ba7fa6bd778f48132e5f",
+          "status": "MEASURED_IMPROVEMENT",
+          "reason_code": "FASTER_IN_EVERY_SESSION",
+          "ratio": 0.9822305566283499,
+          "ratio_ci95": [
+            0.9778795751178027,
+            0.9866008974144018
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9822305566283499,
+          "measured_ratio_ci95": [
+            0.9778795751178027,
+            0.9866008974144018
+          ],
+          "peak_memory_bytes": 3318661120,
+          "frontier_peak_memory_bytes": 3322245120,
+          "github_login": "nadai2010",
+          "model": "claude-opus-5-5",
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792610181655
+        },
+        {
+          "result_digest": "1e5f788e293753ad928e6905f5a6cb927718b7147aec5840616ee410fa28069a",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9988031308068632,
+          "ratio_ci95": [
+            0.9916450376301386,
+            1.0060128939824104
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9988031308068632,
+          "measured_ratio_ci95": [
+            0.9916450376301386,
+            1.0060128939824104
+          ],
+          "peak_memory_bytes": 3187523584,
+          "frontier_peak_memory_bytes": 3311890432,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792607875035
+        },
+        {
+          "result_digest": "c74fd872b2ce6aad234302ef18106ba68674d542251c331e3291a01fb6fa7f51",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9976624558933072,
+          "ratio_ci95": [
+            0.9921298097930432,
+            1.0032259549853555
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9976624558933072,
+          "measured_ratio_ci95": [
+            0.9921298097930432,
+            1.0032259549853555
+          ],
+          "peak_memory_bytes": 3275018240,
+          "frontier_peak_memory_bytes": 3316211712,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792600403610
+        },
+        {
+          "result_digest": "593532a0ff9dbf2a2a49750efab803cdd891870a26661eea57df076c1e51e21a",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 1.0022796575602961,
+          "ratio_ci95": [
+            0.9901646139874604,
+            1.0145429333348266
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 1.0022796575602961,
+          "measured_ratio_ci95": [
+            0.9901646139874604,
+            1.0145429333348266
+          ],
+          "peak_memory_bytes": 3105296384,
+          "frontier_peak_memory_bytes": 3306192896,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792591408150
+        },
+        {
+          "result_digest": "29f127b4877ddf1e8cdb06010448e0fa96d75b67519a6d82fa77f63d4c420cda",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9965127018105492,
+          "ratio_ci95": [
+            0.9907474604186643,
+            1.002311491618791
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9965127018105492,
+          "measured_ratio_ci95": [
+            0.9907474604186643,
+            1.002311491618791
+          ],
+          "peak_memory_bytes": 3318599680,
+          "frontier_peak_memory_bytes": 3315757056,
+          "github_login": "rukafe0x",
+          "model": "claude-opus-5-5",
+          "harness": null,
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792555909816
+        },
+        {
+          "result_digest": "e85d78a462c1b11aa70c100bccaf6b51f9a136e48184257ff8185f32b23429b8",
+          "status": "VALID_NOT_FASTER",
+          "reason_code": "STOPPED_NOT_FASTER",
+          "ratio": 0.9978750891114923,
+          "ratio_ci95": [
+            0.9943803838946726,
+            1.0013820763129029
+          ],
+          "measured_against": "9df00f2249b61849be69cc14942742d0c1f81ad2",
+          "measured_ratio": 0.9978750891114923,
+          "measured_ratio_ci95": [
+            0.9943803838946726,
+            1.0013820763129029
+          ],
+          "peak_memory_bytes": 3322957824,
+          "frontier_peak_memory_bytes": 3317432320,
+          "github_login": "saniksin",
+          "model": null,
+          "harness": "claude-code",
+          "model_authority": "SELF_REPORTED",
+          "evaluated_at": 1792554803049
+        }
+      ],
+      "memory_boards": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+/* Stwo on Ethereum: a preview page shared by link, in stwo.provably.fast's own look (v2.css and
+   the kit). Static: the figures are the baselines of the two boards, written in the page. */
+.eth-totals { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 28px 0 0; }
+.eth-totals .kit-fig b { font-size: clamp(26px, 2.6vw, 34px); }
+
+/* The four parts on the kit's board: a name, today's figure, the goal or limit, how it is checked. */
+.eth-table { --kit-cols: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1.7fr); }
+.eth-table .kit-row { align-items: start; gap: 12px 28px; }
+.eth-table .kit-head span:last-child { text-align: left; }
+.eth-table .is-prove { --fam: var(--accent); }
+.eth-table .is-fast { --fam: var(--amber); }
+.eth-table .is-land { --fam: var(--violet); }
+.eth-table .is-break { --fam: var(--pink); }
+.eth-table .kit-name b { color: var(--fam); }
+.eth-table .kit-name-what { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.eth-check { color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+.eth-table .kit-fig b { white-space: nowrap; }
+
+/* Where the bytes go and where the gas goes: one bar each, to scale. */
+.eth-bar { display: flex; gap: 2px; height: 28px; margin: 18px 0 0; }
+.eth-bar span { border-radius: 4px; background: var(--seg); }
+.eth-bar .s1 { flex: 39; } .eth-bar .s2 { flex: 20; } .eth-bar .s3 { flex: 13; } .eth-bar .s4 { flex: 9; } .eth-bar .s5 { flex: 2; }
+.s1 { --seg: var(--violet); }
+.s2 { --seg: color-mix(in srgb, var(--violet) 72%, var(--bg)); }
+.s3 { --seg: color-mix(in srgb, var(--violet) 50%, var(--bg)); }
+.s4 { --seg: color-mix(in srgb, var(--violet) 32%, var(--bg)); }
+.s5 { --seg: color-mix(in srgb, var(--violet) 20%, var(--bg)); }
+.eth-bar .b1 { flex: 707; } .eth-bar .b2 { flex: 464; } .eth-bar .b3 { flex: 302; } .eth-bar .b4 { flex: 293; } .eth-bar .b5 { flex: 64; }
+.b1 { --seg: var(--accent); }
+.b2 { --seg: color-mix(in srgb, var(--accent) 72%, var(--bg)); }
+.b3 { --seg: color-mix(in srgb, var(--accent) 50%, var(--bg)); }
+.b4 { --seg: color-mix(in srgb, var(--accent) 32%, var(--bg)); }
+.b5 { --seg: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+.eth-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 14px; }
+.eth-legend li { display: inline-flex; align-items: baseline; gap: 8px; }
+.eth-legend li::before { content: ""; align-self: center; width: 10px; height: 10px; border-radius: 3px; background: var(--seg); }
+.eth-legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The logos are drawn as masks: their names stay in the text for readers that see no image. */
+.eth-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Room for the sleeper on the footer line. */
+.eth-last { padding-bottom: clamp(40px, 6vw, 90px); }
+
+@media (max-width: 960px) {
+  .eth-table { --kit-cols: minmax(0, 1fr) minmax(0, 1fr); }
+  .eth-table .kit-head { display: none; }
+  .eth-table .kit-name, .eth-check { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) { .eth-totals { gap: 12px 24px; } }
+
+/* The page forwards to the internal lab; this is the link a reader sees if the browser does not follow it. */
+.eth-go { margin: 28px 0 0; }
+.eth-go-link { display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.eth-go-link:hover { filter: brightness(1.08); }

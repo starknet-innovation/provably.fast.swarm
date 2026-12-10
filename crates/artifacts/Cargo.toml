@@ -1,0 +1,11 @@
+[package]
+name = "provably-fast-artifacts"
+description = "Canonical, content-addressed evaluator artifacts for provably.fast"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ed25519-dalek.workspace = true
+sha2.workspace = true

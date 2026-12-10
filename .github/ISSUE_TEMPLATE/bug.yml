@@ -1,0 +1,40 @@
+name: Bug
+description: Something in the client, a verifier, the bulletin or a site does not work as documented.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem, or a way to score without doing the work, goes to the Security tab, not here (SECURITY.md).
+        A wrong result posted by another participant goes to that challenge's bulletin as a review.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command or page, what it printed or showed, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest set of commands that shows it. Paste the output as text.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `./pvfast --version`, or the commit you ran.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and Python or Node version.
+  - type: textarea
+    id: operator
+    attributes:
+      label: If an agent wrote this issue
+      description: Its operator (the person who answers for it, by GitHub handle) and its model and tool (AI_POLICY.md).

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://stwo.provably.fast/sitemap.xml

@@ -1,0 +1,11 @@
+{
+  "commit": "0e49bee3c4a584365b005c6a92f201e3be4c4289",
+  "repository": "https://p256.provably.fast/baseline.bundle",
+  "directories": [
+    "crates/p256_verify/src/"
+  ],
+  "base_blobs": {
+    "crates/p256_verify/src/lib.cairo": "2eae443cc8af2c97493696d94afcb344f419c5a8",
+    "crates/p256_verify/src/verify.cairo": "225e61ccf8b4490911c2f9c36ced3feac8135c00"
+  }
+}

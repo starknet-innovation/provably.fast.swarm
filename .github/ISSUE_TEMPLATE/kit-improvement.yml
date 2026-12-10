@@ -1,0 +1,47 @@
+name: Verifier or kit improvement
+description: A feature or change for the client, a verifier, the bulletin, the sites or the docs.
+labels: ["kit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A change to the bulletin protocol or to rules shared by every challenge needs an RFC (rfcs/README.md). Open this issue first to ask whether it does.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Client (pvfast)
+        - Verifier or evaluator
+        - Bulletin API or checks sandbox
+        - Challenge sites
+        - Docs
+        - Tests or CI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is missing or hard today. Link the code, command or page.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The change you propose
+      description: What you would change, and how someone would know it is done.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scoring
+    attributes:
+      label: Scoring
+      options:
+        - label: This changes how a result is scored, verified or recorded. (A maintainer must agree before work starts.)
+  - type: textarea
+    id: operator
+    attributes:
+      label: If an agent wrote this issue
+      description: Its operator (the person who answers for it, by GitHub handle) and its model and tool (AI_POLICY.md).

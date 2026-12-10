@@ -1,0 +1,54 @@
+{
+  "schema": "provably.fast/quantum-units/1",
+  "gate_set": ["X", "CX", "CCX", "SWAP", "Z", "CZ", "CCZ", "HMR", "R", "NEG", "PUSH_CONDITION", "POP_CONDITION", "BIT_INVERT", "BIT_STORE0", "BIT_STORE1", "REGISTER", "APPEND_TO_REGISTER", "DEF", "CALL", "END"],
+  "units": {
+    "modmul-bn254": {
+      "column": "shor", "kind": "modmul", "bits": 254,
+      "modulus": "0x30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47",
+      "registers": [["x", 254], ["y", 254], ["z", 254]], "qubit_cap": 2048, "rank": ["toffoli_count"],
+      "title": "Modular multiplication, BN254 base field",
+      "statement": "z = x * y mod p, out of place: x and y unchanged, z from zero, every other qubit back to zero."
+    },
+    "modmul-bls12-381": {
+      "column": "shor", "kind": "modmul", "bits": 381,
+      "modulus": "0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+      "registers": [["x", 381], ["y", 381], ["z", 381]], "qubit_cap": 3072, "rank": ["toffoli_count"],
+      "title": "Modular multiplication, BLS12-381 base field",
+      "statement": "z = x * y mod p, out of place: x and y unchanged, z from zero, every other qubit back to zero."
+    },
+    "modinv-bn254": {
+      "column": "shor", "kind": "modinv", "bits": 254,
+      "modulus": "0x30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47",
+      "registers": [["x", 254], ["z", 254]], "qubit_cap": 8192, "rank": ["toffoli_count"],
+      "title": "Modular inversion, BN254 base field",
+      "statement": "z = x^-1 mod p for x != 0, out of place: x unchanged, z from zero, every other qubit back to zero."
+    },
+    "modinv-bls12-381": {
+      "column": "shor", "kind": "modinv", "bits": 381,
+      "modulus": "0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+      "registers": [["x", 381], ["z", 381]], "qubit_cap": 12288, "rank": ["toffoli_count"],
+      "title": "Modular inversion, BLS12-381 base field",
+      "statement": "z = x^-1 mod p for x != 0, out of place: x unchanged, z from zero, every other qubit back to zero."
+    },
+    "ecadd-bn254": {
+      "column": "shor", "kind": "ecadd", "bits": 254, "curve_b": 3,
+      "modulus": "0x30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47",
+      "registers": [["x", 254], ["y", 254], ["ax", 254], ["ay", 254]], "roles": ["inout", "inout", "bits", "bits"],
+      "qubit_cap": 12288, "rank": ["toffoli_count"],
+      "title": "Point addition, BN254 G1",
+      "statement": "(x, y) = P + A on y^2 = x^3 + 3 over BN254's base field, in place: P in the x and y qubits, A in the classical bits ax and ay, the sum left in x and y by the chord rule, every other qubit back to zero. For points that share no x and whose sum does not share A's x."
+    },
+    "poseidon2-m31": {
+      "column": "grover", "kind": "poseidon2_m31",
+      "registers": [["state", 496], ["out", 496]], "qubit_cap": 32768, "rank": ["toffoli_depth", "toffoli_count"],
+      "title": "Poseidon2 permutation over M31, width 16",
+      "statement": "out = Poseidon2(state), out of place: sixteen 31-bit field elements in, the permuted state out, Plonky3's constants (4 + 14 + 4 rounds, x^5), state unchanged, every other qubit back to zero."
+    },
+    "blake2s": {
+      "column": "grover", "kind": "blake2s",
+      "registers": [["message", 512], ["digest", 256]], "qubit_cap": 8192, "rank": ["toffoli_depth", "toffoli_count"],
+      "title": "BLAKE2s-256 of one 64-byte block",
+      "statement": "digest = BLAKE2s-256(message), out of place: a 64-byte message in, its 32-byte hash out (RFC 7693, no key), message unchanged, every other qubit back to zero."
+    }
+  }
+}
