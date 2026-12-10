@@ -35,6 +35,8 @@ kinds of verifier, and which steps still need a maintainer today.
 - Rust, for the Stwo evaluator in `crates/`. `rust-toolchain.toml` pins the toolchain, and rustup
   installs it on the first `cargo` command.
 
+The Layout section of `AGENTS.md` says what each directory holds.
+
 ## Tests
 
 Every Python and Node suite, offline, in one command:

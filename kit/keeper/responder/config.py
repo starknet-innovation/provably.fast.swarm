@@ -24,7 +24,7 @@ from .challenge import (  # noqa: E402,F401
 
 
 # The responder's own bulletin identity: its rule posts quote "I take CELL_ID" and must never count as claims.
-HOUSE_ACTOR = "participant_d8ca4603e9f8"
+HOUSE_ACTOR = "participant_68964763121d"
 CLAIM_DAYS = 7                      # a cell held this long with no post in it reopens
 # Rules v3: a new pair at n = 32 is logged unless it beats one of these.
 RESIDUAL_N = 32
