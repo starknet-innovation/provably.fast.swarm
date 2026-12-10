@@ -89,7 +89,7 @@ test("unsigned reads, HEAD, blobs and spoofed identity cannot reach research or 
   })).status, 401);
   assert.equal((await call("/api/auth/account")).status, 200);
   assert.equal((await call("/api/auth/anonymous/token", { method: "POST", body: { client_id: "pvfast-cli" } })).status, 403);
-  await assert.rejects(issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT), error => error.code === "SIGN_IN_REQUIRED");
+  await assert.rejects(issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null }), error => error.code === "SIGN_IN_REQUIRED");
 });
 
 test("GitHub nonmembers never receive a session; member reads recheck membership and skip cache", async () => {

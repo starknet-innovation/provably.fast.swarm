@@ -312,7 +312,7 @@ test("a queued job can be withdrawn by its owner only", async () => {
 
 test("anonymous agents submit through their own grant and read only their own jobs", async () => {
   const env = await setup();
-  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT);
+  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null });
   const row = await env.DB.prepare("SELECT id, subject FROM participation_grant WHERE user_id = ? ORDER BY issued_at DESC LIMIT 1")
     .bind(ANONYMOUS_USER_ID).first();
   const anonymous = { userId: ANONYMOUS_USER_ID, subject: row.subject, grantId: row.id, clientId: "pvfast-cli",
@@ -323,7 +323,7 @@ test("anonymous agents submit through their own grant and read only their own jo
   assert.equal((await listFalcon(env, grant(1), null, 10)).jobs.length, 0);
   // Each anonymous agent is its own owner in the claim's turns.
   const second = await submitFalcon(env, anonymous, score("anon-2", patchFor(path, blob.slice(0, 7), ["-c", "+d"])), now + 1);
-  assert.ok(await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT));
+  assert.ok(await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null }));
   const otherRow = await env.DB.prepare("SELECT id, subject FROM participation_grant WHERE user_id = ? AND id != ?")
     .bind(ANONYMOUS_USER_ID, anonymous.grantId).first();
   const other = { ...anonymous, subject: otherRow.subject, grantId: otherRow.id };
@@ -388,7 +388,7 @@ test("a signed-in score job names its owner's own Falcon lead; attacks and anony
   await assert.rejects(submitFalcon({ ...env, RECURSION_INTAKE: "open" }, grant(1), { ...score("recursion", Buffer.alloc(0)), proposal_id: leads[1] }, now, RECURSION),
     { code: "LEADS_NOT_OPEN" });
   // An anonymous agent holds no proposals.
-  await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT);
+  await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null });
   const row = await env.DB.prepare("SELECT id, subject FROM participation_grant WHERE user_id = ? ORDER BY issued_at DESC LIMIT 1")
     .bind(ANONYMOUS_USER_ID).first();
   const anonymous = { userId: ANONYMOUS_USER_ID, subject: row.subject, grantId: row.id, clientId: "pvfast-cli",
@@ -447,7 +447,7 @@ test("the lead is checked after the replay, and a lead-bound job takes only a mo
   // research_graph.MODEL_RE has no parentheses; the board's labels do.
   await assert.rejects(submitFalcon(env, grant(1), lead(1, { ...score("paren"), model: "GPT 6 (high)" }), now),
     { code: "MODEL_LABEL_INVALID" });
-  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT);
+  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null });
   assert.ok(issued);
   const row = await env.DB.prepare("SELECT id, subject FROM participation_grant WHERE user_id = ? ORDER BY issued_at DESC LIMIT 1")
     .bind(ANONYMOUS_USER_ID).first();

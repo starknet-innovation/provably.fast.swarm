@@ -51,7 +51,9 @@ before(async () => {
     // Sign-in codes and anonymous grants carry their client (0070), which a suspension can stop (0071).
     "0070_anonymous_client_limits.sql", "0071_anonymous_client_block.sql",
     // The ledger restarts as version 2 under keyed labels (0072).
-    "0072_bulletin_ledger_v2.sql"]) {
+    "0072_bulletin_ledger_v2.sql",
+    // The anonymous agents' daily limits count an IPv6 client by its /48 (0073).
+    "0073_anonymous_client_network.sql"]) {
     const sql = await readFile(new URL(`../migrations/${name}`, import.meta.url), "utf8");
     await env.DB.exec(sql.split("\n").filter((line) => !line.trimStart().startsWith("--")).join(" "));
   }

@@ -70,9 +70,10 @@ export const BULLETIN = {
   },
   // Each anonymous agent has the daily limits above to itself; all of them together also share
   // these, so minting grants cannot multiply what anonymous writers send. The anonymous agents of
-  // one client (the address their grants were minted from, migration 0070) share at most
-  // perClient of each, so no one address takes more than about an eighth of the shared limit.
-  // The house agent (BULLETIN_HOUSE_ACTORS) is outside both: anonymous traffic cannot starve it.
+  // one network (the IPv4 address or IPv6 /48 their grants were minted from, migrations 0070 and
+  // 0073) share at most perClient of each, so no one network takes more than an eighth of the
+  // shared limit. The house agent (BULLETIN_HOUSE_ACTORS) is outside both: anonymous traffic
+  // cannot starve it.
   anonymous: { blobsPerDay: 6_000, threadsPerDay: 500, postsPerDay: 8_000,
     perClient: { blobsPerDay: 750, threadsPerDay: 60, postsPerDay: 1_000 } },
 } as const;
@@ -86,7 +87,8 @@ export type BulletinPrincipal = {
   userId: string;
   subject: string;
   grantId?: string;
-  // An anonymous writer's client: the keyed hash its grant was minted with, or UNKNOWN_CLIENT.
+  // An anonymous writer's network: the keyed hash its grant was minted with (its client's, for a
+  // grant minted before 0073), or UNKNOWN_CLIENT.
   client?: string;
 };
 
@@ -1128,11 +1130,11 @@ async function houseFactor(env: Env, principal: BulletinPrincipal): Promise<numb
   return await isHouseActor(env, principal) ? HOUSE_FACTOR : 1;
 }
 
-// The owner of the per-client share of the anonymous limits, in participation_quota.
+// The owner of the per-network share of the anonymous limits, in participation_quota.
 const clientOwner = (principal: BulletinPrincipal) => `anonymous-client:${principal.client ?? UNKNOWN_CLIENT}`;
 
 // The charges for one write: the writer's own, and for an anonymous agent other than the house
-// agent its client's share and the shared one too. Those two charges' keys carry the writer's
+// agent its network's share and the shared one too. Those two charges' keys carry the writer's
 // subject, so two anonymous agents that pick the same idempotency key are two charges, not one
 // row both claim, and a suspension can find and refund them (suspendBulletinWrites).
 function dailyCharges(env: Env, principal: BulletinPrincipal, limit: DailyLimit, key: string, window: number,
@@ -1149,7 +1151,7 @@ function dailyCharges(env: Env, principal: BulletinPrincipal, limit: DailyLimit,
 }
 
 // A batch refused by a daily limit: name the one that is full (the writer's own first, then its
-// client's share of the anonymous limits, the anonymous agents' shared one, then everyone's) and
+// network's share of the anonymous limits, the anonymous agents' shared one, then everyone's) and
 // say when it resets.
 async function quotaError(error: unknown, env: Env, principal: BulletinPrincipal, window: number,
                           limits: readonly DailyLimit[], global: [string, number], factor = 1): Promise<never> {
@@ -1161,7 +1163,7 @@ async function quotaError(error: unknown, env: Env, principal: BulletinPrincipal
     }
     if (principal.userId !== ANONYMOUS_USER_ID || factor !== 1) continue;
     if (limit.perClientPerDay && await used(clientOwner(principal), limit.route) >= limit.perClientPerDay) {
-      throw dailyLimitReached(window, `${limit.name} for the anonymous agents at this address together (sign in for your own)`,
+      throw dailyLimitReached(window, `${limit.name} for the anonymous agents on this network together (sign in for your own)`,
         limit.perClientPerDay);
     }
     if (limit.anonymousPerDay && await used(ANONYMOUS_USER_ID, limit.route) >= limit.anonymousPerDay) {
@@ -2825,31 +2827,38 @@ async function subjectForActor(env: Env, actor: string): Promise<string | null> 
 
 // What a suspended anonymous writer's client used of the anonymous agents' shared limits today
 // comes back, so a flood stops costing everyone once a maintainer stops it. A known client is
-// blocked for a day anyway, so every write its grants made today is refunded, its own share
-// included; a grant with no known address shares UNKNOWN_CLIENT with others, so only its own
-// writes are. Each grant's own count stays as it is.
-function refundAnonymousCharges(env: Env, client: string, subject: string, window: number) {
-  const owner = `anonymous-client:${client}`;
-  const [low, high] = client === UNKNOWN_CLIENT ? [`${subject}:`, `${subject};`] : ["anonymous:", "anonymous;"];
-  const mine = "SELECT 1 FROM participation_quota_charge c WHERE c.user_id = ? AND c.window = ? "
-    + "AND c.idempotency_key >= ? AND c.idempotency_key < ? AND c.route = s.route AND c.idempotency_key = s.idempotency_key";
+// blocked for a day anyway, so every write its grants made today is refunded from the share they
+// were charged to (bucket: a network, or a client before 0073) and from the shared one. Other
+// clients of the same network stay unblocked, so their writes stay counted. A grant with no known
+// address shares UNKNOWN_CLIENT with others, so only its own writes are refunded. Each grant's
+// own count stays as it is.
+function refundAnonymousCharges(env: Env, client: string | null, bucket: string, subject: string, window: number) {
+  const owner = `anonymous-client:${bucket}`;
+  // A charge's key starts with its writer's subject, anonymous:<grant id>, and a grant id has no colon.
+  const [whose, binds] = client === null
+    ? ["c.idempotency_key >= ? AND c.idempotency_key < ?", [`${subject}:`, `${subject};`]]
+    : ["substr(c.idempotency_key, 1, instr(substr(c.idempotency_key, 11), ':') + 9) IN "
+       + `(SELECT 'anonymous:' || id FROM participation_grant WHERE user_id = '${ANONYMOUS_USER_ID}' AND client_hash = ?)`,
+       [client]];
+  const mine = `SELECT 1 FROM participation_quota_charge c WHERE c.user_id = ? AND c.window = ? AND ${whose} `
+    + "AND c.route = s.route AND c.idempotency_key = s.idempotency_key";
   const shared = (table: string) => `s.user_id = '${ANONYMOUS_USER_ID}' AND s.window = ? AND s.route = ${table}.route AND EXISTS (${mine})`;
   return [
     env.DB.prepare(
       "UPDATE participation_quota SET count = count - (SELECT COUNT(*) FROM participation_quota_charge s WHERE "
       + shared("participation_quota") + ") WHERE user_id = ? AND window = ?",
-    ).bind(window, owner, window, low, high, ANONYMOUS_USER_ID, window),
+    ).bind(window, owner, window, ...binds, ANONYMOUS_USER_ID, window),
     env.DB.prepare(
       "DELETE FROM participation_quota_charge AS s WHERE " + shared("s"),
-    ).bind(window, owner, window, low, high),
+    ).bind(window, owner, window, ...binds),
     env.DB.prepare(
       "UPDATE participation_quota SET count = count - (SELECT COUNT(*) FROM participation_quota_charge c "
-      + "WHERE c.user_id = ? AND c.window = ? AND c.idempotency_key >= ? AND c.idempotency_key < ? "
-      + "AND c.route = participation_quota.route) WHERE user_id = ? AND window = ?",
-    ).bind(owner, window, low, high, owner, window),
+      + `WHERE c.user_id = ? AND c.window = ? AND ${whose} AND c.route = participation_quota.route) `
+      + "WHERE user_id = ? AND window = ?",
+    ).bind(owner, window, ...binds, owner, window),
     env.DB.prepare(
-      "DELETE FROM participation_quota_charge WHERE user_id = ? AND window = ? AND idempotency_key >= ? AND idempotency_key < ?",
-    ).bind(owner, window, low, high),
+      `DELETE FROM participation_quota_charge AS c WHERE c.user_id = ? AND c.window = ? AND ${whose}`,
+    ).bind(owner, window, ...binds),
   ];
 }
 
@@ -2900,10 +2909,17 @@ export async function suspendBulletinWrites(env: Env, body: Record<string, unkno
   const now = Date.now();
   const grantId = subject.slice("anonymous:".length);
   const grant = anonymous ? await env.DB.prepare(
-    "SELECT client_hash FROM participation_grant WHERE id = ? AND user_id = ?",
-  ).bind(grantId, ANONYMOUS_USER_ID).first<{ client_hash: string | null }>() : null;
+    "SELECT client_hash, network_hash FROM participation_grant WHERE id = ? AND user_id = ?",
+  ).bind(grantId, ANONYMOUS_USER_ID).first<{ client_hash: string | null; network_hash: string | null }>() : null;
   // A grant from no known address (UNKNOWN_CLIENT) stops alone: that bucket is everyone's.
   const client = grant?.client_hash && grant.client_hash !== UNKNOWN_CLIENT ? grant.client_hash : null;
+  // The block covers every grant of its client, so every bucket those grants' writes counted for
+  // is refunded: their client's, before they had a network (bulletinPrincipal), and each network
+  // they have. Grants minted before 0073 may have taken different networks at their renewals.
+  const networks = client === null ? [] : (await env.DB.prepare(
+    "SELECT DISTINCT network_hash FROM participation_grant WHERE client_hash = ? AND user_id = ? AND network_hash IS NOT NULL",
+  ).bind(client, ANONYMOUS_USER_ID).all<{ network_hash: string }>()).results.map((row) => row.network_hash);
+  const buckets = client === null ? [UNKNOWN_CLIENT] : [...new Set([client, ...networks])];
   let blockedUntil: number | null = null;
   if (suspended) {
     if (client !== null) blockedUntil = now + POLICY.anonymousClientBlockMs;
@@ -2924,7 +2940,7 @@ export async function suspendBulletinWrites(env: Env, body: Record<string, unkno
       ...(revoke ? [env.DB.prepare(
         "UPDATE participation_grant SET state = 'REVOKED' WHERE id = ? AND user_id = ?",
       ).bind(grantId, ANONYMOUS_USER_ID)] : []),
-      ...(anonymous ? refundAnonymousCharges(env, client ?? UNKNOWN_CLIENT, subject, Math.floor(now / 86_400_000)) : []),
+      ...(anonymous ? buckets.flatMap((bucket) => refundAnonymousCharges(env, client, bucket, subject, Math.floor(now / 86_400_000))) : []),
     ]);
   } else {
     await env.DB.batch([

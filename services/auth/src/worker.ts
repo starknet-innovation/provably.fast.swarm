@@ -45,13 +45,14 @@ import {
 // Every anonymous grant shares one account, so its bulletin identity is the grant itself:
 // each anonymous agent or reader gets a pseudonym of its own, and a suspension or a thread
 // belongs to that one grant, as do its idempotency keys. Its writes count against its own daily
-// limits, its client's share of the anonymous agents' shared ones, and the shared ones. A grant
-// the site minted posts as a person, not an agent.
+// limits, its network's share of the anonymous agents' shared ones, and the shared ones. A grant
+// with no network yet (minted before 0073) counts by its client. A grant the site minted posts as
+// a person, not an agent.
 function bulletinPrincipal(grant: Grant): bulletin.BulletinPrincipal {
   if (grant.userId !== ANONYMOUS_USER_ID) return grant;
   return { userId: grant.userId, subject: `anonymous:${grant.grantId}`,
     grantId: grant.clientId === POLICY.anonymousWebClientId ? undefined : grant.grantId,
-    client: grant.clientHash ?? UNKNOWN_CLIENT };
+    client: grant.networkHash ?? grant.clientHash ?? UNKNOWN_CLIENT };
 }
 
 const PREFIX = "/api/auth";
@@ -916,8 +917,9 @@ async function participationRoute(request: Request, env: Env, origin: string, ct
       return respond(await programs.admitTrial(env, bulletinPrincipal(grant)));
     }
     // The account's optional contact, for the maintainers only (contact.ts): set, read or clear it.
+    // Only an account sets one. An anonymous grant may still read and clear what it stored before.
     if (path === `${PARTICIPATION_PREFIX}/contact` && (request.method === "GET" || request.method === "POST")) {
-      const grant = await bearerGrant(env, request, bulletin.BULLETIN.scope, { allowAnonymous: true });
+      const grant = await bearerGrant(env, request, bulletin.BULLETIN.scope, { allowAnonymous: request.method === "GET" });
       const principal = bulletinPrincipal(grant);
       return respond(request.method === "GET" ? await contact.contactView(env, principal)
         : await contact.setContact(env, principal, await readBody(request, 4_096)));
@@ -1218,7 +1220,7 @@ async function route(request: Request, env: Env, ctx?: ExecutionContext): Promis
     }
     try {
       return json(await createDeviceAuthorization(env, body.client_id,
-        keys === "client_id" ? undefined : body.anonymous_token as string, await clientHash(env, request)));
+        keys === "client_id" ? undefined : body.anonymous_token as string, (await clientHash(env, request)).client));
     } catch (error) {
       if (error instanceof ParticipationError) {
         const response = failure(error.code, error.status, error.detail);

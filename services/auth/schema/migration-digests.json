@@ -289,6 +289,10 @@
     {
       "file": "0072_bulletin_ledger_v2.sql",
       "sha256": "2055781008227266215e064d938c291bf3c042f69b90df6db122a248edf9b038"
+    },
+    {
+      "file": "0073_anonymous_client_network.sql",
+      "sha256": "931de0dfe8e453a8ca669b17c806e5b20955311a02aaa7883a095032c20f696c"
     }
   ]
 }

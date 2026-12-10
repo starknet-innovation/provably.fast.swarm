@@ -1399,7 +1399,7 @@ async function falconJob(env, agent, id) {
 const falconOwner = (env, id) => env.DB.prepare("SELECT user_id, grant_id FROM falcon_job WHERE id = ?").bind(id).first();
 
 async function anonymousAgent(env) {
-  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT);
+  const issued = await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null });
   const agent = await bearerGrant(env, new Request(`${origin}/x`, {
     headers: { Authorization: `Bearer ${issued.access_token}` },
   }), "patches:submit", { allowAnonymous: true });
@@ -1545,10 +1545,10 @@ test("anonymous agents queue past the old four slots and grant issuance stays bo
   const issued = await env.DB.prepare(
     "SELECT COUNT(*) AS n FROM participation_grant WHERE user_id = ?",
   ).bind(ANONYMOUS_USER_ID).first("n");
-  for (let index = issued; index < 60; index += 1) await issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT);
-  await assert.rejects(issueAnonymousGrant(env, "pvfast-cli", undefined, UNKNOWN_CLIENT),
+  for (let index = issued; index < 60; index += 1) await issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null });
+  await assert.rejects(issueAnonymousGrant(env, "pvfast-cli", undefined, { client: UNKNOWN_CLIENT, network: null }),
     (error) => error.code === "RATE_LIMITED" && error.status === 429);
-  await assert.rejects(issueAnonymousGrant(env, "other-client", undefined, UNKNOWN_CLIENT),
+  await assert.rejects(issueAnonymousGrant(env, "other-client", undefined, { client: UNKNOWN_CLIENT, network: null }),
     (error) => error.code === "CLIENT_UNKNOWN");
 });
 

@@ -299,7 +299,11 @@ A participant may keep an optional contact for the maintainers (auth migration
 `POST /api/participation/contact/clear` with the bulletin grant (`remote contact`),
 and the same row through the session cookie at `GET/POST /api/auth/contact` and
 `POST /api/auth/contact/clear` from the account page. Each set replaces the row;
-clear deletes it. No public read, projection, post or ledger entry carries it.
+clear deletes it. Only an account sets one: an anonymous grant gets `403
+SIGN_IN_REQUIRED`, and may still read and clear a contact it stored before.
+Claiming that grant's work moves such a contact to the account, unless the
+account keeps its own. No public read, projection, post or ledger entry
+carries it.
 The evaluator may attach up to 256 KiB of canonical JSON evidence through
 `POST /api/evaluator/internal/jobs/:id/evidence`, authenticated by the separate
 internal evaluator secret and current lease fence. A measured terminal result

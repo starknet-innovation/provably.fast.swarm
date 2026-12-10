@@ -124,7 +124,9 @@ for (const name of ["0001_better_auth.sql", "0002_identity.sql", "0003_participa
   "0057_internal_promotion_outcome.sql", "0059_falcon_lead.sql", "0069_bulletin_idempotency_per_author.sql",
   "0070_anonymous_client_limits.sql", "0071_anonymous_client_block.sql",
   // The ledger restarts as version 2 under keyed labels (0072).
-  "0072_bulletin_ledger_v2.sql"]) {
+  "0072_bulletin_ledger_v2.sql",
+  // The anonymous agents' daily limits count an IPv6 client by its /48 (0073).
+  "0073_anonymous_client_network.sql"]) {
   const sql = await readFile(new URL(`migrations/${name}`, root), "utf8");
   await env.DB.exec(sql.split("\n").filter((line) => !line.trimStart().startsWith("--")).join(" "));
 }

@@ -214,13 +214,20 @@ export async function agentInstanceId(grantId: string): Promise<string> {
 // client cannot), and our Workers that call this one through a service binding (site-host, the
 // thread pages) pass on the one Cloudflare set on the request they received. A request without a
 // usable address, such as a service binding that does not forward it, is UNKNOWN_CLIENT.
+//
+// The network is the same HMAC over a wider prefix, for the anonymous agents' daily bulletin
+// limits (migration 0073). One subscriber often holds a whole IPv6 /56 or /48, 256 or 65,536 /64s,
+// so those limits count an IPv6 address by its /48. An IPv4 address is its own network, so its
+// network hash is its client hash. A request without a usable address has no network.
 export const UNKNOWN_CLIENT = "unknown";
 
-function clientAddress(value: string | null): string | null {
+export type RequestClient = { client: string; network: string | null };
+
+function clientAddress(value: string | null): { client: string; network: string } | null {
   const ip = (value ?? "").trim().toLowerCase();
   const v4 = /^(?:::ffff:)?((?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})$/
     .exec(ip);
-  if (v4) return v4[1];
+  if (v4) return { client: v4[1], network: v4[1] };
   const halves = ip.split("::");
   if (halves.length > 2) return null;
   const left = halves[0] ? halves[0].split(":") : [];
@@ -229,16 +236,21 @@ function clientAddress(value: string | null): string | null {
   if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
   const groups = [...left, ...Array(halves.length === 2 ? missing : 0).fill("0"), ...right];
   if (!groups.every((group) => /^[0-9a-f]{1,4}$/.test(group))) return null;
-  return `${groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(":")}::/64`;
+  const hex = groups.map((group) => parseInt(group, 16).toString(16));
+  return { client: `${hex.slice(0, 4).join(":")}::/64`, network: `${hex.slice(0, 3).join(":")}::/48` };
 }
 
-export async function clientHash(env: Env, request: Request): Promise<string> {
+export async function clientHash(env: Env, request: Request): Promise<RequestClient> {
   const address = clientAddress(request.headers.get("cf-connecting-ip"));
-  if (address === null || !env.BETTER_AUTH_SECRET) return UNKNOWN_CLIENT;
+  if (address === null || !env.BETTER_AUTH_SECRET) return { client: UNKNOWN_CLIENT, network: null };
   const key = await crypto.subtle.importKey("raw", encoder.encode(env.BETTER_AUTH_SECRET),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(`provably.fast/client/v1\0${address}`));
-  return [...new Uint8Array(mac)].slice(0, 16).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const keyed = async (value: string) => {
+    const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(`provably.fast/client/v1\0${value}`));
+    return [...new Uint8Array(mac)].slice(0, 16).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const client = await keyed(address.client);
+  return { client, network: address.network === address.client ? client : await keyed(address.network) };
 }
 
 function randomUrlSafe(byteLength: number): string {
@@ -687,6 +699,9 @@ export type Grant = {
   observationBindingSequence: number;
   // The client an anonymous grant was minted from (0070); NULL before 0070 or for an account.
   clientHash?: string | null;
+  // Its network, for the anonymous agents' daily bulletin limits (0073); NULL before 0073, from no
+  // known address, or for an account.
+  networkHash?: string | null;
 };
 
 // The admitted, published LEAD a new submission tests, owned by the submitter (internal #347). A
@@ -724,7 +739,7 @@ export async function anonymousClientBlocked(env: Env, client: string, now: numb
 }
 
 export async function issueAnonymousGrant(env: Env, clientId: string, current: string | undefined,
-                                          client: string) {
+                                          { client, network }: RequestClient) {
   if (privateResearch(env)) throw new ParticipationError("SIGN_IN_REQUIRED", 403);
   const web = clientId === POLICY.anonymousWebClientId;
   if (!web && !(POLICY.clientIds as readonly string[]).includes(clientId)) {
@@ -734,20 +749,22 @@ export async function issueAnonymousGrant(env: Env, clientId: string, current: s
   const now = Date.now();
   if (await anonymousClientBlocked(env, client, now)) throw new ParticipationError("SIGN_IN_REQUIRED", 403);
   const token = `pfast1_${randomUrlSafe(32)}`;
-  if (current !== undefined) return renewAnonymousGrant(env, { clientId, current, token, scopes, now, client });
+  if (current !== undefined) return renewAnonymousGrant(env, { clientId, current, token, scopes, now, client, network });
   const id = crypto.randomUUID();
   try {
     await env.DB.batch([
-      // A grant's client hash is kept while the grant lives.
+      // A grant's client and network hashes are kept while the grant lives. A grant only gets a
+      // network together with a known client, so every row with a network has a client hash.
       env.DB.prepare(
-        "UPDATE participation_grant SET client_hash = NULL WHERE client_hash IS NOT NULL AND expires_at <= ?",
+        "UPDATE participation_grant SET client_hash = NULL, network_hash = NULL "
+        + "WHERE client_hash IS NOT NULL AND expires_at <= ?",
       ).bind(now),
       env.DB.prepare(
         "INSERT INTO participation_grant (id, user_id, subject, client_id, scopes, token_hash, state, " +
-        "device_authorization_id, issued_at, expires_at, observation_binding_sequence, client_hash) " +
-        "VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, NULL, ?)",
+        "device_authorization_id, issued_at, expires_at, observation_binding_sequence, client_hash, network_hash) " +
+        "VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, NULL, ?, ?)",
       ).bind(id, ANONYMOUS_USER_ID, ANONYMOUS_USER_ID, clientId, scopes,
-             await hashToken(token), `anonymous:${id}`, now, now + POLICY.grantLifetimeMs, client),
+             await hashToken(token), `anonymous:${id}`, now, now + POLICY.grantLifetimeMs, client, network),
     ]);
   } catch (error) {
     const message = String(error);
@@ -778,17 +795,22 @@ export async function issueAnonymousGrant(env: Env, clientId: string, current: s
 // A grant with no known address (minted before 0070, or as UNKNOWN_CLIENT) takes the address hash of
 // the request that renews it, when that one is known, so its writes count for that client and a
 // suspension can block it. A known hash is never replaced: a renewal from elsewhere does not move a
-// grant out of a block.
+// grant out of a block. A grant with no network (minted before 0073) takes the renewing request's
+// the same way, and keeps it, even when that request comes from another client: the address behind
+// its client hash is not stored, so the renewing address is the only one to count it by. Its daily
+// limits then count where it renewed, while the block and the hourly limit stay with its client; it
+// gets no more than a fresh grant from that network would.
 async function renewAnonymousGrant(env: Env, renewal: { clientId: string; current: string; token: string;
-                                                       scopes: string; now: number; client: string }) {
-  const { clientId, current, token, scopes, now, client } = renewal;
+                                                       scopes: string; now: number } & RequestClient) {
+  const { clientId, current, token, scopes, now, client, network } = renewal;
   if (!/^pfast1_[A-Za-z0-9_-]{1,190}$/.test(current)) throw new ParticipationError("REQUEST_INVALID", 400);
   const updated = await env.DB.prepare(
     "UPDATE participation_grant SET token_hash = ?, expires_at = ?, last_used_at = ?, "
-    + "client_hash = CASE WHEN ? AND (client_hash IS NULL OR client_hash = ?) THEN ? ELSE client_hash END "
+    + "client_hash = CASE WHEN ? AND (client_hash IS NULL OR client_hash = ?) THEN ? ELSE client_hash END, "
+    + "network_hash = COALESCE(network_hash, ?) "
     + "WHERE token_hash = ? AND user_id = ? AND client_id = ? AND state = 'ACTIVE' AND expires_at > ?",
   ).bind(await hashToken(token), now + POLICY.grantLifetimeMs, now,
-         client === UNKNOWN_CLIENT ? 0 : 1, UNKNOWN_CLIENT, client,
+         client === UNKNOWN_CLIENT ? 0 : 1, UNKNOWN_CLIENT, client, network,
          await hashToken(current), ANONYMOUS_USER_ID, clientId, now).run();
   if (updated.meta.changes !== 1) throw new ParticipationError("GRANT_EXPIRED", 401);
   const row = await env.DB.prepare("SELECT id FROM participation_grant WHERE token_hash = ?")
@@ -827,6 +849,9 @@ async function anonymousJobCount(env: Env, anonymousGrantId: string): Promise<nu
 
 // Moves the whole-proof and Falcon jobs an anonymous agent submitted to the signed-in account
 // that presents its token, then retires the anonymous grant. Holding the token is the proof.
+// A contact the grant stored (before only an account could set one) moves with them, since the
+// retired grant can no longer read or clear it; an account that keeps its own contact keeps that
+// one, and the grant's is deleted.
 export async function claimAnonymousWork(env: Env, grant: Grant, body: Record<string, unknown>) {
   if (grant.userId === ANONYMOUS_USER_ID) throw new ParticipationError("SIGN_IN_REQUIRED", 403);
   const keys = Object.keys(body);
@@ -844,6 +869,11 @@ export async function claimAnonymousWork(env: Env, grant: Grant, body: Record<st
     env.DB.prepare(
       "UPDATE participation_grant SET state = 'REVOKED' WHERE id = ? AND user_id = ?",
     ).bind(anonymous.id, ANONYMOUS_USER_ID),
+    env.DB.prepare(
+      "UPDATE participant_contact SET subject = ?, user_id = ? WHERE subject = ? "
+      + "AND NOT EXISTS (SELECT 1 FROM participant_contact WHERE subject = ?)",
+    ).bind(grant.subject, grant.userId, `anonymous:${anonymous.id}`, grant.subject),
+    env.DB.prepare("DELETE FROM participant_contact WHERE subject = ?").bind(`anonymous:${anonymous.id}`),
   ]);
   const claimed = moved.slice(0, ANONYMOUS_JOB_TABLES.length).reduce((sum, result) => sum + result.meta.changes, 0);
   return { schema_version: POLICY.schemaVersion, claimed_jobs: claimed };
@@ -859,13 +889,13 @@ export async function bearerGrant(env: Env, request: Request, scope: string,
   if (token.length > 200) throw new ParticipationError("AUTHENTICATION_REQUIRED", 401);
   const now = Date.now();
   const row = await env.DB.prepare(
-    "SELECT id, user_id, subject, client_id, scopes, state, expires_at, observation_binding_sequence, client_hash, " +
+    "SELECT id, user_id, subject, client_id, scopes, state, expires_at, observation_binding_sequence, client_hash, network_hash, " +
     "EXISTS (SELECT 1 FROM anonymous_client_block b WHERE b.client_hash = g.client_hash AND b.expires_at > ?) AS blocked " +
     "FROM participation_grant g WHERE token_hash = ?",
   ).bind(now, await hashToken(token)).first<{
     id: string; user_id: string; subject: string; client_id: string;
     scopes: string; state: string; expires_at: number; observation_binding_sequence: number | null;
-    client_hash: string | null; blocked: number;
+    client_hash: string | null; network_hash: string | null; blocked: number;
   }>();
   if (!row) throw new ParticipationError("AUTHENTICATION_REQUIRED", 401);
   if (row.state === "REVOKED") throw new ParticipationError("GRANT_REVOKED", 401);
@@ -886,7 +916,7 @@ export async function bearerGrant(env: Env, request: Request, scope: string,
   return {
     userId: row.user_id, subject: row.subject, grantId: row.id, clientId: row.client_id,
     scopes, observationBindingSequence: anonymous ? 0 : Number(row.observation_binding_sequence),
-    clientHash: row.client_hash,
+    clientHash: row.client_hash, networkHash: row.network_hash,
   };
 }
 
