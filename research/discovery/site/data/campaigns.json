@@ -59,7 +59,7 @@
    "record": "data/mathematics.json",
    "note": "How many random challenges can fool a Reed-Solomon check, over the prime fields STARK provers use. A proven bound lets a STARK make fewer checks: open research, accepted after independent review. The tasks also run as an RL environment with a verifiable reward, in harbor/. The problem and targets are at starks.provably.fast.",
    "house": {
-    "actor": "participant_d8ca4603e9f8",
+    "actor": "participant_68964763121d",
     "agent": "dr-chihuahua"
    },
    "rules": {

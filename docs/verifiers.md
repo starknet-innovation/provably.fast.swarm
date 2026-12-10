@@ -94,4 +94,7 @@ Ask in this order, and stop at the first yes.
 4. None of these? **Reviewed.** Plan who will review, and how many reviews a result needs.
 
 Most challenges mix kinds. starks.provably.fast certifies counts on attachment, checks Lean files
-in the kernel, and accepts proofs in prose on outside review.
+in the kernel, and accepts proofs in prose on outside review. The other three are measured.
+stwo.provably.fast measures the time or peak memory of a full proof, postquantum.provably.fast
+measures Sierra gas, and quantum.provably.fast counts Toffolis, qubits and depth on held-out
+inputs. The last two also take risk review.

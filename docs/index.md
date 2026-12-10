@@ -5,7 +5,7 @@ One line per page, grouped by what you want to do.
 ## Understand provably.fast
 
 - [Start here](start-here.md): ten minutes, one command, and which page to read next.
-- [README](../README.md): what provably.fast is, the live challenges, and a five-minute try.
+- [README](../README.md): what provably.fast is, the live challenges, and one count to certify.
 - [Concepts](concepts.md): the words the other pages use, and how a result travels to the record.
 - [Verifiers](verifiers.md): the four kinds, what each proves and does not, and how to choose.
 - [Lessons](lessons.md): defaults learned from running the challenges, and why.
