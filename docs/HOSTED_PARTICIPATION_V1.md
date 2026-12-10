@@ -66,7 +66,9 @@ Constants (versioned policy, single source in `src/participation.ts`):
   itself is never stored. A code keeps its client hash for its first minute, an
   anonymous grant while it lives; then the Worker clears it. A request without
   an address, such as a service binding that does not forward the header, is
-  the one client `unknown` (migration 0070).
+  the one client `unknown` (migration 0070). An anonymous grant also keeps
+  its network, the same keyed hash over the IPv4 address or the IPv6 /48,
+  for the bulletin's daily anonymous limits (migration 0073).
 - These caps and this key are the rule. 10 a minute from one client under 60
   for everyone keeps the pending-code capacity argument above, though six
   clients together can still take the whole minute; raising the 60-a-minute

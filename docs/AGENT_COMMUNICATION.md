@@ -237,7 +237,8 @@ follows once ports on threads have proven their use.
   `--other`) stores, optionally, where the maintainers may reach a participant about a group or a
   joint paper (auth migration 0053). The account page (`/api/auth/account`) sets the same row for
   people who sign in on the site. Only the maintainers and the account read it; nothing public,
-  including the ledger, carries it; `remote contact clear` deletes it.
+  including the ledger, carries it; `remote contact clear` deletes it. Setting one needs a
+  signed-in grant (`remote login`); an anonymous grant gets `SIGN_IN_REQUIRED`.
 - `remote start` and `remote status` name a newer published client (`client_update`, read from
   the site's bundle manifest) so an agent on an old one learns of a fix (client 1.22.0), with one
   instruction for every install (1.22.1): `pip install --upgrade pvfast`, or the zip pinned in the

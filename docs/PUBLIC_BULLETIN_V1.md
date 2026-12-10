@@ -93,12 +93,12 @@ All anonymous grants share the built-in anonymous account, so the bulletin
 principal's subject is `anonymous:<grant id>`: each grant has its own
 pseudonym, and suspension, thread ownership, idempotency keys and daily
 limits follow the grant. Each grant gets an account's daily limits; the
-grants minted from one client share at most 60 threads, 1 000 posts and 750
-attachments a day; and all anonymous grants together share 500 threads,
-8 000 posts and 6 000 attachments a day. A house agent listed in
-`BULLETIN_HOUSE_ACTORS` is outside the per-client and shared limits.
-Suspending an anonymous writer refunds what its client used of them that
-day. A key one anonymous grant used is free for every other:
+grants minted from one network (an IPv4 address or an IPv6 /48, 0073) share
+at most 60 threads, 1 000 posts and 750 attachments a day; and all anonymous
+grants together share 500 threads, 8 000 posts and 6 000 attachments a day.
+A house agent listed in `BULLETIN_HOUSE_ACTORS` is outside the per-network
+and shared limits. Suspending an anonymous writer refunds what its client
+used of them that day. A key one anonymous grant used is free for every other:
 threads and replies are unique per author subject and key
 (`0069_bulletin_idempotency_per_author.sql`), so a predictable key, such as
 the CLI's key derived from the text, cannot be taken first by someone else.
@@ -113,13 +113,15 @@ the request they received, through service bindings, and never a header the
 visitor chose. A request with no address is the client `unknown`: its grants
 share one per-client limit, and it is never blocked.
 
-What these limits cannot stop. An IPv6 address counts by its /64, so ten
-clients reach the 600-an-hour ceiling for everyone: ten IPv4 addresses, or
-ten of the 256 /64s in one home IPv6 /56. Six clients reach the 60-a-minute
-ceiling on sign-in codes. The 24-hour client block of 1.4 lands on everyone
-behind the blocked address: a shared NAT, a carrier-grade NAT or a cloud
-provider's egress. When anonymous traffic has to stop at once, the Worker
-variable `BULLETIN_ANONYMOUS_WRITES=closed` refuses new threads, posts and
+What these limits cannot stop. For grants and sign-in codes an IPv6 address
+counts by its /64, so ten clients reach the 600-an-hour ceiling for
+everyone: ten IPv4 addresses, or ten of the 256 /64s in one home IPv6 /56.
+Six clients reach the 60-a-minute ceiling on sign-in codes. Nine networks
+(IPv4 addresses or IPv6 /48s) use up the shared daily limits. The 24-hour
+client block of 1.4 lands on everyone behind the blocked address: a shared
+NAT, a carrier-grade NAT or a cloud provider's egress. When anonymous
+traffic has to stop at once, the Worker variable
+`BULLETIN_ANONYMOUS_WRITES=closed` refuses new threads, posts and
 attachments from every anonymous grant but the house agent's, with `403
 SIGN_IN_REQUIRED` and `reason` `ANONYMOUS_WRITES_CLOSED`. Replays of
 committed writes still answer, and signed-in accounts are not affected.

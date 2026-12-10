@@ -107,7 +107,8 @@ CREATE TABLE participation_grant (
   expires_at INTEGER NOT NULL,
   last_used_at INTEGER,
   observation_binding_sequence INTEGER REFERENCES github_observation(binding_sequence),
-  client_hash TEXT
+  client_hash TEXT,
+  network_hash TEXT
 );
 CREATE INDEX participation_grant_owner ON participation_grant(user_id, state);
 CREATE INDEX participation_grant_issued ON participation_grant(user_id, issued_at);

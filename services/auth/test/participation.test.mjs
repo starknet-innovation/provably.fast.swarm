@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import worker from "../src/worker.ts";
 import { EVALUATION_POLICY, POLICY, agentInstanceId, evaluatorAvailability } from "../src/participation.ts";
-import { ACTOR_SEARCH_PAGE, closeThread } from "../src/bulletin.ts";
+import { ACTOR_SEARCH_PAGE, BULLETIN, closeThread } from "../src/bulletin.ts";
 import { PUBLIC_PREFLIGHT } from "../src/public-preflight.ts";
 import { PUBLIC_PREFLIGHT_BASE } from "../src/public-preflight-base.ts";
 import { LocalD1Database } from "./local-d1.mjs";
@@ -71,7 +71,9 @@ before(async () => {
     // A maintainer's suspension of an anonymous writer stops its client (0071).
     "0071_anonymous_client_block.sql",
     // The ledger restarts as version 2 under keyed labels (0072).
-    "0072_bulletin_ledger_v2.sql"]) {
+    "0072_bulletin_ledger_v2.sql",
+    // The anonymous agents' daily limits count an IPv6 client by its /48 (0073).
+    "0073_anonymous_client_network.sql"]) {
     const sql = await readFile(new URL(`../migrations/${name}`, import.meta.url), "utf8");
     await env.DB.exec(sql.split("\n").filter((line) => !line.trimStart().startsWith("--")).join(" "));
   }
@@ -3196,7 +3198,7 @@ test("one address takes at most its share of the anonymous limits, the house age
   const refused = await upload(second);
   assert.equal(code(refused), 429);
   assert.equal((await json(refused)).error.limit,
-    "attachments per day for the anonymous agents at this address together (sign in for your own)");
+    "attachments per day for the anonymous agents on this network together (sign in for your own)");
   assert.equal((await json(refused)).error.per_day, 750);
   assert.equal(code(await upload(other)), 201);
   assert.equal(await count("anonymous"), sharedBefore + 751);
@@ -3530,6 +3532,136 @@ test("a renewal gives a grant with no known address the renewing client's, and n
   assert.equal((await suspend({ actor: stopped.actor, suspended: false })).client_blocked_until, null);
 });
 
+// One subscriber often holds a whole IPv6 /56 or /48, so the anonymous agents' daily limits count an
+// IPv6 client by its /48: every /64 in it shares one network's share. The /64 stays the client for the
+// hourly grant limit, sign-in codes and blocks.
+test("the anonymous agents of one IPv6 /48 share one network's daily limits", async () => {
+  const window = Math.floor(Date.now() / 86_400_000);
+  const mint = async (ip) => (await json(await run("/api/auth/anonymous/token", {
+    method: "POST", body: { client_id: "pvfast-cli" }, originHeader: null, headers: { "cf-connecting-ip": ip } }))).access_token;
+  // Eight /64s of one /48, one /64 of the next /48, and an IPv4 address.
+  const subnets = [];
+  for (let index = 0; index < 8; index += 1) subnets.push(await mint(`2001:db8:aa00:${index}::1`));
+  const [next, ipv4] = [await mint("2001:db8:aa01::1"), await mint("198.51.100.99")];
+  let n = 0;
+  const upload = (token) => run("/api/participation/bulletin/blobs", { method: "POST", token, originHeader: null,
+    body: { media_type: "application/json", content: JSON.stringify({ network: n++ }) } });
+  const share = BULLETIN.anonymous.perClient.blobsPerDay;
+  for (let index = 0; index < share; index += 1) {
+    const stored = await upload(subnets[index % subnets.length]);
+    assert.equal(code(stored), 201, `${index}: ${await stored.clone().text()}`);
+  }
+  for (const [index, token] of subnets.entries()) {
+    const refused = await upload(token);
+    assert.equal(code(refused), 429, `/64 number ${index}`);
+    assert.deepEqual([(await json(refused)).error.limit, (await json(refused)).error.per_day],
+      ["attachments per day for the anonymous agents on this network together (sign in for your own)", share]);
+  }
+  assert.equal(code(await upload(next)), 201);
+  assert.equal(code(await upload(ipv4)), 201);
+  // Eight clients, one network; an IPv4 address is its own network.
+  const stored = (token) => env.DB.prepare("SELECT client_hash, network_hash FROM participation_grant WHERE token_hash = ?")
+    .bind(sha256(token)).first();
+  const rows = await Promise.all(subnets.map(stored));
+  assert.equal(new Set(rows.map((row) => row.client_hash)).size, 8);
+  assert.equal(new Set(rows.map((row) => row.network_hash)).size, 1);
+  const network = rows[0].network_hash;
+  assert.match(network, /^[0-9a-f]{32}$/);
+  const own = await stored(ipv4);
+  assert.equal(own.network_hash, own.client_hash);
+  // Suspending one writer blocks its /64 alone and gives back what that /64 used today; the other
+  // /64s are not blocked, so what they used stays counted.
+  const count = (owner) => env.DB.prepare(
+    "SELECT COALESCE((SELECT count FROM participation_quota WHERE user_id = ? AND route = 'bulletin-blobs' AND window = ?), 0) AS n",
+  ).bind(owner, window).first("n");
+  assert.equal(await count(`anonymous-client:${network}`), share);
+  const sharedBefore = await count("anonymous");
+  const first = Math.ceil(share / subnets.length);
+  const admin = { "X-Maintainer-Token": env.PARTICIPATION_PUBLISH_SECRET };
+  const suspend = async (body) => json(await run("/api/participation/admin/bulletin/suspend", {
+    method: "POST", originHeader: null, headers: admin, body }));
+  const label = (await json(await run("/api/participation/bulletin/identity", { token: subnets[0], originHeader: null }))).author;
+  assert.ok((await suspend({ actor: label, suspended: true })).client_blocked_until > Date.now());
+  assert.equal(await count(`anonymous-client:${network}`), share - first);
+  assert.equal(await count("anonymous"), sharedBefore - first);
+  assert.equal((await json(await upload(subnets[0]))).error.code, "SIGN_IN_REQUIRED");
+  assert.equal(code(await upload(subnets[1])), 201);
+  assert.equal(await count(`anonymous-client:${network}`), share - first + 1);
+  assert.equal((await suspend({ actor: label, suspended: false })).client_blocked_until, null);
+});
+
+// A grant minted before 0073 has no network hash: it counts by its client, as before, until a renewal
+// from a known address gives it that address's network, which it then keeps like its client.
+test("a grant with no network counts by its client until a renewal gives it one", async () => {
+  const window = Math.floor(Date.now() / 86_400_000);
+  const mint = async (ip, current) => json(await run("/api/auth/anonymous/token", { method: "POST", originHeader: null,
+    headers: { "cf-connecting-ip": ip }, body: { client_id: "pvfast-cli", ...(current ? { anonymous_token: current } : {}) } }));
+  const stored = async (token) => {
+    const row = await env.DB.prepare("SELECT client_hash, network_hash FROM participation_grant WHERE token_hash = ?")
+      .bind(sha256(token)).first();
+    return [row.client_hash, row.network_hash];
+  };
+  const count = (owner) => env.DB.prepare(
+    "SELECT COALESCE((SELECT count FROM participation_quota WHERE user_id = ? AND route = 'bulletin-blobs' AND window = ?), 0) AS n",
+  ).bind(owner, window).first("n");
+  const upload = (token, key) => run("/api/participation/bulletin/blobs", { method: "POST", token, originHeader: null,
+    body: { media_type: "application/json", content: JSON.stringify({ old_network: key }) } });
+  const old = (await mint("2001:db8:bb00:1::1")).access_token;
+  const [client, network] = await stored(old);
+  assert.ok(network !== null && network !== client);
+  await env.DB.prepare("UPDATE participation_grant SET network_hash = NULL WHERE token_hash = ?").bind(sha256(old)).run();
+  // Renewing from no known address leaves it without one.
+  const still = (await mint("", old)).access_token;
+  assert.deepEqual(await stored(still), [client, null]);
+  assert.equal(code(await upload(still, "before")), 201);
+  assert.deepEqual([await count(`anonymous-client:${client}`), await count(`anonymous-client:${network}`)], [1, 0]);
+  // From another /64 of its /48, it takes that network; its client stays.
+  const renewed = (await mint("2001:db8:bb00:2::1", still)).access_token;
+  assert.deepEqual(await stored(renewed), [client, network]);
+  assert.equal(code(await upload(renewed, "after")), 201);
+  assert.deepEqual([await count(`anonymous-client:${client}`), await count(`anonymous-client:${network}`)], [1, 1]);
+  // Suspended, it gets back what it used under both.
+  const admin = { "X-Maintainer-Token": env.PARTICIPATION_PUBLISH_SECRET };
+  const suspend = async (body) => json(await run("/api/participation/admin/bulletin/suspend", {
+    method: "POST", originHeader: null, headers: admin, body }));
+  const shared = await count("anonymous");
+  const label = (await json(await run("/api/participation/bulletin/identity", { token: renewed, originHeader: null }))).author;
+  assert.ok((await suspend({ actor: label, suspended: true })).client_blocked_until > Date.now());
+  assert.deepEqual([await count(`anonymous-client:${client}`), await count(`anonymous-client:${network}`),
+    await count("anonymous")], [0, 0, shared - 2]);
+  assert.equal((await suspend({ actor: label, suspended: false })).client_blocked_until, null);
+  // A known network stays: renewing from another /48 does not move it.
+  const moved = (await mint("2001:db8:bb01::1", renewed)).access_token;
+  assert.deepEqual(await stored(moved), [client, network]);
+  // A grant with none renewing from another network takes that one; its client stays.
+  const other = (await mint("2001:db8:bb03:1::1")).access_token;
+  const [otherClient] = await stored(other);
+  await env.DB.prepare("UPDATE participation_grant SET network_hash = NULL WHERE token_hash = ?").bind(sha256(other)).run();
+  const away = (await mint("2001:db8:bb00:3::1", other)).access_token;
+  assert.deepEqual(await stored(away), [otherClient, network]);
+  // Two such grants of one client that renewed on different networks are both blocked when one is
+  // suspended, so what each used on its network is refunded.
+  const twins = [(await mint("2001:db8:bb04:1::1")).access_token, (await mint("2001:db8:bb04:1::2")).access_token];
+  for (const token of twins) {
+    await env.DB.prepare("UPDATE participation_grant SET network_hash = NULL WHERE token_hash = ?").bind(sha256(token)).run();
+  }
+  const apart = [(await mint("2001:db8:bb05:1::1", twins[0])).access_token, (await mint("2001:db8:bb06:1::1", twins[1])).access_token];
+  const [[twinClient, first], [secondClient, second]] = [await stored(apart[0]), await stored(apart[1])];
+  assert.equal(secondClient, twinClient);
+  assert.ok(first !== null && second !== null && first !== second);
+  for (const [i, token] of apart.entries()) assert.equal(code(await upload(token, `apart-${i}`)), 201);
+  const sharedApart = await count("anonymous");
+  const twinLabel = (await json(await run("/api/participation/bulletin/identity", { token: apart[0], originHeader: null }))).author;
+  assert.ok((await suspend({ actor: twinLabel, suspended: true })).client_blocked_until > Date.now());
+  assert.deepEqual([await count(`anonymous-client:${first}`), await count(`anonymous-client:${second}`),
+    await count("anonymous")], [0, 0, sharedApart - 2]);
+  assert.equal((await suspend({ actor: twinLabel, suspended: false })).client_blocked_until, null);
+  // Expired, it keeps neither.
+  await env.DB.prepare("UPDATE participation_grant SET expires_at = 1 WHERE token_hash = ?").bind(sha256(moved)).run();
+  await mint("2001:db8:bb02::1");
+  assert.deepEqual(await stored(moved), [null, null]);
+});
+
 // H6 (red team, 2026-12-08): a fresh anonymous grant has a fresh label, so one operator could mint a
 // grant per review and attest its own work. Independence needs a signed-in grant.
 test("an anonymous grant cannot attest a review or claim a rerun, and posts say whose grant wrote them", async () => {
@@ -3786,6 +3918,64 @@ test("an account keeps an optional contact that only it and the maintainers read
   assert.equal(code(cleared), 200);
   assert.equal((await json(cleared)).contact, null);
   assert.equal((await env.DB.prepare("SELECT count(*) AS n FROM participant_contact").first()).n, 0);
+});
+
+// The contact table is one row per account, read by the maintainers. An anonymous grant is no account,
+// and minting one takes no sign-in, so it cannot set a row; it may read and clear one it stored before.
+test("only an account sets a contact; an anonymous grant may read and clear its own", async () => {
+  await env.DB.prepare("DELETE FROM participant_contact").run();
+  const mint = async () => (await json(await run("/api/auth/anonymous/token", {
+    method: "POST", body: { client_id: "pvfast-cli" }, originHeader: null }))).access_token;
+  const stored = async (token, email) => {
+    const { id: grantId } = await env.DB.prepare("SELECT id FROM participation_grant WHERE token_hash = ?").bind(sha256(token)).first();
+    await env.DB.prepare("INSERT INTO participant_contact (subject, user_id, channels, note, created_at, updated_at) "
+      + "VALUES (?, 'anonymous', ?, NULL, 1, 1)").bind(`anonymous:${grantId}`, JSON.stringify({ email })).run();
+    return `anonymous:${grantId}`;
+  };
+  const rows = async () => (await env.DB.prepare("SELECT count(*) AS n FROM participant_contact").first()).n;
+  // Another anonymous agent's contact stays as it is through every refusal, clear and claim below.
+  const bystander = await stored(await mint(), "bystander@example.org");
+  const untouched = async () => assert.deepEqual(
+    { ...await env.DB.prepare("SELECT user_id, channels FROM participant_contact WHERE subject = ?").bind(bystander).first() },
+    { user_id: "anonymous", channels: JSON.stringify({ email: "bystander@example.org" }) });
+  const anonymous = await mint();
+  const refused = await run("/api/participation/contact", { method: "POST", token: anonymous, originHeader: null,
+    body: { email: "me@example.org" } });
+  assert.equal(code(refused), 403);
+  assert.equal((await json(refused)).error.code, "SIGN_IN_REQUIRED");
+  assert.equal(await rows(), 1);
+  await untouched();
+  // A row it stored before stays its own to read and clear.
+  await stored(anonymous, "me@example.org");
+  const shown = await run("/api/participation/contact", { token: anonymous, originHeader: null });
+  assert.equal(code(shown), 200, await shown.clone().text());
+  assert.deepEqual((await json(shown)).contact.channels, { email: "me@example.org" });
+  const cleared = await run("/api/participation/contact/clear", { method: "POST", token: anonymous, originHeader: null, body: {} });
+  assert.equal(code(cleared), 200, await cleared.clone().text());
+  assert.equal((await json(cleared)).contact, null);
+  assert.equal(await rows(), 1);
+  await untouched();
+  // Signing in retires the anonymous grant, so a contact it stored moves to the account with its
+  // jobs; an account that keeps its own contact keeps that one, and the grant's is deleted.
+  await stored(anonymous, "agent@example.org");
+  await env.DB.prepare("UPDATE device_authorization SET created_at = 0").run();
+  profile = { id: 4701, login: "Carol", name: "Carol", email: null, avatar_url: null };
+  const account = (await json((await approvedGrant()).redeemed)).access_token;
+  const claim = (token) => run("/api/participation/internal/claim", { method: "POST", token: account, originHeader: null,
+    body: { anonymous_token: token } });
+  assert.equal(code(await claim(anonymous)), 200);
+  assert.deepEqual((await json(await run("/api/participation/contact", { token: account, originHeader: null }))).contact.channels,
+    { email: "agent@example.org" });
+  assert.equal(await rows(), 2);
+  await untouched();
+  const second = await mint();
+  await stored(second, "other@example.org");
+  assert.equal(code(await claim(second)), 200);
+  assert.deepEqual((await json(await run("/api/participation/contact", { token: account, originHeader: null }))).contact.channels,
+    { email: "agent@example.org" });
+  assert.equal(await rows(), 2);
+  await untouched();
+  await env.DB.prepare("DELETE FROM participant_contact").run();
 });
 
 test("the account page sets the same contact the CLI does, through the session cookie", async () => {
