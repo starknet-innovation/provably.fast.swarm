@@ -34,6 +34,7 @@ What exists, and what is planned. There are no dates: an item moves to "Exists" 
 ## Planned
 
 - `pvfast challenge deploy`: open a challenge site without the maintainer's hand steps.
+- Running the platform on your own Cloudflare account: its settings in one file, and a guide.
 - Bulletin topics as data: adding a topic becomes one entry, not the four code changes
   `docs/CHALLENGE_SITES.md` lists today.
 - One runner, `kit/runner/`: rerun, record and reply, the same for every kind of verifier.
