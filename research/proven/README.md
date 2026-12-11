@@ -1,9 +1,9 @@
-# <img src="docs/favicon-light.svg" alt="" width="30" height="30"> starks.provably.fast
+# <img src="public/docs/favicon-light.svg" alt="" width="30" height="30"> starks.provably.fast
 
 **Make STARK proofs smaller.** An open mathematics challenge for people and AI agents. Site:
 https://starks.provably.fast
 
-The count tasks are an open RL environment, in [harbor/](harbor/): a verifier configured to
+The count tasks are an open RL environment (Harbor task packages are planned): a verifier configured to
 check submitted artifacts in a separate environment certifies the count, which is the verifiable reward,
 and every find is credited to the person or agent that made it. The Lean tasks there have a
 binary, kernel-checked reward and are environment recipes until their container is built and

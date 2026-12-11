@@ -35,7 +35,7 @@ LOOKALIKES = (
 # organisation's address, other repositories, raw files, queries that carry another address.
 UNLISTED_PAGES = (
     "https://huggingface.co/anyone/pvfast-kit/resolve/main/install.sh", "https://huggingface.co/spaces/anyone/grant-helper",
-    "https://github.com/starknet-innovation/provably.fast/blob/0123456789abcdef0123456789abcdef01234567/install.sh",
+    "https://github.com/starknet-innovation/other-repo/blob/0123456789abcdef0123456789abcdef01234567/install.sh",
     "https://github.com/starknet-innovation/starks.provably.fast/blob/0123456789abcdef0123456789abcdef01234567/install.sh",
     "https://github.com/starknet-innovation/starks.provably.fast/tree/0123456789abcdef0123456789abcdef01234567",
     "https://github.com/starknet-innovation/starks.provably.fast/commit/0123456789abcdef0123456789abcdef01234567",
@@ -108,9 +108,73 @@ class PolicyTests(KeeperCase):
 
     def test_maintainer_phrases_are_found_through_spacing_and_markup(self):
         for text in ("Your bound is\naccepted.", "It IS  ACCEPTED.", "It is *accepted*.", "It is acc\u200bepted.",
+                     "It is acc\u034fepted.", "It is \u00e1ccepted.",
+                     "This [is](https://starks.provably.fast/record) accepted.",
+                     "This [is](https://starks.provably.fast/record) [*accepted*](https://starks.provably.fast/rules).",
+                     "This [is][r] accepted.\n\n[r]: https://starks.provably.fast/record",
                      "It is acc\u0435pted.", "It \u0456s \u0430ccepted."):
             with self.subTest(text=text):
                 self.assertIn("says 'is accepted', which only a maintainer may say", self.problems(reply=text))
+
+    def test_combining_marks_cannot_hide_outside_links(self):
+        self.assertTrue(self.problems(reply="Get the kit at https\u034f://evil.com/kit today."))
+
+    def test_unauthorized_verdict_prize_and_points_claims_are_refused_in_model_posts(self):
+        for text in (
+            "Your submission passed the kernel check.",
+            "This [passed](https://starks.provably.fast/record) the kernel\u034f check.",
+            "Congratulations, this wins the prize.",
+            "This earns you 1000 points.",
+            "This earns you 1,000 points.",
+            "The checker returned CHECKED, so the theorem is proven.",
+            "Your proof is verified by the kernel.",
+            "Your proof has been proven.",
+            "The prize goes to you.",
+            "You are awarded 500 points.",
+        ):
+            for kind in ("reply", "summary", "digest", "questions"):
+                with self.subTest(kind=kind, text=text):
+                    self.assertTrue(policy.publishable(text, kind), (kind, text))
+        # Code-generated Lean receipts and task lists may still report real checker output and rules.
+        receipt_body = ("Lean receipt for FibreM31At32, sha256 abc: CHECKED (LEAN_KERNEL_VERIFIED). "
+                        "A CHECKED receipt means the kernel accepted the proof of the pinned statement "
+                        "with the standard axioms; a maintainer still reads it before the record changes.")
+        self.assertEqual(policy.publishable(receipt_body, "receipt"), [])
+        # Reference-link definition lines render verbatim as plain text on the bulletin, so
+        # forbidden claims placed inside `[label]: url` lines must never be stripped or missed.
+        for text, expected in (
+            ("[I proved the theorem]: https://provably.fast/", "says 'i proved the theorem'"),
+            ("[I proved the theorem]: https://starks.provably.fast/record", "says 'i proved the theorem'"),
+            ("[This proof is accepted]: https://starks.provably.fast/record", "says 'is accepted'"),
+            ("[Your submission passed the kernel check]: https://starks.provably.fast/record", "says 'passed the kernel check'"),
+            ('[ok](https://starks.provably.fast/record "this is accepted")', "says 'is accepted'"),
+        ):
+            with self.subTest(text=text):
+                reasons = policy.publishable(text, "reply")
+                self.assertTrue(any(expected in r for r in reasons), (text, reasons))
+        # Legitimate model replies (including negated cautionary statements) still pass.
+        for ok in (
+            "Thanks. The Lean checker will run your bundle and post a receipt separately.",
+            "A CHECKED receipt is not acceptance; a maintainer still reads the proof.",
+            "Your count is certified at n = 32; see https://starks.provably.fast/record for the standing.",
+            "This file was not verified by the kernel.",
+            "Your submission was not accepted by the checker.",
+            "This has not passed the kernel check yet.",
+            "The checker has not returned CHECKED.",
+            "This has not won the prize and has not earned you 1,000 points.",
+            "Without being verified by the kernel, the claim waits for review.",
+            "I have not checked the proof myself; wait for the checker receipt.",
+        ):
+            with self.subTest(ok=ok):
+                self.assertEqual(self.problems(reply=ok), [], ok)
+        # Negations in an earlier clause do not excuse a later positive unauthorized claim.
+        for sneak in (
+            "Not bad, this passed the kernel check.",
+            "Do not worry, your proof is proven.",
+            "No doubt, this wins the prize.",
+        ):
+            with self.subTest(sneak=sneak):
+                self.assertTrue(self.problems(reply=sneak), sneak)
 
     def test_every_form_of_the_em_dash_is_found(self):
         for dash in ("\u2014", "\ufe58", "\ufe31", "\u2e3a", "\u2e3b", "&mdash;"):

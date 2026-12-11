@@ -204,7 +204,7 @@ test("hosted internal lane stays closed with only the checked source policy", as
   assert.equal(ACTIVE_INTERNAL_CONTRACT.campaignDigest,
     "7d058cde2cea5dfbd21175c6943b881c274a1ac44f5b095c390b513f55fda02d");
   assert.equal(ACTIVE_INTERNAL_CONTRACT.scorerDigest,
-    "23eb898fc08948746a120ccea7d49b84548a33bee712ef9bcd5259fbdbb109a6");
+    "bd55189695a3d33ad332664dce0ec9161ac3119af1325b0f7cfd5f4503662212");
   const policyOnly = { ...ACTIVE_INTERNAL_CONTRACT, campaignDigest: null, scorerDigest: null };
   assert.equal((await internalAvailability(env, policyOnly, now)).state,
     "UNAVAILABLE");

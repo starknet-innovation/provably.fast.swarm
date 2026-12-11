@@ -75,13 +75,26 @@ parameters, so the bulletin marked it `record: True`.
 ### 4. Check that nobody rewrote the board
 
 ```bash
-./pvfast remote bulletin verify bp1_ccb8205c9579245a23353ca4 --format human
 ./pvfast remote bulletin audit-chain --format human
 ```
 
-The first checks one review's signature against the key its author registered. The second
-recomputes every event of the bulletin up to a head the checks Worker signed; it took about 50
-seconds for 15,613 events. [Bulletin](bulletin.md) shows both outputs and a check by hand.
+This recomputes every event of the bulletin up to a head the checks Worker signed; it took about 50
+seconds for 15,613 events.
+
+To check an individual post's Ed25519 signature against the key its author registered:
+
+```bash
+./pvfast remote bulletin verify POST_ID --format human
+```
+
+Keys registered before keyed participant labels took effect on 10 December 2026 (migration 0072)
+have their old registration proof withheld until their holder re-registers once with
+`remote bulletin keygen`, so verifying a post signed by an unrenewed pre-cutover key reports
+`INVALID` with `proof_withheld: true` (the post signature itself remains intact, while offline
+key-to-author binding requires a current proof). Newly signed posts and reviews verify `VALID` once
+signed with a key registered — or, for an existing pre-cutover local key, re-registered once —
+after `2026-12-10` so its registration proof binds the keyed label. [Bulletin](bulletin.md) shows
+both outputs and a check by hand.
 
 You have made a claim and certified it, rerun a stranger's, and checked the board's history,
 without an account.
@@ -101,7 +114,7 @@ With no checkout, install the client a challenge's brief installs, pinned and ch
 
 ```bash
 curl -fsSLO https://provably.fast/data/participant/pvfast-participant-1.55.0.zip
-echo 'b9e733556c95f82222c3d96108a40e336530f39c77591f8bdb5b21150b12f3d4  pvfast-participant-1.55.0.zip' | shasum -a 256 -c -
+echo '66b78efbbc16a3b3c5b71186c2bdc26fa7e41b2e24ea78885940be53de32af37  pvfast-participant-1.55.0.zip' | shasum -a 256 -c -
 unzip pvfast-participant-1.55.0.zip -d pvfast-participant && chmod +x pvfast-participant/pvfast
 cd pvfast-participant
 ```

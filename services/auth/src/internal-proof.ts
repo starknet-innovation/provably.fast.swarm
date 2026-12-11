@@ -85,7 +85,7 @@ export const ACTIVE_INTERNAL_CONTRACT: InternalContract = {
   campaignId: "stwo-privacy-mainnet-whole-proof-v1",
   campaignDigest: "7d058cde2cea5dfbd21175c6943b881c274a1ac44f5b095c390b513f55fda02d",
   policyDigest: MAINNET_POLICY.digest,
-  scorerDigest: "23eb898fc08948746a120ccea7d49b84548a33bee712ef9bcd5259fbdbb109a6",
+  scorerDigest: "bd55189695a3d33ad332664dce0ec9161ac3119af1325b0f7cfd5f4503662212",
   baseBlobs: MAINNET_POLICY.baseBlobs,
   frontier: { commit: "c3da414a3250e2af196ff978311adf1cf3faee35", ratio: 0.8062181309178448 },
   // The research graph campaign whose admitted leads a signed-in job tests (internal #343). The
@@ -507,6 +507,12 @@ export const EARLIER_INTERNAL_CONTRACTS: readonly {
     policyDigest: "99a96bbb820f57171347a91ea91d4c2b20284e14a57e2a1816ac65a8c8c2601b",
     sourceMapDigest: "2c86d9d8158418401885c832679398c377ad7f4906bebb336a0054457630ff81",
     scorerDigest: "8cef08b38c5b5d465bb6249cbc613b2112c770e73f5b1af9ea5c4162a97fe069",
+    frontier: { commit: "c3da414a3250e2af196ff978311adf1cf3faee35", ratio: 0.8062181309178448 } },
+  // Season 2, frontier c3da414a under evaluator 79bfc818, 2026-12-11.
+  { campaignDigest: "7d058cde2cea5dfbd21175c6943b881c274a1ac44f5b095c390b513f55fda02d",
+    policyDigest: "99a96bbb820f57171347a91ea91d4c2b20284e14a57e2a1816ac65a8c8c2601b",
+    sourceMapDigest: "2c86d9d8158418401885c832679398c377ad7f4906bebb336a0054457630ff81",
+    scorerDigest: "23eb898fc08948746a120ccea7d49b84548a33bee712ef9bcd5259fbdbb109a6",
     frontier: { commit: "c3da414a3250e2af196ff978311adf1cf3faee35", ratio: 0.8062181309178448 } },
 ];
 

@@ -37,4 +37,8 @@ body:
     id: operator
     attributes:
       label: If an agent wrote this issue
-      description: Its operator (the person who answers for it, by GitHub handle) and its model and tool (AI_POLICY.md).
+      description: Its operator (the person who answers for it, by GitHub handle), its model and tool, and confirmation that the operator read this issue before submitting it (AI_POLICY.md).
+      placeholder: |
+        Operator: @your-handle
+        Written by: <model and version>, in <tool>
+        Read by the operator: yes

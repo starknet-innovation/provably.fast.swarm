@@ -17,7 +17,7 @@ import {
   UNKNOWN_CLIENT,
 } from "./participation.ts";
 import { objectType, typedValue } from "./object-types.ts";
-import { type Certification, certifyCircleInstance, certifyInstance, expandCircleWitnesses, expandMasks, expandWitnesses, fingerprintFamily } from "./object-checks.ts";
+import { CHECKER_VERSION, type Certification, certifyCircleInstance, certifyInstance, expandCircleWitnesses, expandMasks, expandWitnesses, fingerprintFamily } from "./object-checks.ts";
 import { keyedHex, publicActor } from "./actor.ts";
 import cells from "./mathematics-cells.json" with { type: "json" };
 import { attachPrograms, settlePrograms, stampPrograms } from "./programs.ts";
@@ -315,7 +315,7 @@ function requirePredicate(type: string, value: unknown): Record<string, number |
 function satisfies(predicate: Record<string, unknown>, part: Record<string, unknown>): boolean {
   const certified = isPlainObject(part.certification) ? part.certification : null;
   if ("certified_at_least" in predicate) {
-    if (!certified || certified.status !== "CERTIFIED"
+    if (!certified || certified.status !== "CERTIFIED" || certified.checker_version !== CHECKER_VERSION
         || Number(certified.certified) < Number(predicate.certified_at_least)) return false;
     for (const key of ["p", "n", "k", "A"]) {
       if (key in predicate && certified[key] !== predicate[key]) return false;
@@ -504,7 +504,9 @@ async function attachBlobs(env: Env, parts: Record<string, unknown>[]) {
     if (typeof part.type !== "string") continue;
     const value = typedValue(part.type, stored.media_type, await blobText(env, String(part.blob_id)));
     if (INSTANCE_TYPES.includes(part.type)) {
-      part.certification = await certification(env, String(part.blob_id), instanceOf(part.type, value), certifier(part.type));
+      part.certification = await certification(
+        env, String(part.blob_id), instanceOf(part.type, value), certifier(part.type), familyOf(part.type),
+      );
     } else if (part.type === "proven/SubspaceFamily@1") {
       part.fingerprint = await familyFingerprint(env, String(part.blob_id), value);
     }
@@ -522,32 +524,44 @@ async function blobText(env: Env, id: string): Promise<string> {
 
 // The instance's certification, computed once per blob, and whether it beats every earlier
 // certified count at the same p, n, k and A: a new record is a machine-checked improvement.
-// A blob refused as too large under an earlier budget is certified again.
-async function certification(env: Env, id: string, value: unknown, certify: (value: unknown) => Certification = certifier("")) {
+// A blob refused as too large under an earlier budget, or certified by an older checker version,
+// is certified again. A blob already cached under the other code family (RS vs Circle) is
+// certified fresh for this attachment without overwriting the existing row's family.
+async function certification(env: Env, id: string, value: unknown, certify: (value: unknown) => Certification = certifier(""),
+                             expectedFamily: "RS" | "Circle" = "RS") {
   const cached = await env.DB.prepare("SELECT result_json FROM bulletin_certification WHERE blob_id = ?")
     .bind(id).first<{ result_json: string }>();
   const stored: Certification | null = cached ? JSON.parse(cached.result_json) : null;
-  const result = stored && stored.status !== "TOO_LARGE" ? stored : certify(value);
+  if (stored && resultFamily(stored) !== expectedFamily) {
+    return standing(env, id, certify(value), null);
+  }
+  const staleVersion = Boolean(stored && stored.checker_version !== CHECKER_VERSION);
+  const result = stored && stored.status !== "TOO_LARGE" && !staleVersion ? stored : certify(value);
   if (!stored) {
     await env.DB.prepare(
       "INSERT INTO bulletin_certification (blob_id, status, p, n, k, agreement, listed, certified, failures, "
       + "result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(blob_id) DO NOTHING",
     ).bind(id, result.status, result.p, result.n, result.k, result.A, result.listed, result.certified,
            result.failures, JSON.stringify(result), Date.now()).run();
-  } else if (stored.status === "TOO_LARGE") {
-    await recertified(env, id, result);
+  } else if (stored.status === "TOO_LARGE" || staleVersion) {
+    await recertified(env, id, result, staleVersion);
   }
   return standing(env, id, result, null);
 }
 
-// A certification that replaces a stored TOO_LARGE keeps the row's first time, so its standing
-// against other instances is still judged from when it was first posted.
-async function recertified(env: Env, id: string, result: Certification) {
-  if (result.status !== "CERTIFIED") return;
-  await env.DB.prepare(
-    "UPDATE bulletin_certification SET status = ?, listed = ?, certified = ?, failures = ?, result_json = ? "
-    + "WHERE blob_id = ? AND status = 'TOO_LARGE'",
-  ).bind(result.status, result.listed, result.certified, result.failures, JSON.stringify(result), id).run();
+// A certification that replaces a stored TOO_LARGE or an older checker_version keeps the row's
+// first time, so its standing against other instances is still judged from when it was first posted.
+async function recertified(env: Env, id: string, result: Certification, staleVersion = false) {
+  if (!staleVersion && result.status !== "CERTIFIED") return;
+  const sql = staleVersion
+    ? "UPDATE bulletin_certification SET status = ?, p = ?, n = ?, k = ?, agreement = ?, listed = ?, "
+      + "certified = ?, failures = ?, result_json = ? WHERE blob_id = ? "
+      + "AND COALESCE(json_extract(result_json, '$.checker_version'), 0) < ?"
+    : "UPDATE bulletin_certification SET status = ?, p = ?, n = ?, k = ?, agreement = ?, listed = ?, "
+      + "certified = ?, failures = ?, result_json = ? WHERE blob_id = ? AND status = 'TOO_LARGE'";
+  const bindings = [result.status, result.p, result.n, result.k, result.A, result.listed,
+    result.certified, result.failures, JSON.stringify(result), id, ...(staleVersion ? [CHECKER_VERSION] : [])];
+  await env.DB.prepare(sql).bind(...bindings).run();
 }
 
 // Rules v2 (mathematics-cells.json): the cell of an instance, by its rate k/n and gap (A - k)/n,
@@ -578,9 +592,11 @@ export function recordCell(n: number, k: number, A: number, best: number, code: 
 async function standing(env: Env, id: string, result: Certification, postedAt: number | null) {
   const before = await env.DB.prepare(
     "SELECT MAX(certified) AS best FROM bulletin_certification WHERE status = 'CERTIFIED' "
-    + "AND p = ? AND n = ? AND k = ? AND agreement = ? AND blob_id != ?"
+    + "AND p = ? AND n = ? AND k = ? AND agreement = ? AND blob_id != ? "
+    + "AND COALESCE(json_extract(result_json, '$.code'), 'RS') = ? "
+    + "AND COALESCE(json_extract(result_json, '$.checker_version'), 0) = ?"
     + (postedAt === null ? "" : " AND created_at < ?"),
-  ).bind(result.p, result.n, result.k, result.A, id, ...(postedAt === null ? [] : [postedAt]))
+  ).bind(result.p, result.n, result.k, result.A, id, resultFamily(result), CHECKER_VERSION, ...(postedAt === null ? [] : [postedAt]))
     .first<{ best: number | null }>();
   const previous = before?.best ?? null;
   const cell = recordCell(result.n, result.k, result.A, Math.max(previous ?? 0, result.certified), result.code ?? "RS");
@@ -594,6 +610,8 @@ async function standing(env: Env, id: string, result: Certification, postedAt: n
 const INSTANCE_TYPES = ["proven/BadChallengeInstance@1", "proven/BadChallengeInstance@2", "proven/BadChallengeInstance@3",
   "proven/CircleBadChallengeInstance@1"];
 const CIRCLE_TYPE = "proven/CircleBadChallengeInstance@1";
+const familyOf = (type: string): "RS" | "Circle" => (type === CIRCLE_TYPE ? "Circle" : "RS");
+const resultFamily = (value: Partial<Certification>): "RS" | "Circle" => (value.code === "Circle" ? "Circle" : "RS");
 
 // The instance a typed blob holds, as certification reads it: @2 and @3 expand their witnesses.
 function instanceOf(type: string, value: unknown): Parameters<typeof certifyInstance>[0] | Parameters<typeof certifyCircleInstance>[0] {
@@ -609,29 +627,49 @@ function certifier(type: string) {
     : certifyInstance(value as Parameters<typeof certifyInstance>[0]));
 }
 
-// A posted instance stored as TOO_LARGE shows its current certification: computed here when
-// `compute` allows it, otherwise read once another request has computed it. Its standing counts
-// only instances certified before the post. A null certification keeps the stored one.
+// A posted instance stored as TOO_LARGE or under an older checker_version shows its current
+// certification: computed here when `compute` allows it, otherwise read once another request has
+// computed it. Its standing counts only instances certified before the post. A null certification
+// keeps the stored one.
 async function currentCertification(env: Env, part: Record<string, unknown>, postedAt: number,
                                     compute: boolean): Promise<{ computed: boolean; certification: Record<string, unknown> | null }> {
   const stored = isPlainObject(part.certification) ? part.certification : null;
-  if (stored?.status !== "TOO_LARGE" || typeof part.type !== "string" || !INSTANCE_TYPES.includes(part.type)
-      || typeof part.blob_id !== "string") return { computed: false, certification: null };
+  const staleSnapshot = Boolean(stored && stored.checker_version !== CHECKER_VERSION);
+  if ((!staleSnapshot && stored?.status !== "TOO_LARGE") || typeof part.type !== "string"
+      || !INSTANCE_TYPES.includes(part.type) || typeof part.blob_id !== "string") {
+    return { computed: false, certification: null };
+  }
   const id = part.blob_id;
+  const expectedFamily = familyOf(part.type);
   const row = await env.DB.prepare("SELECT result_json FROM bulletin_certification WHERE blob_id = ?")
     .bind(id).first<{ result_json: string }>();
   let result: Certification | null = row ? JSON.parse(row.result_json) : null;
+  const sameFamily = !result || resultFamily(result) === expectedFamily;
+  const rowStale = Boolean(result && result.checker_version !== CHECKER_VERSION);
   let computed = false;
-  if (result?.status === "TOO_LARGE" && compute) {
+  if (compute && (!result || !sameFamily || rowStale)) {
     const blob = await env.DB.prepare("SELECT media_type FROM bulletin_blob WHERE id = ? AND moderation = 'VISIBLE'")
       .bind(id).first<{ media_type: string }>();
     if (!blob) return { computed: false, certification: null };
     const value = typedValue(part.type, blob.media_type, await blobText(env, id));
     result = certifier(part.type)(instanceOf(part.type, value));
     computed = true;
-    await recertified(env, id, result);
+    if (sameFamily) {
+      if (!row) {
+        await env.DB.prepare(
+          "INSERT INTO bulletin_certification (blob_id, status, p, n, k, agreement, listed, certified, failures, "
+          + "result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(blob_id) DO NOTHING",
+        ).bind(id, result.status, result.p, result.n, result.k, result.A, result.listed, result.certified,
+               result.failures, JSON.stringify(result), postedAt).run();
+      } else {
+        await recertified(env, id, result, rowStale);
+      }
+    }
+  } else if (!sameFamily) {
+    return { computed: false, certification: null };
   }
-  if (result?.status !== "CERTIFIED") return { computed, certification: null };
+  if (!result || result.checker_version !== CHECKER_VERSION) return { computed, certification: null };
+  if (result.status !== "CERTIFIED" && !staleSnapshot) return { computed, certification: null };
   return { computed, certification: await standing(env, id, result, postedAt) };
 }
 
@@ -999,7 +1037,14 @@ async function postProjection(env: Env, row: {
   for (const [index, part] of parts.entries()) {
     if (!isPlainObject(part)) continue;
     const { certification } = await currentCertification(env, part, row.created_at, false);
-    if (certification) parts[index] = { ...part, certification };
+    if (certification) {
+      parts[index] = { ...part, certification };
+    } else if (isPlainObject(part.certification)
+        && part.certification.status === "CERTIFIED"
+        && part.certification.checker_version !== CHECKER_VERSION) {
+      const { certification: _stale, ...rest } = part;
+      parts[index] = rest;
+    }
   }
   const privateOrigin = privateResearch(env)?.site.origin;
   const blobUrl = privateOrigin ? `${privateOrigin}/api/participation/bulletin/blobs/` : BLOB_URL;
@@ -1288,14 +1333,21 @@ export async function listPorts(env: Env, url: URL) {
       if (name !== null && part.name !== name && part.name.replace(/\.[^.]*$/, "") !== name) continue;
       const current = await currentCertification(env, part, row.created_at, compute);
       if (current.computed) compute = false;
-      const certified = current.certification ?? (isPlainObject(part.certification) ? part.certification : null);
+      const storedCert = isPlainObject(part.certification) ? part.certification : null;
+      const usableStored = storedCert
+        && (storedCert.checker_version === CHECKER_VERSION || storedCert.status !== "CERTIFIED")
+        ? storedCert : null;
+      const certified = current.certification ?? usableStored;
       const fingerprint = isPlainObject(part.fingerprint) ? part.fingerprint : null;
       ports.push({
         name: part.name, type: typeof part.type === "string" ? part.type : null,
         blob_id: part.blob_id, media_type: part.media_type, bytes: part.bytes,
         post_id: row.id, thread_id: row.thread_id, author: await publicActor(env, row.author_subject),
         created_at: row.created_at,
-        ...(certified ? { certified: certified.certified, record: certified.record === true } : {}),
+        ...(certified ? {
+          certified: certified.status === "CERTIFIED" ? certified.certified : 0,
+          record: certified.status === "CERTIFIED" && Number(certified.certified) > 0 && certified.record === true,
+        } : {}),
         ...(fingerprint ? { fingerprint: fingerprint.fingerprint } : {}),
       });
     }
@@ -1325,21 +1377,19 @@ export async function bulletinRecords(env: Env, url: URL) {
   const { results } = await env.DB.prepare(
     "SELECT c.blob_id, c.p, c.n, c.k, c.agreement, c.listed, c.certified, c.failures, c.result_json, "
     + "p.id AS post_id, p.thread_id, p.author_subject, p.created_at, p.sequence, t.title, "
-    + "json_extract(part.value, '$.name') AS name "
+    + "json_extract(part.value, '$.name') AS name, json_extract(part.value, '$.type') AS part_type "
     + "FROM bulletin_certification c "
     + "JOIN bulletin_post p ON p.moderation = 'VISIBLE' "
     + "JOIN json_each(p.parts_json) AS part ON json_extract(part.value, '$.blob_id') = c.blob_id "
     + "JOIN bulletin_thread t ON t.id = p.thread_id AND t.moderation = 'VISIBLE' AND t.topic = ? "
-    + "WHERE c.status = 'CERTIFIED' AND c.certified > 0 ORDER BY p.sequence ASC",
-  ).bind(topic).all<{ blob_id: string; p: number; n: number; k: number; agreement: number; listed: number;
+    + "WHERE c.status = 'CERTIFIED' AND c.certified > 0 "
+    + "AND COALESCE(json_extract(c.result_json, '$.checker_version'), 0) = ? "
+    + "ORDER BY p.sequence ASC",
+  ).bind(topic, CHECKER_VERSION).all<{ blob_id: string; p: number; n: number; k: number; agreement: number; listed: number;
     certified: number; failures: number; result_json: string; post_id: string; thread_id: string; author_subject: string;
-    created_at: number; sequence: number; title: string; name: string | null }>();
-  const rows = results ?? [];
-  const actors = new Map<string, string>();
-  for (const row of rows) {
-    if (!actors.has(row.author_subject)) actors.set(row.author_subject, await publicActor(env, row.author_subject));
-  }
-  type Row = typeof rows[number];
+    created_at: number; sequence: number; title: string; name: string | null; part_type: string | null }>();
+  const rawRows = results ?? [];
+  type Row = typeof rawRows[number];
   const parsed = new Map<Row, Partial<Certification>>();
   const resultOf = (row: Row) => {
     let value = parsed.get(row);
@@ -1347,6 +1397,13 @@ export async function bulletinRecords(env: Env, url: URL) {
     return value;
   };
   const codeOf = (row: Row) => (resultOf(row).code === "Circle" ? "Circle" : "RS");
+  const rows = rawRows.filter((row) =>
+    typeof row.part_type === "string" && INSTANCE_TYPES.includes(row.part_type)
+    && familyOf(row.part_type) === codeOf(row));
+  const actors = new Map<string, string>();
+  for (const row of rows) {
+    if (!actors.has(row.author_subject)) actors.set(row.author_subject, await publicActor(env, row.author_subject));
+  }
   const key = (row: Row) => `${codeOf(row)}/${row.p}/${row.n}/${row.k}/${row.agreement}`;
   // One pass per parameter group (rows arrive in sequence order), instead of a scan of every row
   // for every row: with tens of thousands of instances the old way did not fit the edge CPU budget.

@@ -157,20 +157,33 @@ def is_codeword(domain, values, k, indices):
     return None
 
 
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _in_m31(v):
+    return _is_int(v) and 0 <= v < P
+
+
 def load_domain(inst):
     p = inst.get("field", P)
-    if p != P:
+    if not _is_int(p) or p != P:
         raise ValueError("the field is M31")
     domain = []
-    for x, y in inst["domain_xy"]:
-        x, y = x % P, y % P
+    for pt in inst["domain_xy"]:
+        if not isinstance(pt, (list, tuple)) or len(pt) != 2 or not (_in_m31(pt[0]) and _in_m31(pt[1])):
+            raise ValueError("domain, f and g entries must lie in [0, M31 - 1]")
+        x, y = pt[0], pt[1]
         if (x * x + y * y) % P != 1:
             raise ValueError("a domain point is not on the circle")
         domain.append((x, y))
     n = len(domain)
     if len(set(domain)) != n:
         raise ValueError("domain points must be distinct")
-    eta = base(inst.get("eta", 1))
+    eta_raw = inst.get("eta", 1)
+    if not _is_int(eta_raw) or eta_raw not in (1, -1):
+        raise ValueError("eta must be 1 or -1")
+    eta = base(eta_raw)
     for z in domain:
         if power(z, n) != eta:
             raise ValueError("every domain point must satisfy z^n = eta")
@@ -181,21 +194,31 @@ def check(inst):
     """The distinct bad z and the failures, as certify.py reports them."""
     domain = load_domain(inst)
     n, k, A = len(domain), inst["k"], inst["A"]
-    if not (0 < k < A <= n and k % 2 == 0):
+    if not (_is_int(k) and _is_int(A) and 0 < k < A <= n and k % 2 == 0):
         raise ValueError("need 0 < k < A <= n with k even")
-    f = [base(v) for v in inst["f"]]
-    g = [base(v) for v in inst["g"]]
-    if len(f) != n or len(g) != n:
+    raw_f, raw_g = inst["f"], inst["g"]
+    if len(raw_f) != n or len(raw_g) != n:
         raise ValueError("f and g are words on the domain")
+    if not (all(_in_m31(v) for v in raw_f) and all(_in_m31(v) for v in raw_g)):
+        raise ValueError("domain, f and g entries must lie in [0, M31 - 1]")
+    f = [(v, 0) for v in raw_f]
+    g = [(v, 0) for v in raw_g]
     sets = inst.get("witness_sets")
     bad, failures = set(), []
     cache = {}
     for ch in inst["challenges"]:
-        z = ch["z"] % P
+        raw_z = ch["z"]
+        if not _in_m31(raw_z):
+            failures.append((raw_z if _is_int(raw_z) else 0, "challenge z must lie in [0, M31 - 1]"))
+            continue
+        z = raw_z
         witness = ch["witness"]
-        if isinstance(witness, int) and not isinstance(witness, bool):
+        if _is_int(witness):
             witness = sets[witness] if sets is not None and 0 <= witness < len(sets) else []
-        if len(witness) != k or len(set(witness)) != k or not all(isinstance(i, int) and 0 <= i < n for i in witness):
+        if (not isinstance(witness, (list, tuple))
+                or len(witness) != k
+                or not all(_is_int(i) and 0 <= i < n for i in witness)
+                or len(set(witness)) != k):
             failures.append((z, "the witness must be k distinct domain indices"))
             continue
         key = tuple(witness)
@@ -208,7 +231,7 @@ def check(inst):
             failures.append((z, "the witness does not determine a codeword (L_v(0) = 0)"))
             continue
         wf, wg = cache[key]
-        zz = base(z)
+        zz = (z, 0)
         S = [i for i in range(n) if add(wf[i], mul(zz, wg[i])) == add(f[i], mul(zz, g[i]))]
         if len(S) < A:
             failures.append((z, f"agreement {len(S)} < {A}"))
@@ -221,10 +244,11 @@ def check(inst):
 
 
 def main(argv):
-    if len(argv) != 1:
-        print(__doc__.strip().splitlines()[-1])
+    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+        print("Usage: python3 certify_circle.py instance.json", file=sys.stderr)
         return 2
-    inst = json.load(open(argv[0]))
+    with open(argv[0]) as fh:
+        inst = json.load(fh)
     bad, failures = check(inst)
     n = len(inst["domain_xy"])
     print(f"Circle code on {n} points of C(F_M31), k = {inst['k']}, A = {inst['A']}: {len(bad)} distinct bad challenges certified "

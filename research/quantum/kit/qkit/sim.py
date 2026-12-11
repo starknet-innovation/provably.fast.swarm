@@ -4,17 +4,82 @@ for the kit's own tests: shots are bits of Python integers, so any number run at
 from __future__ import annotations
 
 import gzip
+import io
 import random
 from pathlib import Path
 
 THREE_QUBIT = {"CCX", "CCZ"}
+MAX_DECOMPRESSED_BYTES = 256 << 20
+# Matches research/quantum/evaluator/src/circuit.rs::MAX_OPS so every built-in baseline
+# (including BN254/BLS12-381 modinv and ecadd) can flatten while crafted bombs fail fast.
+MAX_OPS = 400_000_000
 
 
-def flatten(text: str) -> list[list[str]]:
+def read_gzip_bounded(data: bytes, limit: int = MAX_DECOMPRESSED_BYTES, head_bytes: int | None = None) -> bytes:
+    """Return plain bytes or decompress gzip bytes up to `limit`, refusing bombs before allocating.
+
+    When `head_bytes` is set, still validates the full decompressed byte count against `limit`
+    while buffering at most `head_bytes` bytes in memory.
+    """
+    if data[:2] != b"\x1f\x8b":
+        if len(data) > limit:
+            raise ValueError(f"circuit exceeds {limit} bytes")
+        return data[:head_bytes] if head_bytes is not None else data
+    out = bytearray()
+    total = 0
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
+        while total <= limit:
+            chunk = gz.read(min(65536, limit + 1 - total))
+            if not chunk:
+                break
+            total += len(chunk)
+            if head_bytes is None:
+                out.extend(chunk)
+            elif len(out) < head_bytes:
+                out.extend(chunk[: head_bytes - len(out)])
+    if total > limit:
+        raise ValueError(f"decompressed circuit exceeds {limit} bytes")
+    return bytes(out)
+
+
+def flatten(text: str, max_ops: int = MAX_OPS) -> list[list[str]]:
     """Expanded operations: each a list of words, qubits as ints (q), bits as ints (b)."""
     macros: dict[str, tuple[int, list[list[str]]]] = {}
     current: tuple[str, int, list[list[str]]] | None = None
     out: list[list[str]] = []
+    calls = 0
+    # Memoized pre-expansion (op_count, call_count, depth) per macro so exponential macro bombs
+    # are rejected in O(|source|) time and memory before allocating expanded ops.
+    measured: dict[str, tuple[int, int, int]] = {}
+
+    def measure_macro(name: str, visiting: set[str], depth: int = 0) -> tuple[int, int, int]:
+        if depth > 64:
+            raise ValueError("CALLs nest too deep")
+        if name in measured:
+            return measured[name]
+        if name in visiting:
+            raise ValueError("CALLs nest too deep")
+        visiting.add(name)
+        _, body = macros[name]
+        ops_n, calls_n, max_d = 0, 0, 0
+        for words in body:
+            if words[0] == "CALL":
+                sub_ops, sub_calls, sub_d = measure_macro(words[1], visiting, depth + 1)
+                if sub_d + 1 > 64:
+                    raise ValueError("CALLs nest too deep")
+                ops_n += sub_ops
+                calls_n += 1 + sub_calls
+                if sub_d + 1 > max_d:
+                    max_d = sub_d + 1
+            else:
+                ops_n += 1
+            if ops_n > max_ops:
+                raise ValueError(f"more than {max_ops} gates after expansion")
+            if calls_n > max_ops:
+                raise ValueError(f"more than {max_ops} macro calls during expansion")
+        visiting.remove(name)
+        measured[name] = (ops_n, calls_n, max_d)
+        return ops_n, calls_n, max_d
 
     def operand(word: str, params: list[str] | None) -> str:
         if word.startswith("$"):
@@ -24,10 +89,14 @@ def flatten(text: str) -> list[list[str]]:
         return word
 
     def expand(lines: list[list[str]], args: list[str], into: list[list[str]], depth: int) -> None:
+        nonlocal calls
         if depth > 64:
             raise ValueError("CALLs nest too deep")
         for words in lines:
             if words[0] == "CALL":
+                calls += 1
+                if calls > max_ops:
+                    raise ValueError(f"more than {max_ops} macro calls during expansion")
                 count, body = macros[words[1]]
                 bound = [operand(w, args) for w in words[2:]]
                 if len(bound) != count:
@@ -36,6 +105,8 @@ def flatten(text: str) -> list[list[str]]:
                     raise ValueError(f"CALL {words[1]} repeats a qubit")
                 expand(body, bound, into, depth + 1)
             else:
+                if len(into) >= max_ops:
+                    raise ValueError(f"more than {max_ops} gates after expansion")
                 into.append([operand(w, args) for w in words])
 
     for raw in text.splitlines():
@@ -47,14 +118,25 @@ def flatten(text: str) -> list[list[str]]:
             current = (words[1], int(words[2]), [])
         elif words[0] == "END":
             name, count, body = current
+            if name in macros:
+                measured.clear()
             macros[name] = (count, body)
             current = None
         elif current is not None:
             current[2].append(words)
         else:
             if words[0] == "CALL":
+                sub_ops, sub_calls, sub_d = measure_macro(words[1], set())
+                if sub_d >= 64:
+                    raise ValueError("CALLs nest too deep")
+                if len(out) + sub_ops > max_ops:
+                    raise ValueError(f"more than {max_ops} gates after expansion")
+                if calls + 1 + sub_calls > max_ops:
+                    raise ValueError(f"more than {max_ops} macro calls during expansion")
                 expand([words], [], out, 0)
             else:
+                if len(out) >= max_ops:
+                    raise ValueError(f"more than {max_ops} gates after expansion")
                 out.append(words)
     return out
 
@@ -184,10 +266,8 @@ class Simulation:
                 raise ValueError(f"unknown operation {kind}")
 
 
-def load(path: str | Path) -> list[dict]:
-    data = Path(path).read_bytes()
-    if data[:2] == b"\x1f\x8b":
-        data = gzip.decompress(data)
+def load(path: str | Path, limit: int = MAX_DECOMPRESSED_BYTES) -> list[dict]:
+    data = read_gzip_bounded(Path(path).read_bytes(), limit=limit)
     return [parse_op(words) for words in flatten(data.decode())]
 
 

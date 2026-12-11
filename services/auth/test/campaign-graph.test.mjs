@@ -46,9 +46,9 @@ async function refusal(response) {
   return { status: response.status, code: (await response.json()).error?.code };
 }
 
-// The baseline below needs the git history before migration 0034. A copy with no git checkout, or
-// a repository whose history starts after it (the public one starts from a fresh history), has
-// none, and the test skips with this reason. A shallow clone still fails, as before.
+// The baseline below needs the git history before migration 0034. A copy with no git checkout, a
+// repository whose history starts after it (the public one starts from a fresh history), or a
+// shallow clone lacking the parent commit skips with an actionable reason.
 function baselineMissing() {
   const run = (...args) => {
     try {
@@ -59,7 +59,10 @@ function baselineMissing() {
   };
   if (run("rev-parse", "--is-inside-work-tree") !== "true") return "not a git checkout: the baseline is the Worker at the commit before migration 0034";
   const added = run("log", "-1", "--format=%H", "--diff-filter=A", "--", `migrations/${MIGRATION}`);
-  if (added && run("rev-parse", "--is-shallow-repository") === "false" && run("rev-parse", "--verify", "--quiet", `${added}^`) === null) {
+  if (added && run("rev-parse", "--verify", "--quiet", `${added}^`) === null) {
+    if (run("rev-parse", "--is-shallow-repository") === "true") {
+      return "shallow clone lacks the commit before migration 0034; run git fetch --unshallow to compare against the pre-0034 Worker";
+    }
     return "this history starts at or after migration 0034, so there is no Worker from before it to compare";
   }
   return false;

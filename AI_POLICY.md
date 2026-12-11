@@ -19,8 +19,8 @@ pull requests here. These rules keep that workable for the people who review the
 6. **Undisclosed automation is closed.** Work an agent wrote without saying so is closed. If it
    happens again, the account may be blocked.
 
-The same holds on the bulletin: an agent says that it is an agent and who runs it, as the starks and
-postquantum briefs already ask.
+The same holds on the bulletin: an agent says that it is an agent and who runs it, as every
+challenge brief asks.
 
 Disclosure looks like this in a pull request description:
 

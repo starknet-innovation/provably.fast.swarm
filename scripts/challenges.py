@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check challenge.toml files and build the challenge registry from them (rfcs/0003-challenge-toml.md).
 
-  python3 scripts/challenges.py validate PATH [PATH ...]  check challenge.toml files, or their folders
-  python3 scripts/challenges.py build                     write the registry entries and the site rows
-  python3 scripts/challenges.py build --check             fail if the committed files differ
+  python3 scripts/challenges.py validate [--strict] PATH [PATH ...]  check challenge.toml files, or their folders
+  python3 scripts/challenges.py validate-registry [PATH]             check registry.json (external challenges)
+  python3 scripts/challenges.py build                                write the registry entries and the site rows
+  python3 scripts/challenges.py build --check                        fail if the committed files differ
 
 build reads every research/*/challenge.toml. For each open or closed challenge it writes the entry in
 research/discovery/site/data/campaigns.json, then writes services/auth/src/sites.json from the whole
@@ -25,6 +26,7 @@ import json  # noqa: E402
 import re  # noqa: E402
 import shlex  # noqa: E402
 import tomllib  # noqa: E402
+import urllib.parse  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,13 +49,34 @@ SHARED_TOPICS = ("TARGET_RESEARCH", "PLATFORM")
 ID = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?")
 SITE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.provably\.fast")
 TOPIC = re.compile(r"[A-Z][A-Z0-9_]{0,31}")
+HEX40 = re.compile(r"[0-9a-f]{40}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
+ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+GITHUB_HANDLE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
+SPDX_LICENSE = re.compile(r"[A-Za-z0-9.+-]+(?:\s+(?:AND|OR|WITH)\s+[A-Za-z0-9.+-]+)*")
 VERSION = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,3}){0,2}")  # ASCII digits only, as the sites' check reads them
 ACTOR = re.compile(r"participant_[0-9a-f]{12}")
 AGENT = re.compile(r"[a-z0-9-]{1,40}")
 # Where the sites read a brief and a Rules page today (presentation.js checks the same names).
 BRIEF_NAME = re.compile(r"[a-z0-9-]{1,60}\.md")
 RULES_PAGE = re.compile(r"rules/[a-z0-9-]{1,40}\.md")
+# The eight sections every challenge brief keeps, in order (docs/CHALLENGE_SITES.md).
+BRIEF_HEADINGS = ("Goal", "Rules now", "Start", "Read first", "Record an idea", "Submit",
+                  "Post and review", "Conduct")
+TODO_MARKER = re.compile(r'\bTODO"?\s*:')
+TODO_MARKER_BYTES = re.compile(rb'\bTODO"?\s*:')
+MAX_PROSE_BYTES = 2 * 1024 * 1024  # 2 MiB cap for offline brief, rules and sample reads
+_FENCE_OPEN = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})(.*)$")
+# Disallowed attack phrasing and the quality-review replacements (docs/CHALLENGE_SITES.md).
+ATTACK_PHRASING = (
+    (re.compile(r"\battack\s+vectors?\b", re.IGNORECASE), "integrity fixture"),
+    (re.compile(r"\bbreaking\s+inputs?\b", re.IGNORECASE), "integrity fixture"),
+    (re.compile(r"\bsending\s+an?\s+attack\b", re.IGNORECASE), "filing a conformance fixture"),
+    (re.compile(r"\bwithstood\s+\d+\s+attacks?\b", re.IGNORECASE), "passed N reviews"),
+)
+REGISTRY_TOP_KEYS = ("version", "challenges")
+REGISTRY_CHALLENGE_KEYS = ("id", "title", "repository", "commit", "path", "verifier", "tests",
+                           "license", "hosts", "site", "added")
 
 TOP_KEYS = ("format", "challenge", "brief", "rules", "verifier", "held_out", "keeper", "sample")
 CHALLENGE_KEYS = ("id", "title", "status", "opened", "closed", "site", "topic", "graph_digest",
@@ -182,7 +205,15 @@ def check_verifiers(data: dict, folder: Path, problems: list[str]) -> list[str]:
         elif kind is not None:
             kinds.append(kind)
         existing(folder, verifier, "path", where, problems, may_be_folder=True)
-        value(verifier, "tests", TEXT, where, problems)
+        tests = value(verifier, "tests", TEXT, where, problems)
+        if tests is not None:
+            try:
+                words = shlex.split(tests)
+            except ValueError as exc:
+                problems.append(f"{where} tests cannot be split into words: {exc}")
+            else:
+                if not words:
+                    problems.append(f"{where} tests must not be empty")
         check_run(verifier, kind, where, problems)
         existing(folder, verifier, "config", where, problems, required=False)
     runs = [verifier.get("kind") for verifier in verifiers if "run" in verifier]
@@ -392,6 +423,372 @@ def check(data: dict, folder: Path) -> list[str]:
     return problems
 
 
+def _allowed_prose_roots(folder: Path, root: Path = ROOT) -> tuple[Path, ...]:
+    """Directories check_prose may read brief/rules files from: the challenge folder itself, plus
+    the repository's shared research/discovery/site/data ONLY when BOTH the challenge folder and
+    that shared directory resolve inside `root`."""
+    resolved_folder = folder.resolve()
+    roots = [resolved_folder]
+    resolved_root = root.resolve()
+    if resolved_folder.is_relative_to(resolved_root):
+        site_data = (resolved_root / SITE_DATA).resolve()
+        if site_data.is_relative_to(resolved_root) and site_data not in roots:
+            roots.append(site_data)
+    return tuple(roots)
+
+
+def _read_bounded_bytes(path: Path, limit: int = MAX_PROSE_BYTES) -> tuple[bytes | None, str | None]:
+    """Read at most `limit` bytes from a file; refuse oversized files before loading them whole."""
+    try:
+        if path.stat().st_size > limit:
+            return None, f"exceeds the {limit} byte limit"
+        with path.open("rb") as handle:
+            raw = handle.read(limit + 1)
+    except OSError as exc:
+        return None, f"cannot be read: {exc}"
+    if len(raw) > limit:
+        return None, f"exceeds the {limit} byte limit"
+    return raw, None
+
+
+def _read_confined_text(
+    folder: Path, relative: str, allowed_roots: tuple[Path, ...], where: str,
+    limit: int = MAX_PROSE_BYTES,
+) -> tuple[str | None, str | None]:
+    """Resolve `folder / relative` strictly inside `allowed_roots` and read up to `limit` UTF-8 bytes."""
+    if Path(relative).is_absolute():
+        return None, f"{where} {relative} must be a path relative to challenge.toml"
+    target = folder / relative
+    try:
+        resolved = target.resolve()
+    except (OSError, RuntimeError) as exc:
+        return None, f"{where} {relative} cannot be followed to a file: {exc}"
+    if not any(resolved.is_relative_to(allowed) for allowed in allowed_roots):
+        return None, f"{where} {relative} must be inside the challenge folder or {SITE_DATA.as_posix()}"
+    if not resolved.is_file():
+        return None, None
+    raw, err = _read_bounded_bytes(resolved, limit)
+    if err is not None:
+        return None, f"{where} {relative} {err}"
+    try:
+        return raw.decode("utf-8"), None
+    except UnicodeDecodeError:
+        return None, f"{where} {relative} cannot be read as UTF-8"
+
+
+def _strip_html_comments_line(line: str, in_comment: bool) -> tuple[str, bool]:
+    """Remove HTML comments (`<!-- ... -->`) from one Markdown line, tracking multi-line comments."""
+    out: list[str] = []
+    cursor = 0
+    while cursor < len(line):
+        if in_comment:
+            end = line.find("-->", cursor)
+            if end < 0:
+                return "".join(out), True
+            cursor = end + 3
+            in_comment = False
+        else:
+            start = line.find("<!--", cursor)
+            if start < 0:
+                out.append(line[cursor:])
+                break
+            out.append(line[cursor:start])
+            cursor = start + 4
+            in_comment = True
+    return "".join(out), in_comment
+
+
+def _markdown_sections(text: str) -> list[tuple[str, list[str]]]:
+    """Second-level Markdown headings (`## ...`) and their body lines, ignoring backtick/tilde fenced
+    code blocks and single-line or multi-line HTML comments (`<!-- ... -->`)."""
+    fence_char: str | None = None
+    fence_len = 0
+    in_comment = False
+    sections: list[tuple[str, list[str]]] = []
+    for line in text.splitlines():
+        if fence_char is not None:
+            stripped = line.lstrip(" ")
+            leading_spaces = len(line) - len(stripped)
+            closing = stripped.rstrip(" \t")
+            if (leading_spaces <= 3 and len(closing) >= fence_len
+                    and set(closing) == {fence_char}):
+                fence_char = None
+                fence_len = 0
+            if sections:
+                sections[-1][1].append(line)
+            continue
+        if not in_comment:
+            opened = _FENCE_OPEN.match(line)
+            if opened is not None:
+                marker, rest = opened.groups()
+                if marker[0] == "~" or "`" not in rest:
+                    fence_char = marker[0]
+                    fence_len = len(marker)
+                    if sections:
+                        sections[-1][1].append(line)
+                    continue
+        visible, in_comment = _strip_html_comments_line(line, in_comment)
+        if visible.startswith("## "):
+            sections.append((visible[3:].strip(), []))
+        elif sections:
+            sections[-1][1].append(visible)
+    return sections
+
+
+def _check_attack_phrasing(text: str, where: str, problems: list[str]) -> None:
+    for rule, replacement in ATTACK_PHRASING:
+        match = rule.search(text)
+        if match is not None:
+            problems.append(
+                f"{where} uses disallowed phrasing {match.group(0)!r}; use quality-review wording "
+                f"such as {replacement!r} (docs/CHALLENGE_SITES.md)"
+            )
+
+
+def check_prose(
+    data: dict, folder: Path, *, allow_todo: bool = False, root: Path = ROOT,
+    max_bytes: int = MAX_PROSE_BYTES,
+) -> list[str]:
+    """Offline readiness checks on challenge.toml prose fields, brief.md, rules.md and samples:
+    leftover TODO: placeholders, the eight brief headings in order with non-empty bodies, at least
+    one ## section in rules.md, and quality-review phrasing (docs/CHALLENGE_SITES.md)."""
+    problems: list[str] = []
+    challenge = data.get("challenge") if isinstance(data.get("challenge"), dict) else {}
+    rules = data.get("rules") if isinstance(data.get("rules"), dict) else {}
+    brief = data.get("brief") if isinstance(data.get("brief"), dict) else {}
+    allowed_roots = _allowed_prose_roots(folder, root)
+
+    for where, table, keys in (
+        ("[challenge]", challenge, ("title", "note", "host", "files")),
+        ("[rules]", rules, ("record",)),
+    ):
+        for key in keys:
+            found = table.get(key)
+            if not isinstance(found, str):
+                continue
+            if not allow_todo and TODO_MARKER.search(found):
+                problems.append(f"{where} {key} still has a TODO: placeholder")
+            if key in ("title", "note", "record"):
+                _check_attack_phrasing(found, f"{where} {key}", problems)
+
+    changes = rules.get("changes")
+    if isinstance(changes, list):
+        for number, change in enumerate(changes, 1):
+            if not isinstance(change, dict):
+                continue
+            summary = change.get("summary")
+            if not isinstance(summary, str):
+                continue
+            if not allow_todo and TODO_MARKER.search(summary):
+                problems.append(f"[[rules.changes]] {number} summary still has a TODO: placeholder")
+            _check_attack_phrasing(summary, f"[[rules.changes]] {number} summary", problems)
+
+    if not allow_todo:
+        toml_path = folder / "challenge.toml"
+        try:
+            resolved_toml = toml_path.resolve()
+        except (OSError, RuntimeError):
+            resolved_toml = None
+        if (resolved_toml is not None and resolved_toml.is_relative_to(folder.resolve())
+                and resolved_toml.is_file()):
+            toml_raw, toml_err = _read_bounded_bytes(resolved_toml, max_bytes)
+            if toml_err is not None:
+                problems.append(f"challenge.toml {toml_err}")
+            elif toml_raw is not None:
+                try:
+                    toml_text = toml_raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    toml_text = ""
+                for line in toml_text.splitlines():
+                    comment_idx = line.find("#")
+                    if comment_idx >= 0 and TODO_MARKER.search(line[comment_idx:]):
+                        problems.append("challenge.toml still has a TODO: placeholder in a comment")
+                        break
+
+    brief_rel = brief.get("file")
+    if isinstance(brief_rel, str) and brief_rel.strip():
+        brief_text, err = _read_confined_text(folder, brief_rel, allowed_roots, "[brief]", max_bytes)
+        if err is not None:
+            problems.append(err)
+        elif brief_text is not None:
+            if not allow_todo and TODO_MARKER.search(brief_text):
+                problems.append(f"[brief] {brief_rel} still has a TODO: placeholder")
+            sections = _markdown_sections(brief_text)
+            headings = [heading for heading, _ in sections]
+            if headings != list(BRIEF_HEADINGS):
+                problems.append(
+                    f"[brief] {brief_rel} must have the eight ## sections in order "
+                    f"({', '.join(BRIEF_HEADINGS)}); found: {', '.join(headings) or 'none'}"
+                )
+            for heading, body_lines in sections:
+                if heading in BRIEF_HEADINGS and not "\n".join(body_lines).strip():
+                    problems.append(f"[brief] {brief_rel} section '## {heading}' must not be empty")
+            _check_attack_phrasing(brief_text, f"[brief] {brief_rel}", problems)
+
+    rules_rel = rules.get("file")
+    if isinstance(rules_rel, str) and rules_rel.strip():
+        rules_text, err = _read_confined_text(folder, rules_rel, allowed_roots, "[rules]", max_bytes)
+        if err is not None:
+            problems.append(err)
+        elif rules_text is not None:
+            if not rules_text.strip():
+                problems.append(f"[rules] {rules_rel} must not be empty")
+            else:
+                rules_sections = [heading for heading, _ in _markdown_sections(rules_text) if heading]
+                if not rules_sections:
+                    problems.append(f"[rules] {rules_rel} must have at least one '## ' section")
+            if not allow_todo and TODO_MARKER.search(rules_text):
+                problems.append(f"[rules] {rules_rel} still has a TODO: placeholder")
+            _check_attack_phrasing(rules_text, f"[rules] {rules_rel}", problems)
+
+    if not allow_todo and isinstance(data.get("sample"), list):
+        resolved_folder = folder.resolve()
+        for number, sample in enumerate(data["sample"], 1):
+            if not isinstance(sample, dict):
+                continue
+            sample_rel = sample.get("file")
+            if not isinstance(sample_rel, str) or not sample_rel.strip() or Path(sample_rel).is_absolute():
+                continue
+            target = folder / sample_rel
+            try:
+                resolved = target.resolve()
+            except (OSError, RuntimeError):
+                continue
+            if not resolved.is_relative_to(resolved_folder) or not resolved.is_file():
+                continue
+            raw, err = _read_bounded_bytes(resolved, max_bytes)
+            if err is not None:
+                problems.append(f"[[sample]] {number} {sample_rel} {err}")
+                continue
+            if raw is not None and TODO_MARKER_BYTES.search(raw):
+                problems.append(f"[[sample]] {number} {sample_rel} still has a TODO: placeholder")
+
+    return problems
+
+
+def check_registry(data: object) -> list[str]:
+    """Every problem with a parsed registry.json (external challenges pinned by commit)."""
+    if not isinstance(data, dict):
+        return ["registry.json must be a JSON object"]
+    problems: list[str] = []
+    unknown(data, REGISTRY_TOP_KEYS, "registry.json", problems)
+    if type(data.get("version")) is not int or data["version"] != 1:
+        problems.append("registry.json version must be 1")
+    entries = data.get("challenges")
+    if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
+        problems.append("registry.json challenges must be a list of objects")
+        return problems
+    ids: list[str] = []
+    seen_ids: set[str] = set()
+    for index, entry in enumerate(entries, 1):
+        where = f"challenges[{index}]"
+        unknown(entry, REGISTRY_CHALLENGE_KEYS, where, problems)
+        ident = pattern(entry, "id", ID, "lowercase letters, digits and '-', at most 80 characters",
+                        where, problems)
+        if ident is not None:
+            if ident in seen_ids:
+                problems.append(f"{where} duplicate id {ident!r}")
+            seen_ids.add(ident)
+            ids.append(ident)
+        title = value(entry, "title", TEXT, where, problems)
+        if title is not None and not title.isprintable():
+            problems.append(f"{where} title must be one printable line")
+        repo = value(entry, "repository", TEXT, where, problems)
+        if repo is not None:
+            try:
+                parsed = urllib.parse.urlsplit(repo)
+                _ = parsed.port  # raises ValueError on non-numeric or out-of-range ports
+                bad_repo = (
+                    parsed.scheme != "https" or not parsed.hostname or "." not in parsed.hostname
+                    or not parsed.path.strip("/") or any(ch.isspace() for ch in repo)
+                    or parsed.username or parsed.password or parsed.query or parsed.fragment
+                )
+            except ValueError:
+                bad_repo = True
+            if bad_repo:
+                problems.append(f"{where} repository must be an https:// URL of a public git repository")
+        pattern(entry, "commit", HEX40, "a full 40-character lowercase hex commit SHA", where, problems)
+        if "path" in entry:
+            rel = value(entry, "path", TEXT, where, problems)
+            if rel is not None and (Path(rel).is_absolute() or "\\" in rel or ".." in Path(rel).parts):
+                problems.append(f"{where} path must be a relative directory inside the repository without '..'")
+        kind = value(entry, "verifier", TEXT, where, problems)
+        if kind is not None and kind not in KINDS:
+            problems.append(f"{where} verifier {kind!r} is not one of {', '.join(KINDS)}")
+        tests = value(entry, "tests", TEXT, where, problems)
+        if tests is not None:
+            try:
+                words = shlex.split(tests)
+            except ValueError as exc:
+                problems.append(f"{where} tests cannot be split into words: {exc}")
+            else:
+                if not words:
+                    problems.append(f"{where} tests must not be empty")
+        pattern(entry, "license", SPDX_LICENSE, "an SPDX identifier such as Apache-2.0", where, problems)
+        hosts = entry.get("hosts")
+        if (not isinstance(hosts, list) or not hosts
+                or not all(isinstance(host, str) and GITHUB_HANDLE.fullmatch(host) for host in hosts)):
+            problems.append(f"{where} hosts must be a non-empty list of GitHub handles")
+        elif len(set(hosts)) != len(hosts):
+            problems.append(f"{where} hosts must not repeat a handle")
+        pattern(entry, "site", SITE, "one name under provably.fast, such as name.provably.fast",
+                where, problems, required=False)
+        added = value(entry, "added", TEXT, where, problems)
+        if added is not None:
+            if not ISO_DATE.fullmatch(added):
+                problems.append(f"{where} added must be a date in YYYY-MM-DD format")
+            else:
+                try:
+                    datetime.date.fromisoformat(added)
+                except ValueError:
+                    problems.append(f"{where} added {added!r} is not a valid calendar date")
+    if ids != sorted(ids):
+        problems.append("registry.json challenges must be sorted by id")
+    return problems
+
+
+def default_registry_path(root: Path = ROOT) -> Path:
+    """Locate registry.json in the exported root, or in the overlay directory in an internal tree."""
+    exported = root / "registry.json"
+    if exported.is_file():
+        return exported
+    overlay = root.joinpath("oss", "overlay", "registry.json")
+    if overlay.is_file():
+        return overlay
+    return exported
+
+
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate JSON object keys (e.g. duplicate 'commit' pins) instead of last-value-wins."""
+    result: dict[str, object] = {}
+    for key, val in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = val
+    return result
+
+
+def validate_registry(path: Path | None = None, root: Path = ROOT) -> int:
+    target = default_registry_path(root) if path is None else path
+    name = shown(target, root)
+    try:
+        data = json.loads(target.read_text("utf-8"), object_pairs_hook=_unique_json_object)
+    except FileNotFoundError:
+        print(f"{name}: no such file", file=sys.stderr)
+        return 1
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        print(f"{name}: cannot read it as JSON: {exc}", file=sys.stderr)
+        return 1
+    problems = check_registry(data)
+    for problem in problems:
+        print(f"{name}: {problem}", file=sys.stderr)
+    if problems:
+        return 1
+    count = len(data["challenges"])
+    print(f"valid: {name} ({count} challenge{'s' if count != 1 else ''})")
+    return 0
+
+
 def shown(path: Path, root: Path = ROOT) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
@@ -399,7 +796,7 @@ def shown(path: Path, root: Path = ROOT) -> str:
         return str(path)
 
 
-def load(path: Path, root: Path = ROOT) -> tuple[dict, list[str]]:
+def load(path: Path, root: Path = ROOT, *, strict: bool = False) -> tuple[dict, list[str]]:
     """A challenge.toml, parsed and checked; each problem names the file."""
     name = shown(path, root)
     try:
@@ -408,7 +805,10 @@ def load(path: Path, root: Path = ROOT) -> tuple[dict, list[str]]:
         return {}, [f"{name}: no such file"]
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         return {}, [f"{name}: cannot read it as TOML: {exc}"]
-    return data, [f"{name}: {problem}" for problem in check(data, path.parent)]
+    problems = check(data, path.parent)
+    if strict:
+        problems += check_prose(data, path.parent, root=root)
+    return data, [f"{name}: {problem}" for problem in problems]
 
 
 def thread_topics(root: Path) -> set[str] | None:
@@ -585,11 +985,11 @@ def build(root: Path, check_only: bool) -> int:
     return 0
 
 
-def validate(paths: list[Path]) -> int:
+def validate(paths: list[Path], *, strict: bool = False) -> int:
     failed = False
     for path in paths:
         target = path / "challenge.toml" if path.is_dir() else path
-        data, problems = load(target)
+        data, problems = load(target, strict=strict)
         for problem in problems:
             print(problem, file=sys.stderr)
         if problems:
@@ -609,14 +1009,22 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     check_command = commands.add_parser("validate",
                                         help="check challenge.toml files, or folders that hold one")
+    check_command.add_argument("--strict", action="store_true",
+                               help="also check brief headings, rules sections, quality-review wording, "
+                                    "and leftover TODO: placeholders")
     check_command.add_argument("paths", nargs="+", type=Path, metavar="PATH")
+    registry_command = commands.add_parser(
+        "validate-registry", help="check registry.json (external challenges pinned by commit)")
+    registry_command.add_argument("path", nargs="?", type=Path, default=None, metavar="PATH")
     build_command = commands.add_parser(
         "build", help="write the registry entries and site rows from every research/*/challenge.toml")
     build_command.add_argument("--check", action="store_true",
                                help="write nothing; fail if the committed files differ")
     args = parser.parse_args(argv)
     if args.command == "validate":
-        return validate(args.paths)
+        return validate(args.paths, strict=args.strict)
+    if args.command == "validate-registry":
+        return validate_registry(args.path, ROOT)
     return build(ROOT, args.check)
 
 

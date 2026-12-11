@@ -65,7 +65,7 @@ const ROOT_REAL = await realpath(ROOT);
 // page. A deployed page that names last deployment's v2.js would run old code
 // against new markup, so every local script and stylesheet reference in the
 // published page carries its file's digest. The source pages are untouched.
-export const PAGES = ["index.html", "standings.html", "updates.html", "you.html", "stwo-on-ethereum.html", "app.html", "retrospective/index.html", "retrospective/season-1/index.html",
+export const PAGES = ["index.html", "standings.html", "updates.html", "you.html", "app.html", "retrospective/index.html", "retrospective/season-1/index.html",
   "retrospective/season-1/report/index.html", "retrospective/season-1/report/mechanisms/index.html",
   "retrospective/season-1/report/findings/index.html", "retrospective/season-1/report/record/index.html"];
 

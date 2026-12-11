@@ -36,10 +36,13 @@ export function expandMasks(instance: Omit<Instance, "challenges"> & {
   return { ...rest, challenges: challenges.flatMap(({ witness, z }) => z.map((value) => ({ z: value, witness: sets[witness] ?? [] }))) };
 }
 
+// Bump when certification validation rules tighten so cached pre-fix rows are recomputed on reattach.
+export const CHECKER_VERSION = 2;
+
 // strict: the certified challenges whose agreement set has at least A + 1 points.
 export type Certification = { status: "CERTIFIED" | "TOO_LARGE"; p: number; n: number; k: number; A: number;
   listed: number; certified: number; strict: number; failures: number; first_failures: [number, string][];
-  code?: "RS" | "Circle" };
+  code?: "RS" | "Circle"; checker_version?: number };
 
 // Field operations for a prime below 2^31 in exact double arithmetic: a product is split so that
 // no intermediate reaches 2^53. A reduction divides once, as fmod costs several times more.
@@ -188,11 +191,38 @@ const WORK_BUDGET = 680_000_000;
 export function certifyInstance(instance: Instance): Certification {
   const { p, k, A, domain, f, g, challenges } = instance;
   const n = domain.length;
-  const base = { p, n, k, A, listed: challenges.length };
-  if (f.length !== n || g.length !== n || new Set(domain).size !== n) {
-    return { ...base, status: "CERTIFIED", certified: 0, strict: 0, failures: challenges.length,
-             first_failures: [[0, "domain must be distinct, words of length n"]] };
+  const base = { p, n, k, A, listed: challenges.length, checker_version: CHECKER_VERSION };
+  const refuse = (reason: string): Certification => ({
+    ...base, status: "CERTIFIED", certified: 0, strict: 0, failures: challenges.length,
+    first_failures: [[0, reason]],
+  });
+  if (!Number.isSafeInteger(p) || p < 2) {
+    return refuse("p must be prime");
   }
+  if (p >= 2 ** 31) {
+    return refuse("p must be below 2^31");
+  }
+  if (!prime(p)) {
+    return refuse("p must be prime");
+  }
+  if (!Number.isInteger(k) || !Number.isInteger(A) || k < 1 || A < k || A > n) {
+    return refuse("parameters must satisfy 1 <= k <= A <= n");
+  }
+  if (f.length !== n || g.length !== n) {
+    return refuse("domain must be distinct, words of length n");
+  }
+  const inField = (value: number) => Number.isInteger(value) && value >= 0 && value < p;
+  if (!domain.every(inField) || !f.every(inField) || !g.every(inField)) {
+    return refuse("domain, f and g entries must lie in [0, p - 1]");
+  }
+  if (new Set(domain).size !== n) {
+    return refuse("domain must be distinct, words of length n");
+  }
+  // Post-validation invariants relied upon by coset(), interpolator(), transform(), and add()/mul():
+  // - p is a prime < 2^31 (exact double arithmetic, nonzero field inverses via Fermat's little theorem).
+  // - 1 <= k <= A <= n; domain, f, g all have length n with canonical integer entries in [0, p - 1],
+  //   and domain points are distinct mod p, so Lagrange interpolation is exact and Fd[i] === f[i]
+  //   compares canonical field elements with no unreduced-representative skew.
   // A witness shared by many challenges (always so for @2) is keyed once.
   const keys = new Map<number[], string>();
   const keyOf = (witness: number[]) => {
@@ -201,17 +231,13 @@ export function certifyInstance(instance: Instance): Certification {
     return key;
   };
   const witnesses = new Set(challenges.map(({ witness }) => keyOf(witness)));
-  // Interpolation is exact only over a field, at points distinct modulo p.
-  const exact = prime(p) && new Set(domain.map((x) => x % p)).size === n;
-  const domainCoset = exact ? coset(domain, p) : null;
+  // p is prime and domain points are distinct elements of F_p, so interpolation is exact.
+  const domainCoset = coset(domain, p);
   const evaluation = domainCoset ? 2 * n * Math.log2(n) : 2 * n * k;
-  const work = witnesses.size * (4.5 * k * k + evaluation) + challenges.length * 2 * n;
+  let work = witnesses.size * (4.5 * k * k + evaluation) + challenges.length * 2 * n;
   if (work > WORK_BUDGET) {
     return { ...base, status: "TOO_LARGE", certified: 0, strict: 0, failures: 0, first_failures: [] };
   }
-  // The words reduced once; the joint check below still compares the words as given.
-  const fp = f.map((value) => value % p);
-  const gp = g.map((value) => value % p);
   const valuesOf = (coeffs: number[]) => (domainCoset ? transform(coeffs, n, domainCoset, p)
     : domain.map((x) => evaluate(coeffs, x, p)));
   const evaluated = new Map<string, [number[], number[]]>();
@@ -220,9 +246,13 @@ export function certifyInstance(instance: Instance): Certification {
   const strict = new Set<number>();
   const failures: [number, string][] = [];
   for (const { z: raw, witness } of challenges) {
-    const z = raw % p;
+    if (!inField(raw)) {
+      failures.push([Number.isFinite(raw) ? raw : 0, "challenge z must lie in [0, p - 1]"]);
+      continue;
+    }
+    const z = raw;
     if (witness.length === 0 || witness.length > k || new Set(witness).size !== witness.length
-        || witness.some((index) => index >= n)) {
+        || witness.some((index) => !Number.isInteger(index) || index < 0 || index >= n)) {
       failures.push([z, "the witness must be at most k distinct indices"]);
       continue;
     }
@@ -232,17 +262,17 @@ export function certifyInstance(instance: Instance): Certification {
       const interpolate = interpolator(witness.map((index) => domain[index]), p);
       const F = interpolate(witness.map((index) => f[index]));
       const G = interpolate(witness.map((index) => g[index]));
-      // Where interpolation is exact, the interpolants equal the words at their own points.
-      const own = exact ? new Set(witness) : null;
+      // Interpolation over F_p is exact, so the interpolants equal the words at their own points.
+      const own = new Set(witness);
       const [Fv, Gv] = [valuesOf(F), valuesOf(G)];
-      pair = [Fv.map((value, index) => own?.has(index) ? fp[index] : value),
-              Gv.map((value, index) => own?.has(index) ? gp[index] : value)];
+      pair = [Fv.map((value, index) => own.has(index) ? f[index] : value),
+              Gv.map((value, index) => own.has(index) ? g[index] : value)];
       evaluated.set(key, pair);
     }
     const [Fd, Gd] = pair;
     const S: number[] = [];
     for (let index = 0; index < n; index += 1) {
-      if (add(Fd[index], mul(z, Gd[index], p), p) === add(fp[index], mul(z, gp[index], p), p)) S.push(index);
+      if (add(Fd[index], mul(z, Gd[index], p), p) === add(f[index], mul(z, g[index], p), p)) S.push(index);
     }
     if (S.length < A) {
       failures.push([z, `agreement ${S.length} < ${A}`]);
@@ -254,6 +284,12 @@ export function certifyInstance(instance: Instance): Certification {
     } else {
       const agreement = S.join(",");
       if (!explained.has(agreement)) {
+        // Charge the two interpolable() checks only on explained-cache misses so shared agreement
+        // sets stay within budget while distinct short-witness checks still fail closed.
+        work += 9 * k * k + 2 * (n - k) * k;
+        if (work > WORK_BUDGET) {
+          return { ...base, status: "TOO_LARGE", certified: 0, strict: 0, failures: 0, first_failures: [] };
+        }
         const points = S.map((index) => domain[index]);
         explained.set(agreement, interpolable(points, S.map((index) => f[index]), k, p)
           && interpolable(points, S.map((index) => g[index]), k, p));
@@ -415,17 +451,28 @@ export type CircleInstance = { field: number; k: number; A: number; eta: number;
 export function certifyCircleInstance(instance: CircleInstance): Certification {
   const { k, A, domain_xy, f, g, challenges } = instance;
   const n = domain_xy.length;
-  const base = { p: M31, n, k, A, listed: challenges.length, code: "Circle" as const };
+  const base = { p: M31, n, k, A, listed: challenges.length, code: "Circle" as const, checker_version: CHECKER_VERSION };
   const refuse = (why: string): Certification => ({ ...base, status: "CERTIFIED", certified: 0, strict: 0,
     failures: challenges.length, first_failures: [[0, why]] });
   if (instance.field !== M31) return refuse("the field is M31");
   if (f.length !== n || g.length !== n) return refuse("words of length n");
-  if (!(0 < k && k < A && A <= n && k % 2 === 0)) return refuse("need 0 < k < A <= n with k even");
-  const domain: K[] = domain_xy.map(([x, y]) => [x % M31, y % M31]);
+  if (!Number.isInteger(k) || !Number.isInteger(A) || !(0 < k && k < A && A <= n && k % 2 === 0)) {
+    return refuse("need 0 < k < A <= n with k even");
+  }
+  const inM31 = (value: number) => Number.isInteger(value) && value >= 0 && value < M31;
+  if (!domain_xy.every((pt) => Array.isArray(pt) && pt.length === 2 && inM31(pt[0]) && inM31(pt[1]))
+      || !f.every(inM31) || !g.every(inM31)) {
+    return refuse("domain, f and g entries must lie in [0, M31 - 1]");
+  }
+  const domain: K[] = domain_xy.map(([x, y]) => [x, y]);
   if (domain.some(([x, y]) => add(mul(x, x, M31), mul(y, y, M31), M31) !== 1)) return refuse("a domain point is not on the circle");
   if (new Set(domain.map(([x, y]) => `${x},${y}`)).size !== n) return refuse("domain points must be distinct");
+  if (instance.eta !== undefined && instance.eta !== 1 && instance.eta !== -1) return refuse("eta must be 1 or -1");
   const eta: K = instance.eta === -1 ? [M31 - 1, 0] : [1, 0];
   if (domain.some((z) => !keq(kpow(z, n), eta))) return refuse("every domain point must satisfy z^n = eta");
+  // Post-validation invariants: every coordinate of domain, f, and g is a canonical integer in
+  // [0, M31 - 1], domain points are distinct on C(F_M31) with z^n = eta (eta in {1, -1}), and
+  // 0 < k < A <= n with k even, so K-field arithmetic and circle interpolation operate on exact elements.
   const keys = new Map<number[], string>();
   const keyOf = (witness: number[]) => {
     let key = keys.get(witness);
@@ -438,14 +485,18 @@ export function certifyCircleInstance(instance: CircleInstance): Certification {
   if (work > WORK_BUDGET) {
     return { ...base, status: "TOO_LARGE", certified: 0, strict: 0, failures: 0, first_failures: [] };
   }
-  const fk: K[] = f.map((v) => [v % M31, 0]);
-  const gk: K[] = g.map((v) => [v % M31, 0]);
+  const fk: K[] = f.map((v) => [v, 0]);
+  const gk: K[] = g.map((v) => [v, 0]);
   const cache = new Map<string, { wf: K[]; wg: K[] } | null>();
   const bad = new Set<number>();
   const strict = new Set<number>();
   const failures: [number, string][] = [];
   for (const { z, witness } of challenges) {
-    const zr = z % M31;
+    if (!inM31(z)) {
+      failures.push([Number.isFinite(z) ? z : 0, "challenge z must lie in [0, M31 - 1]"]);
+      continue;
+    }
+    const zr = z;
     if (witness.length !== k || new Set(witness).size !== k || witness.some((i) => !Number.isInteger(i) || i < 0 || i >= n)) {
       failures.push([zr, "the witness must be k distinct domain indices"]);
       continue;

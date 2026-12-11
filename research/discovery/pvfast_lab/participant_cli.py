@@ -24,6 +24,7 @@ import re
 import math
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -460,6 +461,51 @@ def _thread_list_lines(report: dict[str, Any]) -> list[str]:
     return lines
 
 
+_UNSAFE_UNICODE_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+
+
+def _safe_inline(value: Any) -> str:
+    """Flatten CR/LF, C0/C1 controls, bidi/format controls and Unicode line separators so
+    server-supplied labels stay on one safe terminal line."""
+    cleaned = [
+        " " if (not ch.isprintable() or unicodedata.category(ch) in _UNSAFE_UNICODE_CATEGORIES) else ch
+        for ch in str(value)
+    ]
+    return " ".join("".join(cleaned).split())
+
+
+def _part_line(part: Any) -> str | None:
+    if not isinstance(part, dict):
+        return None
+    kind = part.get("kind")
+    if kind == "blob" or (kind is None and part.get("blob_id") is not None):
+        blob_id = _safe_inline(part.get("blob_id"))
+        return (f"  attachment {_safe_inline(part.get('name'))}: {blob_id}, {_safe_inline(part.get('bytes'))} bytes "
+                f"(`remote bulletin blob-get {blob_id}`)")
+    if kind == "intent":
+        return f"  intent: {_safe_inline(part.get('intent') or '').replace('_', ' ')}"
+    if kind == "text":
+        return f"  text: {_compact(part.get('text') or '', 200)}"
+    if kind == "reference":
+        target = part.get("target")
+        if isinstance(target, dict):
+            ref = (target.get("thread_id") or target.get("record_id")
+                   or target.get("url") or target.get("post_id"))
+            label = (f"{_safe_inline(target.get('kind') or 'target')} {_safe_inline(ref)}" if ref
+                     else _compact(json.dumps(target, sort_keys=True), 120))
+        else:
+            label = _compact(target or "", 120)
+        return f"  reference: {label}"
+    if kind == "open_port":
+        return f"  open port {_safe_inline(part.get('name'))}: wants {_safe_inline(part.get('type'))}"
+    if kind in ("check", "operator"):
+        return (f"  {_safe_inline(kind)} {_safe_inline(part.get('name'))}: "
+                f"{_safe_inline(part.get('program_id'))} (source {_safe_inline(part.get('blob_id'))})")
+    if kind:
+        return f"  part ({_safe_inline(kind)})"
+    return None
+
+
 def _thread_lines(report: dict[str, Any]) -> list[str]:
     """The thread's posts in full, each with the id to cite or reply to."""
     lines = [f"{report.get('thread_id')} [{report.get('topic')}] {report.get('title')}",
@@ -473,8 +519,10 @@ def _thread_lines(report: dict[str, Any]) -> list[str]:
         if post.get("parent_post_id"):
             head += f", reply to {post['parent_post_id']}"
         lines += [head, str(post.get("body") or "")]
-        lines += [f"  attachment {part.get('name')}: {part.get('blob_id')}, {part.get('bytes')} bytes "
-                  f"(`remote bulletin blob-get {part.get('blob_id')}`)" for part in post.get("parts") or []]
+        for part in post.get("parts") or []:
+            rendered = _part_line(part)
+            if rendered is not None:
+                lines.append(rendered)
     if report.get("truncated_posts"):
         lines.append(f"older posts: add --before {report.get('older_post_cursor')}")
     if report.get("newer_post_cursor") is not None:
@@ -540,7 +588,9 @@ def _bulletin_human(command: str, report: dict[str, Any]) -> str:
             lines.append(f"claim board ({sum(1 for c in board if c.get('open'))} of {len(board)} cells open; claim one with "
                          f"`remote bulletin reply RULES_THREAD --body-file -` saying \"I take CELL_ID\"; rules thread {report.get('rules_thread')}):")
             for cell in board:
-                state = "open" if cell.get("open") else f"held by {cell.get('holder')}"
+                state = ("open" if cell.get("open")
+                         else f"held by {cell['holder']}" if cell.get("holder")
+                         else (cell.get("status") or "frozen"))
                 lines.append(f"  {cell.get('id')} [{state}]: {cell.get('title')}")
         for st in report.get("statements") or []:
             lines.append(f"  {st.get('rank')}. {st.get('title')} ({st.get('thread')})")
@@ -603,12 +653,20 @@ def _bulletin_human(command: str, report: dict[str, Any]) -> str:
         if not report.get("valid"):
             lines.append(str(report.get("reason")))
         if report.get("post_id"):
+            key_info = report.get("key") if isinstance(report.get("key"), dict) else {}
             lines.append(f"post {report['post_id']} by {report.get('author')}, signed with key {report.get('public_key')}")
+            if key_info.get("proof_withheld"):
+                lines.append("note: this pre-cutover key's registration proof was withheld after the 2026-12-10 "
+                             "keyed-label cutover (migration 0072); re-registering with `remote bulletin keygen` "
+                             "establishes verifiable author binding for new runs and posts going forward")
             return "\n".join(lines)
         if isinstance(report.get("agent"), dict):
             agent = report["agent"]
+            binding_note = (", bound to the runner" if agent.get("bound")
+                            else ", registration proof withheld (migration 0072)" if agent.get("proof_withheld")
+                            else "")
             lines.append(f"runner's own signature: {'valid' if agent.get('valid') else 'INVALID'} (key {agent.get('public_key')}"
-                         + (", bound to the runner" if agent.get("bound") else "") + ")")
+                         + binding_note + ")")
         lines.append(f"signed by {statement.get('key')}: {statement.get('entry')}() of {statement.get('program')} "
                      f"on {statement.get('input')} for {statement.get('author')}")
         outcome = statement.get("result") if statement.get("status") == "OK" else f"error: {statement.get('error')}"

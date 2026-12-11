@@ -61,9 +61,27 @@ def main(field, m, s, d, out):
     inst = {"field": field, "p": p, "k": k, "A": A, "domain": dom, "f": f, "g": g, "challenges": chal,
             "note": "coset family: s = %d cosets, witnesses of degree %d in y = x^(n/s); expected C(s-1, d+1) = %d per point"
                     % (s, d, __import__("math").comb(s - 1, d + 1))}
-    json.dump(inst, open(out, "w"))
+    with open(out, "w") as fh:
+        json.dump(inst, fh)
     print(json.dumps({"field": field, "p": p, "n": n, "k": k, "A": A, "rate": round(k / n, 4), "gap": round((A - k) / n, 4), "challenges": len(chal)}))
 
 
+def cli(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 5 or argv[0] in ("-h", "--help"):
+        print("Usage: python3 make_instance.py FIELD m s d out.json", file=sys.stderr)
+        return 2
+    try:
+        field, m, s, d, out = argv[0], int(argv[1]), int(argv[2]), int(argv[3]), argv[4]
+    except ValueError:
+        print("Usage: python3 make_instance.py FIELD m s d out.json", file=sys.stderr)
+        return 2
+    if field not in FIELDS:
+        print(f"Usage: python3 make_instance.py FIELD m s d out.json (FIELD in {', '.join(FIELDS)})", file=sys.stderr)
+        return 2
+    main(field, m, s, d, out)
+    return 0
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
+    sys.exit(cli())

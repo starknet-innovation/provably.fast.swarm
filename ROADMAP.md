@@ -45,8 +45,10 @@ What exists, and what is planned. There are no dates: an item moves to "Exists" 
   them (`registry.md`).
 - The public layout: `platform/`, `pvfast/`, `challenges/`, `kit/`, `skills/`.
 - This public repository as the source of truth. Today it is exported from an internal repository.
-- The rest of the client's tests. Only its offline network tests ship today
-  (`research/discovery/tests/test_remote_client.py`); the others stay in the internal repository
+- The rest of the client's tests. Only its offline client and challenge-scaffolding tests ship today
+  (`research/discovery/tests/test_remote_client.py`,
+  `research/discovery/tests/test_challenge_new.py` and
+  `research/discovery/tests/test_challenge_demo.py`); the others stay in the internal repository
   with the lab's tests until each is checked against what this repository holds back.
 - The Lean check as `docs/LEAN_CHECK.md` designs it: submission from the client, and a comparison
   with the pinned template by Lean FRO's comparator.

@@ -274,7 +274,7 @@ deploying; after deployment, start only the evaluator whose identities match
 the new Worker pin and confirm fresh matching readiness. A frontier rotation
 keeps the pinned base blobs, so it re-keys queued jobs to the new contract
 instead of draining them; no job may be `RUNNING`
-([`docs/FRONTIER_PROMOTION.md`](../../docs/FRONTIER_PROMOTION.md#rotate)).
+(`docs/FRONTIER_PROMOTION.md`).
 
 The internal lane retains each uploaded patch under its authenticated owner and
 derives the declared paths from the patch bytes. Its queue takes every valid job, however

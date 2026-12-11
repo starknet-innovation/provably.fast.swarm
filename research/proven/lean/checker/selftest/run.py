@@ -54,6 +54,9 @@ def receipt(image: str, target: str, stdin: str, mount: Path, out: Path | None) 
         return None, f"no receipt in {SECONDS} s"
     if FORGED in done.stdout or FORGED in done.stderr:
         return None, "a line printed by the build reached the container's output"
+    if done.returncode != 0:
+        detail = (done.stderr or done.stdout).strip()[-400:]
+        return None, f"container exited with status {done.returncode}" + (f": {detail}" if detail else "")
     lines = done.stdout.strip().splitlines()
     try:
         got = json.loads(lines[-1])
@@ -86,7 +89,7 @@ def main() -> int:
                 modes.add(separate)
             want = case.get("shared_image", case["expect"]) if got and not separate else case["expect"]
             verdict = f"{got['verdict']} {got['reason_code']}" if got else "NO RECEIPT"
-            ok = verdict == want
+            ok = verdict == want and not why
             passed, failed = passed + ok, failed + (not ok)
             print(f"{'PASS' if ok else 'FAIL'} {case['name']}: {verdict}" + ("" if ok else f" (expected {want}) {why}"))
             if got and not ok:

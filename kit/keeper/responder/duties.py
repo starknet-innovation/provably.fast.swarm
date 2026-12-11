@@ -3,6 +3,7 @@ long threads (summaries), and report to the maintainers (report)."""
 import datetime as dt
 import hashlib
 import json
+import math
 import re
 import logging
 import secrets
@@ -11,6 +12,55 @@ from pathlib import Path
 
 from . import config, llm, platform, policy
 from .state import State
+
+# Recompute budget for exceptional.py's exhaustive A-subset scan: covers both documented n = 32
+# Starks tasks (A = 20: C(32, 20) = 225,792,840, work ~60B; A = 18: C(32, 18) = 471,435,600,
+# work ~128B) while rejecting larger binomials (e.g. A = 16..17, n > 32) and adversarial low-k
+# pairs whose syndrome count s = A - k blows up per-subset proportionality checks.
+MAX_REPRODUCE_SUBSETS = 500_000_000
+MAX_REPRODUCE_WORK = 150_000_000_000
+# When s = A - k == 1, exceptional.py has no pairwise proportionality filter, so nearly every
+# subset enters the Python-level modular inversion loop; cap s == 1 subsets tightly.
+MAX_REPRODUCE_S1_SUBSETS = 100_000
+# exceptional.py stores intermediate products in signed NumPy int64: p < 2^31 guarantees
+# (p - 1)^2 < 2^62 < 2^63 - 1 so modular multiplication never overflows int64.
+MAX_REPRODUCE_PRIME = 1 << 31
+
+
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_prime(p):
+    """Deterministic primality test (exact for all p < 2^32 and up to 3.3e24)."""
+    if not _is_int(p) or p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61)
+    for q in small:
+        if p == q:
+            return True
+        if p % q == 0:
+            return False
+    if p < 67 * 67:
+        return True
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    bases = (2, 7, 61) if p < (1 << 32) else (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for a in bases:
+        if a >= p:
+            continue
+        x = pow(a, d, p)
+        if x == 1 or x == p - 1:
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
 
 MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # A header import as the checker reads it: `[public] [meta] import [all] M`, with or without a line comment after it.
@@ -1219,33 +1269,93 @@ class Duties:
     @staticmethod
     def _recompute(exc, kit, inst, claimed):
         p, k, A = inst["p"], inst["k"], inst["A"]
-        dom = [x % p for x in inst["domain"]]
-        n = len(dom)
+        raw_dom, f, g = inst["domain"], inst["f"], inst["g"]
+        if not (_is_int(p) and 2 <= p < MAX_REPRODUCE_PRIME and _is_prime(p)):
+            return {"error": "ValueError: p must be a prime below 2^31"}
+        if not (isinstance(raw_dom, list) and isinstance(f, list) and isinstance(g, list)):
+            return {"error": "ValueError: domain, f and g must be lists"}
+        n = len(raw_dom)
+        if n > config.REPRODUCE_MAX_N:
+            return {"error": f"ValueError: n = {n} exceeds limit {config.REPRODUCE_MAX_N}"}
+        if len(f) != n or len(g) != n:
+            return {"error": "ValueError: domain, f and g must have length n"}
+        if not (_is_int(k) and _is_int(A) and 1 <= k < A <= n):
+            return {"error": "ValueError: parameters must satisfy 1 <= k < A <= n"}
+        if not (all(_is_int(x) and 0 <= x < p for x in raw_dom)
+                and all(_is_int(x) and 0 <= x < p for x in f)
+                and all(_is_int(x) and 0 <= x < p for x in g)):
+            return {"error": "ValueError: domain, f and g entries must lie in [0, p - 1]"}
+        if len(set(raw_dom)) != n:
+            return {"error": "ValueError: domain points must be distinct"}
+        subsets = math.comb(n, A)
+        if subsets > MAX_REPRODUCE_SUBSETS:
+            return {"error": f"ValueError: C({n}, {A}) = {subsets:,} exceeds limit {MAX_REPRODUCE_SUBSETS:,}"}
+        r, s = n - A, A - k
+        if s == 1 and subsets > MAX_REPRODUCE_S1_SUBSETS:
+            return {"error": f"ValueError: C({n}, {A}) = {subsets:,} with A - k = 1 exceeds limit {MAX_REPRODUCE_S1_SUBSETS:,}"}
+        work = subsets * (r * (r + 1) + 2 * (r + 1) * s + s * (s - 1) // 2)
+        if work > MAX_REPRODUCE_WORK:
+            return {"error": f"ValueError: estimated work {work:,} exceeds limit {MAX_REPRODUCE_WORK:,}"}
+        # Post-validation invariants guaranteed before exc.exceptional_set() runs:
+        # - p is a verified prime in [2, 2^31), so (p - 1)^2 < 2^62 fits in signed NumPy int64.
+        # - domain, f, g are lists of equal length n <= config.REPRODUCE_MAX_N with canonical ints
+        #   in [0, p - 1], and domain points are distinct.
+        # - 1 <= k < A <= n, C(n, A) <= MAX_REPRODUCE_SUBSETS, work <= MAX_REPRODUCE_WORK, and
+        #   if A - k == 1 then C(n, A) <= MAX_REPRODUCE_S1_SUBSETS.
+        dom = list(raw_dom)
         h = n // 16 if n % 16 == 0 else 1
         try:
-            E, how, witness = exc.exceptional_set(kit, {"p": p, "k": k, "A": A, "domain": dom, "f": inst["f"], "g": inst["g"]})
+            E, how, witness = exc.exceptional_set(kit, {"p": p, "k": k, "A": A, "domain": dom, "f": f, "g": g})
         except Exception as x:
             return {"error": f"{type(x).__name__}: {x}"}
         aligned, classes = 0, {}
         for z in sorted(E):
-            T = exc.agreement_set(kit, p, k, dom, inst["f"], inst["g"], z, witness[z])
+            T = exc.agreement_set(kit, p, k, dom, f, g, z, witness[z])
             v = exc.fibre_aligned(p, dom, T, h, A)
             classes[z] = v["aligned"]
             aligned += v["aligned"]
-        core = exc.joint_core(p, dom, inst["f"], inst["g"], k)
+        core = exc.joint_core(p, dom, f, g, k)
         out = {"n": n, "k": k, "A": A, "h": h, "E": len(E), "aligned": aligned, "nonaligned": len(E) - aligned,
                "subsets": how["subsets"], "joint_core": core["core"], "decodable": core["decodable"]}
         if isinstance(claimed, list):
-            cz = {c["z"]: c.get("fibre_aligned") for c in claimed if isinstance(c, dict) and isinstance(c.get("z"), int)}
-            out.update({"claimed": len(cz), "missing": len(E - set(cz)), "extra": len(set(cz) - E),
-                        "misclassified": sum(1 for z, a in cz.items() if z in classes and isinstance(a, bool) and a != classes[z])})
+            cz = {}
+            extra = 0
+            misclassified = 0
+            for c in claimed:
+                if not isinstance(c, dict) or not _is_int(c.get("z")) or not (0 <= c["z"] < p):
+                    misclassified += 1
+                    continue
+                z, a = c["z"], c.get("fibre_aligned")
+                if z in cz:
+                    if not isinstance(a, bool) or (z in classes and a != classes[z]):
+                        misclassified += 1
+                    else:
+                        extra += 1
+                    continue
+                cz[z] = a
+            extra += len(set(cz) - E)
+            misclassified += sum(1 for z, a in cz.items() if z in classes and (not isinstance(a, bool) or a != classes[z]))
+            out.update({"claimed": len(cz), "missing": len(E - set(cz)), "extra": extra, "misclassified": misclassified})
             out["exact"] = out["missing"] == 0 and out["extra"] == 0 and out["misclassified"] == 0
         elif inst.get("challenges"):
             try:
-                listed = {c["z"] % p for c in kit.expand(inst)["challenges"]}
+                expanded = kit.expand(inst)
+                raw_challenges = expanded.get("challenges") if isinstance(expanded, dict) else None
             except Exception:
+                raw_challenges = None
+            if not isinstance(raw_challenges, list):
+                out.update({"listed": 1, "listed_not_in_E": 1, "E_not_listed": len(E)})
+            else:
                 listed = set()
-            out.update({"listed": len(listed), "listed_not_in_E": len(listed - E), "E_not_listed": len(E - listed)})
+                invalid_listed = 0
+                for c in raw_challenges:
+                    if isinstance(c, dict) and _is_int(c.get("z")) and 0 <= c["z"] < p:
+                        listed.add(c["z"])
+                    else:
+                        invalid_listed += 1
+                out.update({"listed": len(listed) + invalid_listed,
+                            "listed_not_in_E": len(listed - E) + invalid_listed,
+                            "E_not_listed": len(E - listed)})
         return out
 
     @staticmethod

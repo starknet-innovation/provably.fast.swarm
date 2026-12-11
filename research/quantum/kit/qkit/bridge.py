@@ -10,17 +10,13 @@ uncompute (an X-basis measurement and a CZ fix), so a Qualtran bloq's
 """
 from __future__ import annotations
 
-import gzip
 from pathlib import Path
 
-from .sim import flatten, parse_op
+from .sim import MAX_DECOMPRESSED_BYTES, flatten, parse_op, read_gzip_bounded
 
 
-def read_text(path: str | Path) -> str:
-    data = Path(path).read_bytes()
-    if data[:2] == b"\x1f\x8b":
-        data = gzip.decompress(data)
-    return data.decode()
+def read_text(path: str | Path, limit: int = MAX_DECOMPRESSED_BYTES) -> str:
+    return read_gzip_bounded(Path(path).read_bytes(), limit=limit).decode()
 
 
 def flat_ops(text: str) -> list[dict]:
@@ -274,9 +270,11 @@ def import_file(path: str, unit: str | None) -> str:
     return f"# made with {tool}, imported by qkit{f' for {unit}' if unit else ''}\n" + text
 
 
-def made_with(data: bytes) -> str | None:
+def made_with(data: bytes | str, limit: int = MAX_DECOMPRESSED_BYTES) -> str | None:
     """The tool a circuit file's first line names ("# made with Qiskit, ..."), if it names one."""
-    if data[:2] == b"\x1f\x8b":
-        data = gzip.decompress(data)
-    first = data.split(b"\n", 1)[0].decode(errors="replace")
+    if isinstance(data, str):
+        first = data.split("\n", 1)[0]
+    else:
+        raw = read_gzip_bounded(data, limit=limit)
+        first = raw.split(b"\n", 1)[0].decode(errors="replace")
     return next((tool for tool in ("Qiskit", "Cirq") if first.startswith(f"# made with {tool}")), None)

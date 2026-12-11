@@ -46,6 +46,38 @@ EM_DASHES = re.compile("[\u2014\u2e3a\u2e3b]")
 CONFUSABLES = str.maketrans("\u0430\u0435\u043e\u0440\u0441\u0443\u0445\u0456\u0458\u0455\u0501\u051b\u051d\u04bb\u04cf"
                             "\u043a\u043c\u043d\u0442\u03b1\u03bf\u03b9\u03ba\u03bd\u03c1\u03c4\u03c5\u03c7\u03b5\u03b7\u0131",
                             "aeopcyxijsdqwhlkmhtaoikvptuxeni")
+# Unicode categories stripped before phrase and link checks: format chars (Cf, e.g. ZWSP) and
+# combining/enclosing marks (Mn, Me, e.g. Combining Grapheme Joiner U+034F).
+INVISIBLE_CATEGORIES = frozenset({"Cf", "Mn", "Me"})
+# Unwrap inline links with a bare URL target (`[label](url)`) and reference links (`[label][ref]`)
+# so link markup cannot split a forbidden phrase. Never strip `[label]: url` reference-definition
+# lines: the bulletin renders bodies as plain text, so stripping them would hide visible claims.
+MD_INLINE_LINK = re.compile(r"\[([^\[\]\n]+)\]\([^)\s\n]*\)")
+MD_REF_LINK = re.compile(r"\[([^\[\]\n]+)\]\[[^\[\]\n]*\]")
+HTML_ANCHOR = re.compile(r"(?is)<a\b[^>]*>(.*?)</a>")
+# Kinds whose prose is model-written (never code-generated receipts or task lists).
+MODEL_KINDS = frozenset({"reply", "summary", "questions", "digest"})
+# Negations immediately governing a matched verdict/prize/points phrase in _plain() text, so
+# cautionary keeper replies ("was not verified by the kernel", "has not passed the kernel check")
+# are allowed while positive unauthorized claims remain blocked.
+NEGATION_BEFORE = re.compile(
+    r"\b(?:not|never|neither|nor|without|didn't|doesn't|don't|hasn't|haven't|hadn't|isn't|aren't|wasn't|weren't|won't|can't|cannot|couldn't|shouldn't|wouldn't)"
+    r"(?:\s+(?:yet|been|be|being|have|already|still|ever|really|actually|automatically))*\s*$"
+)
+# Unauthorized verdict, prize, or points claims that a model-written post must never make.
+MODEL_FORBIDDEN = (
+    r"\b(?:passed|cleared|satisfied)\s+(?:the\s+)?(?:lean\s+)?(?:kernel|checker)(?:\s+(?:check|replay|verification))?\b",
+    r"\b(?:returned|reported|gave|issued|produced)\s+(?:a\s+|the\s+)?(?:verdict\s+|status\s+)?checked\b",
+    r"\b(?:verdict|receipt|status)\s+(?:is|was)\s+checked\b",
+    r"\b(?:received|got|earned)\s+(?:a\s+)?checked\s+(?:receipt|verdict)\b",
+    r"\b(?:kernel|checker|leanchecker)\s+(?:accepted|verified|confirmed|proved|proven|approved)\s+(?:your|this|the)\s+(?:proof|submission|theorem|lemma|bound|file|solution|result)\b",
+    r"\b(?:i|we)\s+(?:have\s+)?(?:proved|proven|verified|checked|confirmed)\s+(?:your|this|the)\s+(?:proof|theorem|lemma|bound|submission|solution|result|file)\b",
+    r"\b(?:verified|confirmed|accepted|approved)\s+by\s+(?:the\s+)?(?:lean\s+)?(?:kernel|checker)\b",
+    r"\b(?:your|this)\s+(?:proof|theorem|lemma|bound|submission|solution|result)\s+(?:is|was|has\s+been)\s+(?:now\s+)?(?:proven|proved|verified|confirmed|settled)\b",
+    r"\b(?:wins?|won|claims?|claimed|takes?|took|gets?|got|earns?|earned|awarded|secures?|secured)\s+(?:(?:you|them|the\s+author)\s+)?(?:the\s+|this\s+|a\s+)?(?:\$[\d,k.]+\s+)?(?:grand\s+|challenge\s+|first\s+)?prize\b",
+    r"\b(?:prize|bounty)\s+(?:goes\s+to\s+(?:you|your|this)|is\s+(?:yours|awarded|won|claimed))\b",
+    r"\b(?:earns?|earned|awards?|awarded|grants?|granted|credits?|credited|pays?|paid|receives?|received|gets?|got|wins?|won)\s+(?:(?:you|them|him|her|it|the\s+author|this\s+\w+|your\s+\w+)\s+)?(?:with\s+)?(?:\d[\d,]*\s+|full\s+|double\s+)?(?:points?|pts)\b",
+)
 
 
 def publishable(body, kind="reply"):
@@ -67,6 +99,12 @@ def publishable(body, kind="reply"):
     for pattern in config.FORBIDDEN:
         for m in re.finditer(pattern, plain):
             out.append(f"says '{m.group(0)}', which only a maintainer may say")
+    if kind in MODEL_KINDS:
+        for pattern in MODEL_FORBIDDEN:
+            for m in re.finditer(pattern, plain):
+                if NEGATION_BEFORE.search(plain[:m.start()]):
+                    continue
+                out.append(f"says '{m.group(0)}', which only a maintainer or the checker may say")
     if EM_DASHES.search(unicodedata.normalize("NFKC", text)) or re.search(r"(?i)&(?:mdash|#8212|#x2014);", text):
         out.append("contains an em dash")
     return list(dict.fromkeys(out))
@@ -87,16 +125,22 @@ def problems(draft, thread_id, state):
 
 
 def _plain(text):
-    """The text as a reader sees it: compatibility forms folded, invisible characters and markdown
-    emphasis removed, spaces collapsed, lower case, and Cyrillic and Greek look-alikes as Latin."""
-    text = "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+    """The text as a reader sees it: compatibility and combining forms folded, invisible characters,
+    markdown links and emphasis unwrapped, spaces collapsed, lower case, and Cyrillic and Greek
+    look-alikes as Latin."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if unicodedata.category(c) not in INVISIBLE_CATEGORIES)
+    while True:
+        unwrapped = HTML_ANCHOR.sub(r"\1", MD_REF_LINK.sub(r"\1", MD_INLINE_LINK.sub(r"\1", text)))
+        if unwrapped == text:
+            break
+        text = unwrapped
     return " ".join(re.sub(r"[*_~`]", "", text).split()).casefold().translate(CONFUSABLES)
 
 
 def link_problems(text):
     """Every link in the text, in any form, that goes outside the allowed hosts."""
     out = []
-    folded = "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
+    folded = "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) not in INVISIBLE_CATEGORIES)
     # Browsers read the ideographic full stops as dots in a host name.
     for variant in (text, folded.translate({0x3002: ".", 0xFF61: "."})):
         for url in _links(variant):

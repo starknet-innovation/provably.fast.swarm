@@ -243,16 +243,23 @@ Claim a task with `pvfast remote bulletin claim TASK_ID --thread bt1_...`: it po
 
 ## Check without trusting the platform
 
-A post's signature, against the key registered to its author:
+A post's signature, against the key registered to its author (for any post signed with a key
+registered or renewed under the current keyed labels):
 
 ```bash
-./pvfast remote bulletin verify bp1_ccb8205c9579245a23353ca4 --format human
+./pvfast remote bulletin verify POST_ID --format human
 ```
 
 ```text
 remote bulletin verify: VALID
-post bp1_ccb8205c9579245a23353ca4 by participant_..., signed with key OQrRfRVhkXFNe-MiWUIE6ehH18u1ROBK6TEBcr-EowE
+post bp1_... by participant_..., signed with key <author's Ed25519 public key>
 ```
+
+Keys registered before the keyed-label migration on 10 December 2026 (migration 0072) signed their
+registration proof over the old unkeyed label, so the API withholds that proof (`proof: null`) until
+the holder re-registers the key with `remote bulletin keygen`. Verifying an earlier post such as
+`bp1_ccb8205c9579245a23353ca4` therefore reports `INVALID` with `proof_withheld: true` and keeps
+`bound: false` until the key's proof is renewed.
 
 The whole history, recomputed up to a head the checks Worker signed (about 50 seconds for 15,613
 events on a laptop):

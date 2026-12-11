@@ -26,6 +26,50 @@ challenges certifies in seconds (2026-10-14, a participant's suggestion).
 import json, sys
 
 
+# Sorenson & Webster (2017): Miller-Rabin with the first 12 prime bases (2..37) is proven
+# deterministic (zero strong pseudoprimes) for every integer strictly below this bound (> 2^81).
+MAX_DETERMINISTIC_PRIME = 3_317_044_064_679_887_385_961_981
+
+
+def _is_int(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def is_prime(p: int) -> bool:
+    """Deterministic primality test (exact for all p < MAX_DETERMINISTIC_PRIME; raises ValueError above)."""
+    if not _is_int(p) or p < 2:
+        return False
+    if p >= MAX_DETERMINISTIC_PRIME:
+        raise ValueError(f"p exceeds deterministic primality bound ({MAX_DETERMINISTIC_PRIME})")
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61)
+    for q in small:
+        if p == q:
+            return True
+        if p % q == 0:
+            return False
+    if p < 67 * 67:
+        return True
+    d = p - 1
+    s = 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    bases = (2, 7, 61) if p < (1 << 32) else (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for a in bases:
+        if a >= p:
+            continue
+        x = pow(a, d, p)
+        if x == 1 or x == p - 1:
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def inv(a, p):
     return pow(a, p - 2, p)
 
@@ -114,8 +158,26 @@ def check(inst, strict=None):
     inst = expand(inst)
     p, k, A = inst["p"], inst["k"], inst["A"]
     dom, f, g = inst["domain"], inst["f"], inst["g"]
+    if not is_prime(p):
+        raise ValueError("p must be prime")
+    if not (isinstance(dom, (list, tuple)) and isinstance(f, (list, tuple)) and isinstance(g, (list, tuple))):
+        raise ValueError("domain must be distinct, words of length n")
     n = len(dom)
-    assert len(set(dom)) == n and len(f) == n and len(g) == n, "domain must be distinct, words of length n"
+    if not (_is_int(k) and _is_int(A) and 1 <= k <= A <= n):
+        raise ValueError("parameters must satisfy 1 <= k <= A <= n")
+    if len(f) != n or len(g) != n:
+        raise ValueError("domain must be distinct, words of length n")
+    if not (all(_is_int(x) and 0 <= x < p for x in dom)
+            and all(_is_int(x) and 0 <= x < p for x in f)
+            and all(_is_int(x) and 0 <= x < p for x in g)):
+        raise ValueError("domain, f and g entries must lie in [0, p - 1]")
+    if len(set(dom)) != n:
+        raise ValueError("domain must be distinct, words of length n")
+    # Post-validation invariants relied upon below:
+    # - p is a deterministically verified prime (< MAX_DETERMINISTIC_PRIME), so F_p is a field and
+    #   inv(x, p) is exact for every nonzero x (Lagrange denominators are nonzero because dom is distinct).
+    # - 1 <= k <= A <= n and every entry of dom, f, g is a canonical int in [0, p - 1], so
+    #   F_dom[i] == f[i] and G_dom[i] == g[i] compare exact field representatives without reduction skew.
     bad, failures = set(), []
     # Per witness: F and G through f and g on it, evaluated on the whole domain. For a challenge z
     # the polynomial through f + z g on the witness is F + z G, interpolation being linear.
@@ -124,10 +186,17 @@ def check(inst, strict=None):
     explained = {}
     sets = inst.get("witness_sets")
     for ch in inst["challenges"]:
-        z, witness = ch["z"] % p, ch["witness"]
-        if isinstance(witness, int) and not isinstance(witness, bool):
+        raw_z, witness = ch["z"], ch["witness"]
+        if not (_is_int(raw_z) and 0 <= raw_z < p):
+            failures.append((raw_z if _is_int(raw_z) else 0, "challenge z must lie in [0, p - 1]"))
+            continue
+        z = raw_z
+        if _is_int(witness):
             witness = sets[witness] if sets is not None and 0 <= witness < len(sets) else []
-        if not 0 < len(witness) <= k or len(set(witness)) != len(witness):
+        if (not isinstance(witness, (list, tuple))
+                or not 0 < len(witness) <= k
+                or any(not (_is_int(i) and 0 <= i < n) for i in witness)
+                or len(set(witness)) != len(witness)):
             failures.append((z, "the witness must be at most k distinct indices"))
             continue
         key = tuple(witness)
@@ -161,8 +230,13 @@ def check(inst, strict=None):
     return bad, failures
 
 
-if __name__ == "__main__":
-    inst = expand(json.load(open(sys.argv[1])))
+def cli(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+        print("Usage: python3 certify.py instance.json", file=sys.stderr)
+        return 2
+    with open(argv[0]) as fh:
+        inst = expand(json.load(fh))
     strict = set()
     bad, failures = check(inst, strict)
     n, k, A = len(inst["domain"]), inst["k"], inst["A"]
@@ -170,4 +244,8 @@ if __name__ == "__main__":
                       "listed": len(inst["challenges"]), "certified_distinct_bad": len(bad),
                       "certified_at_A_plus_1": len(strict),
                       "per_n": round(len(bad) / n, 3), "failures": failures[:5], "n_failures": len(failures)}))
-    sys.exit(1 if failures else 0)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

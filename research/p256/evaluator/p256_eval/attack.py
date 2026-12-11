@@ -4,7 +4,7 @@
         [--max-valid-gas N] [--offline]
 
 The target is the baseline with a record's patch on top (an empty patch is the baseline). Its
-answer is the account's own check at the crate level (`p256_accounts::p256::verify_felts`: the
+answer is the deployed account's own `__validate__` check (`P256Account::__validate__`: the
 account's decoding, then the candidate's `p256_verify::verify::verify`). The input breaks the
 target when the two disagree: the target accepts what the reference rejects (ACCEPTS_INVALID), or
 rejects or panics on what the reference accepts (REJECTS_VALID). A rejection costs about what
@@ -101,12 +101,22 @@ def run(baseline: Path, patch: bytes, vector: Case, work: Path, offline: bool,
         return result
 
     tree = workspace.prepare(baseline, work)
-    if not policy.check(patch, tree).ok or not policy.apply(patch, tree):
+    surface = policy.check(patch, tree)
+    if (not surface.ok or not policy.apply(patch, tree)
+            or policy.conditional(tree, surface.paths)
+            or policy.forbidden_syscalls(tree, surface.paths)):
         return finish("INFRASTRUCTURE_FAILED", "TARGET_PATCH_UNUSABLE")
     workspace.add_tests(tree, cairo_tests.render_probe(vector, points))
     outcome = workspace.run_tests(tree, timeout_s, offline)
+    expected = {"probe_true", "probe_false", "probe_base"}
+    expected |= {f"score_{p.name}" for p in points} | {f"base_{p.name}" for p in points}
+    if outcome.duplicate_tests or set(outcome.tests) - expected:
+        return finish("INFRASTRUCTURE_FAILED", "SNFORGE_OUTPUT_INVALID")
     probe = {name: outcome.tests.get(name) for name in ("probe_true", "probe_false", "probe_base")}
-    if outcome.timed_out or probe["probe_base"] is None or not probe["probe_base"].passed:
+    if (outcome.timed_out or workspace.killed(outcome) or outcome.returncode < 0
+            or set(outcome.tests) != expected
+            or probe["probe_base"] is None or not probe["probe_base"].passed
+            or probe["probe_true"] is None or probe["probe_false"] is None):
         return finish("INFRASTRUCTURE_FAILED", "PROBE_DID_NOT_RUN", log_tail=outcome.output[-2000:])
     fitted: list[tuple[int, int]] = []
     for point in points:
@@ -119,6 +129,8 @@ def run(baseline: Path, patch: bytes, vector: Case, work: Path, offline: bool,
                        measured.gas - base.gas))
     accepted = bool(probe["probe_true"] and probe["probe_true"].passed)
     rejected = bool(probe["probe_false"] and probe["probe_false"].passed)
+    if accepted and rejected:
+        return finish("INFRASTRUCTURE_FAILED", "SNFORGE_OUTPUT_INVALID")
     target = "ACCEPTS" if accepted else "REJECTS" if rejected else "PANICS"
     passing = probe["probe_true"] if accepted else probe["probe_false"] if rejected else None
     gas = None

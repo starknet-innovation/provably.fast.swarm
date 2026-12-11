@@ -56,6 +56,7 @@ REPORT_KEYS = {"schema", "status", "folder", "interpreter", "timeout_seconds", "
                "failed", "first_to_write", "verified_by", "record", "next_steps"}
 STEP_KEYS = {
     "check": {"step", "status", "verifier", "kind", "fix", "problems", "detail"},
+    "prose": {"step", "status", "verifier", "kind", "fix", "problems", "detail"},
     "tests": {"step", "status", "verifier", "kind", "command", "exit_status", "seconds", "stopped",
               "output_tail", "failure", "fix", "detail"},
     "sample": {"step", "status", "verifier", "kind", "command", "file", "expect", "outcome", "exit_status",
@@ -96,8 +97,9 @@ class ChallengeDemoTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def example(self) -> Path:
-        """A copy of the example challenge: running it writes caches, which stay out of the tree."""
-        return Path(shutil.copytree(FIXTURE, self.parent / "small-primes"))
+        """A copy of the example challenge: ignore any caches already present in the source."""
+        return Path(shutil.copytree(FIXTURE, self.parent / "small-primes",
+                                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc")))
 
     def demo(self, folder: Path, *arguments: str, output: str = "json") -> tuple[int, str, str]:
         with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
@@ -132,7 +134,9 @@ class ChallengeDemoTests(unittest.TestCase):
         self.assertEqual((code, report["status"], report["failed"], report["first_to_write"]),
                          (0, "READY", 0, None))
         self.assertEqual([(step["step"], step["status"]) for step in report["steps"]],
-                         [("check", "PASS"), ("tests", "PASS"), ("sample", "PASS"), ("sample", "PASS")])
+                         [("check", "PASS"), ("prose", "PASS"), ("tests", "PASS"),
+                          ("sample", "PASS"), ("sample", "PASS")])
+        self.assertEqual(list(folder.rglob("__pycache__")), [])
         samples = self.steps(report)
         self.assertEqual((samples["samples/accepted.json"]["outcome"], samples["samples/refused.json"]["outcome"]),
                          ("accepted", "refused"))
@@ -149,7 +153,7 @@ class ChallengeDemoTests(unittest.TestCase):
         self.assertTrue(out.startswith(FIRST_LINE + str(folder.resolve()) + "\n"), out)
         for words in ("challenge demo: READY", "refused, as challenge.toml expects (exit status 1, NOT_PRIME)",
                       "its verdict and score fields are count 5, valid true",
-                      "not the brief, the rules text or inputs no sample covers",
+                      "brief and rules readiness",
                       "Open a Challenge proposal issue"):
             self.assertIn(words, " ".join(out.split()))
         # The path to challenge.toml itself names the same folder.
@@ -165,9 +169,9 @@ class ChallengeDemoTests(unittest.TestCase):
                 code, report = self.report(folder)
                 self.assertEqual((code, report["status"]), (1, "NOT_READY"))
                 statuses = [(step["step"], step["status"]) for step in report["steps"]]
-                self.assertEqual(statuses[:2], [("check", "PASS"), ("tests", "FAIL")])
-                self.assertEqual(report["steps"][1]["failure"]["message"].split(":")[0][:5], "Write")
-                samples = report["steps"][2:]
+                self.assertEqual(statuses[:3], [("check", "PASS"), ("prose", "FAIL"), ("tests", "FAIL")])
+                self.assertEqual(report["steps"][2]["failure"]["message"].split(":")[0][:5], "Write")
+                samples = report["steps"][3:]
                 if kind == "reviewed":
                     self.assertEqual([step["status"] for step in samples], ["SKIPPED"])
                     self.assertIn("people review each result", samples[0]["detail"])
@@ -264,7 +268,7 @@ class ChallengeDemoTests(unittest.TestCase):
                 code, report = self.report(folder)
                 self.assertEqual((code, report["status"]), (1, "NOT_READY"))
                 self.assertEqual([(step["step"], step["status"]) for step in report["steps"]],
-                                 [("check", "FAIL"), ("tests", "SKIPPED"), ("sample", "SKIPPED")])
+                                 [("check", "FAIL"), ("prose", "SKIPPED"), ("tests", "SKIPPED"), ("sample", "SKIPPED")])
                 self.assertTrue(any("[[sample]] 1 file" in problem for problem in report["steps"][0]["problems"]))
                 self.assertTrue(report["first_to_write"].startswith("challenge.toml: [[sample]] 1 file"))
                 self.assertFalse(marker.exists())
@@ -274,17 +278,24 @@ class ChallengeDemoTests(unittest.TestCase):
         secret = "not-a-real-token-but-a-test-value-7f3a"
         folder = self.answering({"environment": {"expect": "accepted", "environment": True}},
                                 tests="python3 -I verifier/answer.py samples/environment.json")
-        with mock.patch.dict(os.environ, {"PVFAST_DEMO_TEST_TOKEN": secret, "AWS_SECRET_ACCESS_KEY": secret}):
+        with mock.patch.dict(os.environ, {
+            "PVFAST_DEMO_TEST_TOKEN": secret, "AWS_SECRET_ACCESS_KEY": secret,
+            "VIRTUAL_ENV": "/tmp/venv", "CARGO_HOME": "/tmp/cargo",
+            "RUSTUP_HOME": "/tmp/rustup", "ELAN_HOME": "/tmp/elan",
+        }):
             code, report = self.report(folder)
         receipt = self.steps(report)["samples/environment.json"]["receipt"]
-        # macOS adds its text encoding to every process as it starts; nothing else is added.
+        # macOS adds its text encoding to every process as it starts; demo sets PYTHONDONTWRITEBYTECODE.
         names = set(receipt["names"]) - {"__CF_USER_TEXT_ENCODING"}
-        self.assertLessEqual(names, set(challenge_demo.KEPT_VARIABLES))
+        self.assertLessEqual(names, set(challenge_demo.KEPT_VARIABLES) | {"PYTHONDONTWRITEBYTECODE"})
+        self.assertIn("PYTHONDONTWRITEBYTECODE", names)
+        for tool_home in ("VIRTUAL_ENV", "CARGO_HOME", "RUSTUP_HOME", "ELAN_HOME"):
+            self.assertIn(tool_home, names)
         self.assertNotIn(secret, receipt["values"])
         self.assertEqual(report["environment"], sorted(names))
         # The tests command gets the same, and the report holds no secret anywhere.
         self.assertNotIn(secret, json.dumps(report))
-        self.assertEqual(report["steps"][1]["status"], "PASS")
+        self.assertEqual(report["steps"][2]["status"], "PASS")
         self.assertIn("PATH", receipt["names"])
         self.assertEqual(code, 1)  # this case has no sample it must refuse
 
@@ -295,11 +306,12 @@ class ChallengeDemoTests(unittest.TestCase):
         started = time.monotonic()
         code, report = self.report(folder, "--timeout", "1")
         self.assertLess(time.monotonic() - started, 20)
-        tests, sample = report["steps"][1], self.steps(report)["samples/hangs.json"]
+        tests, sample = report["steps"][2], self.steps(report)["samples/hangs.json"]
         self.assertEqual((tests["status"], tests["stopped"], tests["exit_status"]), ("FAIL", "time", None))
         self.assertEqual((sample["status"], sample["outcome"], sample["stopped"]), ("FAIL", "verifier_fault", "time"))
         self.assertIn("it gave no answer within 1 s, so the demo stopped it. That is the verifier's fault, "
                       "not a refusal", sample["detail"])
+        self.assertIn("--timeout 1", report["next_steps"][1])
         # The process the verifier started was stopped with it.
         self.assertTrue(stops(int((folder / "child.pid").read_text())), "the verifier's child outlived the time limit")
         self.assertEqual(code, 1)
@@ -325,7 +337,7 @@ class ChallengeDemoTests(unittest.TestCase):
             if waitid is not None:
                 os.waitid = waitid
         steps = self.steps(report)
-        self.assertEqual((code, report["steps"][1]["status"]), (1, "PASS"))
+        self.assertEqual((code, report["steps"][2]["status"]), (1, "PASS"))
         self.assertEqual((steps["samples/leaves-a-child.json"]["status"], steps["samples/hangs.json"]["stopped"]),
                          ("PASS", "time"))
         for name in ("child.pid", "hang.pid"):
@@ -359,6 +371,35 @@ class ChallengeDemoTests(unittest.TestCase):
         self.assertEqual(sample["detail"], "not run: samples/swapped.json is no longer a file inside this folder: "
                                            "it changed after challenge.toml was checked")
 
+    def test_a_sample_mutated_by_tests_with_todo_or_oversized_bytes_fails(self) -> None:
+        # Tests mutating a sample in place to inject TODO: after prose_step cannot smuggle READY.
+        folder = self.answering({
+            "good": {"expect": "accepted", "exit": 0, "lines": ['{"valid": true}']},
+            "bad": {"expect": "refused", "exit": 1, "lines": ['{"valid": false, "reason": "BAD"}']},
+        }, tests="python3 -I verifier/mutate.py")
+        (folder / "verifier/mutate.py").write_text(
+            "import json\n"
+            "with open('samples/good.json', 'w') as fh:\n"
+            "    json.dump({'expect': 'accepted', 'exit': 0, 'lines': ['{\"valid\": true}'], 'note': 'TODO: fill'}, fh)\n"
+        )
+        code, report = self.report(folder)
+        self.assertEqual((code, report["status"]), (1, "NOT_READY"))
+        sample = self.steps(report)["samples/good.json"]
+        self.assertEqual(sample["status"], "FAIL")
+        self.assertIn("TODO: placeholder", sample["detail"])
+        # Tests bloating a sample past MAX_PROSE_BYTES causes sample_step to refuse before running it.
+        (folder / "verifier/mutate.py").write_text(
+            "with open('samples/good.json', 'wb') as fh:\n"
+            "    fh.write(b'x' * (2 * 1024 * 1024 + 64))\n"
+        )
+        # Restore a small clean sample before demo starts so prose_step passes and tests mutate it.
+        (folder / "samples/good.json").write_text('{"expect": "accepted", "exit": 0, "lines": ["{\\"valid\\": true}"]}')
+        code, report = self.report(folder)
+        self.assertEqual((code, report["status"]), (1, "NOT_READY"))
+        sample = self.steps(report)["samples/good.json"]
+        self.assertEqual((sample["status"], sample["exit_status"]), ("FAIL", None))
+        self.assertIn("exceeds the", sample["detail"])
+
     def test_only_a_verifier_that_decides_the_record_gives_a_record_line(self) -> None:
         folder = self.example()
         text = (folder / "challenge.toml").read_text()
@@ -377,15 +418,20 @@ class ChallengeDemoTests(unittest.TestCase):
         text = (folder / "challenge.toml").read_text()
         (folder / "challenge.toml").write_text(text.replace(TESTS_LINE, "tests = \"sh -c 'exit 0'\"\n"))
         code, report = self.report(folder)
-        tests = report["steps"][1]
+        tests = report["steps"][2]
         self.assertEqual((code, tests["status"], tests["exit_status"]), (1, "FAIL", None))
         self.assertIn("it starts with 'sh', not python3, so the demo did not run it", tests["detail"])
         self.assertIn("--allow-any-command", report["first_to_write"])
         code, report = self.report(folder, "--allow-any-command")
-        self.assertEqual((code, report["steps"][1]["status"]), (0, "PASS"))
-        # python3 means the Python running the client, whatever python3 is on PATH.
+        self.assertEqual((code, report["steps"][2]["status"]), (0, "PASS"))
+        # Preserves --allow-any-command when re-running after another failure.
+        (folder / "brief.md").write_text((folder / "brief.md").read_text() + "\nTODO: finish\n")
+        code, report = self.report(folder, "--allow-any-command", "--timeout", "30")
+        self.assertEqual(code, 1)
+        self.assertIn("--allow-any-command --timeout 30", report["next_steps"][1])
+        # python3 means the Python running the client, with -B so -I commands never write __pycache__.
         words, _ = challenge_demo.words_of("python3 -I x.py", challenge_demo.Limits(1, False))
-        self.assertEqual(words, [sys.executable, "-I", "x.py"])
+        self.assertEqual(words, [sys.executable, "-B", "-I", "x.py"])
 
     def test_a_missing_run_command_or_sample_fails_and_reviewed_is_skipped(self) -> None:
         folder = self.example()
@@ -398,20 +444,61 @@ class ChallengeDemoTests(unittest.TestCase):
         self.assertEqual((missing["file"], missing["expect"], missing["detail"]),
                          (None, "refused", "no [[sample]] that it must refuse"))
         self.assertIn('expect = "refused"', report["first_to_write"])
+        # Real non-stub failures must NOT display the challenge-new stub disclaimer.
+        _, _, err = self.demo(folder, output="human")
+        self.assertNotIn("A folder that challenge new just wrote stops here by design", " ".join(err.split()))
         (folder / "challenge.toml").write_text(head.replace(RUN_LINE, ""))
         code, report = self.report(folder)
         self.assertEqual((code, report["steps"][-1]["detail"]),
                          (1, "it has no run command, so the demo cannot run it on a submission"))
         self.assertIn("a run command for [[verifier]] 1", report["first_to_write"])
-        # A reviewed challenge has no program: its tests run, and step 3 is skipped with the reason.
+        # A reviewed challenge has no program: its tests run, and step 4 is skipped with the reason.
         reviewed = head.replace(RUN_LINE, "").replace('"certified"', '"reviewed"')
         (folder / "challenge.toml").write_text(reviewed)
         code, report = self.report(folder)
         self.assertEqual((code, report["status"]), (0, "READY"))
-        self.assertEqual([step["status"] for step in report["steps"]], ["PASS", "PASS", "SKIPPED"])
+        self.assertEqual([step["status"] for step in report["steps"]], ["PASS", "PASS", "PASS", "SKIPPED"])
         _, out, _ = self.demo(folder, output="human")
-        self.assertIn("2 of 3 steps passed and 1 was skipped for the reason given", " ".join(out.split()))
+        self.assertIn("3 of 4 steps passed and 1 was skipped for the reason given", " ".join(out.split()))
         self.assertNotIn("Record:", out)
+
+    def test_prose_readiness_refuses_todo_and_supports_allow_todo(self) -> None:
+        folder = self.example()
+        (folder / "brief.md").write_text((folder / "brief.md").read_text() + "\nTODO: finish brief\n")
+        code, report = self.report(folder)
+        self.assertEqual((code, report["status"]), (1, "NOT_READY"))
+        self.assertEqual(report["steps"][1]["step"], "prose")
+        self.assertEqual(report["steps"][1]["status"], "FAIL")
+        self.assertIn("TODO:", report["first_to_write"])
+        # --allow-todo lets authors test verifier mechanics before finishing prose, but reports
+        # DRAFT_READY with non-zero exit code 2 (never 0 / READY / propose banner).
+        code, report = self.report(folder, "--allow-todo")
+        self.assertEqual((code, report["status"], report["steps"][1]["status"]), (2, "DRAFT_READY", "PASS"))
+        self.assertNotIn("Open a Challenge proposal issue", " ".join(report["next_steps"]))
+        self.assertIn("without --allow-todo", " ".join(report["next_steps"]))
+        code, out, err = self.demo(folder, "--allow-todo", output="human")
+        self.assertEqual((code, err), (2, ""))
+        self.assertIn("challenge demo: DRAFT READY (--allow-todo)", out)
+        self.assertIn("not yet ready to propose", " ".join(out.split()))
+        self.assertNotIn("Open a Challenge proposal issue", out)
+        # Missing heading still fails even with --allow-todo.
+        (folder / "brief.md").write_text((folder / "brief.md").read_text().replace("## Conduct", "## Notes"))
+        code, report = self.report(folder, "--allow-todo")
+        self.assertEqual((code, report["status"], report["steps"][1]["status"]), (1, "NOT_READY", "FAIL"))
+
+    def test_numeric_scalar_receipt_fields_surface_in_record_summary(self) -> None:
+        # Top-level numeric scalar fields (e.g. certified_distinct_bad) surface in the Record line.
+        metrics_folder = self.answering({
+            "good": {"expect": "accepted", "exit": 0,
+                     "lines": ['{"valid": true, "certified_distinct_bad": 2240, "per_n": 35.0}']},
+            "bad": {"expect": "refused", "exit": 1, "lines": ['{"valid": false, "reason": "BAD"}']},
+        })
+        code, report = self.report(metrics_folder)
+        self.assertEqual(code, 0)
+        self.assertEqual(report["record"][0]["fields"]["certified_distinct_bad"], 2240)
+        self.assertEqual(report["record"][0]["fields"]["per_n"], 35.0)
+        _, out, _ = self.demo(metrics_folder, output="human")
+        self.assertIn("certified_distinct_bad 2240", " ".join(out.split()))
 
     def test_without_tomllib_it_says_it_needs_python_3_11(self) -> None:
         # Python 3.10, which the client on PyPI supports, has no tomllib. Simulated here: an import
@@ -441,19 +528,34 @@ class ChallengeDemoTests(unittest.TestCase):
             with self.subTest(wrong):
                 code, out, _ = self.demo(self.parent, "--timeout", wrong)
                 self.assertEqual((code, json.loads(out)["reason_code"]), (2, "ARGUMENTS_INVALID"))
+        # Invoking `challenge demo` with no folder prints actionable example commands.
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+            code = devex_cli.main(["challenge", "demo", "--format", "json"])
+        payload = json.loads(out.getvalue())
+        self.assertEqual((code, payload["reason_code"]), (2, "CHALLENGE_FOLDER_REQUIRED"))
+        self.assertIn("./pvfast challenge demo research/discovery/tests/fixtures/small-primes",
+                      payload["next_action"])
+        self.assertIn("./pvfast challenge new <name> --verifier certified --dir research",
+                      payload["next_action"])
 
     def test_help_says_whose_code_runs_in_plain_words(self) -> None:
         with redirect_stdout(StringIO()) as out, self.assertRaises(SystemExit):
             devex_cli.parser().parse_args(["challenge", "demo", "--help"])
         text = " ".join(out.getvalue().split())
         for words in ("runs this folder's verifier on your machine, as you", "run only code you trust",
-                      "uses no network and no shell", "gets only PATH, HOME, TMPDIR and the locale",
-                      "--allow-any-command", "never a refusal", "Needs Python 3.11 or newer",
-                      "Exit status: 0 ready, 1 not ready (a step failed), 2 the demo could not run",
+                      "uses no network and no shell",
+                      "gets only PATH, HOME, TMPDIR, the locale and toolchain homes",
+                      "--allow-any-command", "--allow-todo", "never a refusal", "Needs Python 3.11 or newer",
+                      "Exit status: 0 ready to propose, 1 not ready (a step failed), "
+                      "2 draft ready (--allow-todo only, TODO checks skipped) or the demo could not run",
                       "./pvfast challenge demo research/small-fri"):
             self.assertIn(words, text)
         self.assertIn("challenge demo runs its tests and samples on your machine", devex_cli.COMMAND_GROUPS)
-        self.assertEqual(set(challenge_demo.KEPT_VARIABLES), {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE"})
+        self.assertEqual(
+            set(challenge_demo.KEPT_VARIABLES),
+            {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE",
+             "VIRTUAL_ENV", "CARGO_HOME", "RUSTUP_HOME", "ELAN_HOME"},
+        )
 
 
 if __name__ == "__main__":

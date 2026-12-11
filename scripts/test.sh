@@ -38,11 +38,19 @@ run "$PYTHON" -I -S -m unittest discover -s research/discovery/tests -p test_cha
 run "$PYTHON" -I -S -m unittest discover -s kit/keeper/tests -t kit/keeper
 # The registry entries and site rows the challenge.toml files build equal the committed ones.
 run "$PYTHON" -I -S scripts/challenges.py build --check
+run "$PYTHON" -I -S scripts/challenges.py validate-registry
 run "$PYTHON" -I -S -m unittest discover -s scripts -p test_challenges.py
 run "$PYTHON" -I spec/bulletin/2026-12-08/check.py --source .
 run "$PYTHON" -I -m unittest discover -s spec/bulletin/2026-12-08 -p "test_*.py"
 
 node_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+if [ -f research/discovery/site-host/test-worker.mjs ]; then
+  if [ "$node_major" -ge 22 ]; then
+    run node --test research/discovery/site-host/test-worker.mjs
+  else
+    skipped+=("the challenge-site Worker (research/discovery/site-host/test-worker.mjs): needs Node 22+")
+  fi
+fi
 if [ -d services/auth/node_modules ] && [ "$node_major" -ge 24 ]; then
   run bash -c 'cd services/auth && npm run build && npm test'
 else

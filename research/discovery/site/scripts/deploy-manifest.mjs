@@ -22,10 +22,6 @@ export const PUBLIC_FILES = [
   "faq.html",
   "updates.html",
   "you.html",
-  // A preview of the Stwo on Ethereum environment, shared by link, in stwo.provably.fast's look:
-  // no page links to it and it stays out of the sitemap and of search (noindex). The stwo site
-  // serves the same file at /ethereum (research/stwo/public/export.py).
-  "stwo-on-ethereum.html",
   // The challenge page every challenge site serves (site-host/worker.js reads it at /app).
   "app.html",
   // Cloudflare Pages serves this with a 404 status for any unmatched path; without it
@@ -82,8 +78,6 @@ export const PUBLIC_FILES = [
   "sky.js",
   "standings.js",
   "standings.css",
-  "ethereum.css",
-  "ethereum.js",
   // The research graph's layout solver, run in a worker by v2.js.
   "cn-layout.js",
   "v2.js",

@@ -70,15 +70,26 @@ def run(baseline: Path, patch: bytes, vector: Case, work: Path, offline: bool,
     if opinion is not None and opinion != reference.valid:
         return finish("INFRASTRUCTURE_FAILED", "REFERENCE_DISAGREEMENT", dilithium_py=opinion)
     tree = workspace.prepare(baseline, work)
-    if not policy.check(patch, tree).ok or not policy.apply(patch, tree):
+    surface = policy.check(patch, tree)
+    if (not surface.ok or not policy.apply(patch, tree)
+            or policy.conditional(tree, surface.paths)
+            or policy.forbidden_syscalls(tree, surface.paths)):
         return finish("INFRASTRUCTURE_FAILED", "TARGET_PATCH_UNUSABLE")
     workspace.add_package(tree, cairo_tests.render_probe(vector))
     outcome = workspace.snforge(tree, timeout_s, offline)
-    probe = {name: outcome.tests.get(name) for name in ("probe_true", "probe_false", "probe_base")}
-    if outcome.timed_out or probe["probe_base"] is None or not probe["probe_base"].passed:
+    expected = {"probe_true", "probe_false", "probe_base"}
+    if outcome.duplicate_tests or set(outcome.tests) - expected:
+        return finish("INFRASTRUCTURE_FAILED", "SNFORGE_OUTPUT_INVALID")
+    probe = {name: outcome.tests.get(name) for name in expected}
+    if (outcome.timed_out or workspace.killed(outcome) or outcome.returncode < 0
+            or set(outcome.tests) != expected
+            or probe["probe_base"] is None or not probe["probe_base"].passed
+            or probe["probe_true"] is None or probe["probe_false"] is None):
         return finish("INFRASTRUCTURE_FAILED", "PROBE_DID_NOT_RUN", log_tail=outcome.output[-2000:])
     accepted = bool(probe["probe_true"] and probe["probe_true"].passed)
     rejected = bool(probe["probe_false"] and probe["probe_false"].passed)
+    if accepted and rejected:
+        return finish("INFRASTRUCTURE_FAILED", "SNFORGE_OUTPUT_INVALID")
     target = "ACCEPTS" if accepted else "REJECTS" if rejected else "PANICS"
     passing = probe["probe_true"] if accepted else probe["probe_false"] if rejected else None
     gas = None

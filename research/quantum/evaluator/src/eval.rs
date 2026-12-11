@@ -223,6 +223,46 @@ pub struct Settings<'a> {
     pub corpus: Vec<Value>,
 }
 
+fn finalize_shots(
+    unit: &Unit,
+    circuit: &Circuit,
+    regs: &[Vec<u32>],
+    digest: &[u8],
+    shots: Vec<Shot>,
+    settings: &Settings,
+    mut result: Map<String, Value>,
+) -> Value {
+    let rejected = |mut result: Map<String, Value>, reason: &str, detail: String| {
+        result.insert("verdict".into(), "REJECTED".into());
+        result.insert("reason_code".into(), reason.into());
+        result.insert("detail".into(), detail.into());
+        Value::Object(result)
+    };
+    // The measurement outcomes come from the held-out seed too, where there is one: a circuit
+    // cannot be ground for a lucky run of outcomes that no one can predict.
+    let run = run_shots(unit, &circuit.ops, circuit, regs, shots,
+        &[b"quantum.provably.fast measurements", settings.held_out_seed.unwrap_or(b""), unit.name.as_bytes(), digest], false);
+    if run.shots > 0 {
+        result.insert("toffoli_count".into(), ((run.toffoli + run.shots as u64 - 1) / run.shots as u64).into());
+        result.insert("clifford_count".into(), ((run.clifford + run.shots as u64 - 1) / run.shots as u64).into());
+        result.insert("shots_run".into(), run.shots.into());
+    }
+    if let Some(failure) = run.failure {
+        let shot = failure.shot.as_ref();
+        let source = shot.map(|s| s.source).unwrap_or("");
+        let public_shot = shot.filter(|s| s.source != "held-out").map(|s| shot_json(unit, s));
+        result.insert("failed_on".into(), source.into());
+        if let Some(v) = public_shot { result.insert("failing_input".into(), v); }
+        let reason = if source == "corpus" { "CORPUS_BREAK" } else if source == "held-out" { "HELD_OUT_FAILED" } else { failure.reason };
+        let detail = if source == "held-out" { "held-out shot mismatch".to_string() } else { failure.detail };
+        result.insert("check".into(), failure.reason.into());
+        return rejected(result, reason, detail);
+    }
+    result.insert("verdict".into(), "ACCEPTED".into());
+    result.insert("reason_code".into(), "SCORED".into());
+    Value::Object(result)
+}
+
 pub fn score(unit: &Unit, bytes: &[u8], settings: &Settings) -> Value {
     let mut result = Map::new();
     result.insert("schema".into(), SCORE_SCHEMA.into());
@@ -248,6 +288,10 @@ pub fn score(unit: &Unit, bytes: &[u8], settings: &Settings) -> Value {
     result.insert("clifford_static".into(), clifford_static.into());
     result.insert("toffoli_depth".into(), circuit::toffoli_depth(&circuit.ops, circuit.num_qubits, circuit.num_bits).into());
     result.insert("qubit_cap".into(), unit.spec.qubit_cap.into());
+    // Security invariant: enforce unit.spec.qubit_cap before allocating or simulating shots.
+    if circuit.num_qubits > unit.spec.qubit_cap {
+        return rejected(result, "QUBIT_CAP", format!("{} qubits, the unit allows {}", circuit.num_qubits, unit.spec.qubit_cap));
+    }
     let mut shots = unit.edge_inputs().into_iter().map(|inputs| Shot { inputs, source: "edge" }).collect::<Vec<_>>();
     let edge = shots.len();
     shots.extend(random_shots(unit, &[b"quantum.provably.fast public shots", unit.name.as_bytes(), &digest], settings.public_shots, "random"));
@@ -264,31 +308,7 @@ pub fn score(unit: &Unit, bytes: &[u8], settings: &Settings) -> Value {
     }
     result.insert("shots".into(), json!({ "edge": edge, "random": settings.public_shots, "corpus": public - edge - settings.public_shots,
         "held_out": shots.len() - public, "corpus_unreadable": corpus_bad.len() }));
-    // The measurement outcomes come from the held-out seed too, where there is one: a circuit
-    // cannot be ground for a lucky run of outcomes that no one can predict.
-    let run = run_shots(unit, &circuit.ops, &circuit, &regs, shots,
-        &[b"quantum.provably.fast measurements", settings.held_out_seed.unwrap_or(b""), unit.name.as_bytes(), &digest], false);
-    if run.shots > 0 {
-        result.insert("toffoli_count".into(), ((run.toffoli + run.shots as u64 - 1) / run.shots as u64).into());
-        result.insert("clifford_count".into(), ((run.clifford + run.shots as u64 - 1) / run.shots as u64).into());
-        result.insert("shots_run".into(), run.shots.into());
-    }
-    if let Some(failure) = run.failure {
-        let shot = failure.shot.as_ref();
-        let source = shot.map(|s| s.source).unwrap_or("");
-        let public_shot = shot.filter(|s| s.source != "held-out").map(|s| shot_json(unit, s));
-        result.insert("failed_on".into(), source.into());
-        if let Some(v) = public_shot { result.insert("failing_input".into(), v); }
-        let reason = if source == "corpus" { "CORPUS_BREAK" } else if source == "held-out" { "HELD_OUT_FAILED" } else { failure.reason };
-        result.insert("check".into(), failure.reason.into());
-        return rejected(result, reason, failure.detail);
-    }
-    if circuit.num_qubits > unit.spec.qubit_cap {
-        return rejected(result, "QUBIT_CAP", format!("{} qubits, the unit allows {}", circuit.num_qubits, unit.spec.qubit_cap));
-    }
-    result.insert("verdict".into(), "ACCEPTED".into());
-    result.insert("reason_code".into(), "SCORED".into());
-    Value::Object(result)
+    finalize_shots(unit, &circuit, &regs, &digest, shots, settings, result)
 }
 
 pub fn attack(unit: &Unit, target: &[u8], vector: &Value) -> Value {
@@ -392,5 +412,45 @@ mod tests {
         let broken = attack(&u, b"X q0\n", &json!({"unit": "modinv-bn254", "inputs": {"x": "0x2"}}));
         assert_eq!(broken["verdict"], "BREAK");
         assert_eq!(broken["reason_code"], "INPUT_CHANGED");
+    }
+
+    #[test]
+    fn qubit_cap_rejects_before_running_shots() {
+        // Security invariant: enforce unit.spec.qubit_cap before allocating or simulating shots.
+        let u = unit("modmul-bn254").unwrap();
+        let over = u.spec.qubit_cap + 10;
+        let circuit = format!("X q{over}\nX q{over}\n");
+        let settings = Settings { public_shots: 64, held_out_seed: Some(b"cap-check"), held_out_shots: 64, corpus: vec![] };
+        let res = score(&u, circuit.as_bytes(), &settings);
+        assert_eq!(res["verdict"], "REJECTED");
+        assert_eq!(res["reason_code"], "QUBIT_CAP");
+        assert!(res.get("shots_run").is_none());
+        assert!(res.get("shots").is_none());
+    }
+
+    #[test]
+    fn held_out_failure_redacts_expected_output_detail() {
+        let u = unit("modmul-bn254").unwrap();
+        let bytes = b"X q0\nX q0\n";
+        let circuit = circuit::parse(std::str::from_utf8(bytes).unwrap()).unwrap();
+        let regs = registers(&u, &circuit).unwrap();
+        let digest = Sha256::digest(bytes);
+        let settings = Settings {
+            public_shots: 0,
+            held_out_seed: Some(b"held-out-privacy-check"),
+            held_out_shots: 1,
+            corpus: vec![],
+        };
+        let shots = vec![Shot {
+            inputs: vec![BigUint::from(7u32), BigUint::from(11u32)],
+            source: "held-out",
+        }];
+        let res = finalize_shots(&u, &circuit, &regs, &digest, shots, &settings, Map::new());
+        assert_eq!(res["verdict"], "REJECTED");
+        assert_eq!(res["reason_code"], "HELD_OUT_FAILED");
+        assert_eq!(res["failed_on"], "held-out");
+        assert_eq!(res["check"], "WRONG_OUTPUT");
+        assert!(res.get("failing_input").is_none());
+        assert_eq!(res["detail"], "held-out shot mismatch");
     }
 }

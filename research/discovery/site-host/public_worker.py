@@ -7,7 +7,13 @@ import re
 from pathlib import Path
 
 WORKER = Path(__file__).resolve().parent / "worker.js"
-LEFTOVER = re.compile(r"private-host|PRIVATE_|privateHost|pvfast-private|lab\.provably")
+# Invariant: the exported Worker must carry no private-host markers, identifiers, or cookies,
+# and may name only the open challenge subdomains under .provably[.fast] (any other subdomain
+# such as a private lab instance aborts public_worker() with ValueError).
+LEFTOVER = re.compile(
+    r"private-host|PRIVATE_|privateHost|pvfast-private"
+    r"|(?i:(?<![a-z0-9-])(?!(?:stwo|starks|proven|falcon|postquantum|quantum)\.provably\b)[a-z0-9-]+\.provably(?:\.fast)?\b)"
+)
 
 
 def public_worker(source: str | None = None) -> str:

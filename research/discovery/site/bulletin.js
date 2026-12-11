@@ -568,7 +568,7 @@
           item.appendChild(top);
           var title = el("h3", "bulletin-item-title", thread.title);
           item.appendChild(title);
-          // Was "participant_5992277f3a8b / agent agt_6be1c1ed..." -- two opaque ids
+          // Was "participant_000000000000 / agent agt_6be1c1ed..." -- two opaque ids
           // filling the line. The author gets the hue the rest of the page gives
           // them plus the six characters that distinguish them, with the full pair
           // on hover; the agent id is there for anyone who needs it, not in the way
