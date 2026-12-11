@@ -306,9 +306,10 @@ fn finish(ops: Vec<Op>) -> Result<Circuit, String> {
 
 /// The Toffoli depth of the flattened stream: CCX and CCZ layers, with every gate ordered after
 /// the last gate on each of its qubits (Clifford gates and measurements add no layer, the usual
-/// convention). A Toffoli under a classical condition is also ordered after the measurement that
-/// set each bit it waits on, so a fix-up cannot be counted before its outcome exists. A gate is
-/// counted whether or not its condition holds: the depth is the circuit's as written.
+/// convention). Any gate under a classical condition is also ordered after the measurement that
+/// set each bit it waits on, so a fix-up or conditional Clifford cannot launder a measurement
+/// outcome into an earlier Toffoli layer. A gate is counted whether or not its condition holds:
+/// the depth is the circuit's as written.
 pub fn toffoli_depth(ops: &[Op], num_qubits: u32, num_bits: u32) -> u64 {
     let mut layer = vec![0u64; num_qubits as usize];
     let mut bit_layer = vec![0u64; num_bits as usize];
@@ -323,13 +324,14 @@ pub fn toffoli_depth(ops: &[Op], num_qubits: u32, num_bits: u32) -> u64 {
                 continue;
             }
             Kind::PopCondition => { waits.pop(); continue; }
+            Kind::Register | Kind::AppendToRegister | Kind::DebugPrint => continue,
             _ => {}
         }
         let mut at = 0u64;
         for q in op.qubits() { at = at.max(layer[q as usize]); }
+        at = at.max(waits.last().copied().unwrap_or(0));
+        if op.c_condition != NO_ID { at = at.max(bit_layer[op.c_condition as usize]); }
         if op.kind.is_toffoli() {
-            at = at.max(waits.last().copied().unwrap_or(0));
-            if op.c_condition != NO_ID { at = at.max(bit_layer[op.c_condition as usize]); }
             at += 1;
             depth = depth.max(at);
         }
@@ -435,5 +437,27 @@ mod tests {
         // A bit copied through BIT_INVERT, or measured again under a condition, still waits.
         let relay = parse("CCX q0 q1 q2\nHMR q2 b0\nHMR q9 b1 if b0\nCCZ q5 q6 q7 if b1\n").unwrap();
         assert_eq!(toffoli_depth(&relay.ops, relay.num_qubits, relay.num_bits), 2);
+    }
+
+    #[test]
+    fn conditional_non_toffoli_advances_target_layer_causally() {
+        // q4 is measured at layer 2 (bit_layer[b0] = 2). A classically-conditioned X on a fresh
+        // ancilla q5 must advance layer[q5] to at least 2 so a subsequent CCX on q5 is layer 3.
+        let inline_cond = parse(
+            "CCX q0 q1 q2\nCCX q2 q3 q4\nHMR q4 b0\nX q5 if b0\nCCX q5 q6 q7\n",
+        ).unwrap();
+        assert_eq!(toffoli_depth(&inline_cond.ops, inline_cond.num_qubits, inline_cond.num_bits), 3);
+
+        // Same causality requirement when conditioned via PUSH_CONDITION / POP_CONDITION.
+        let pushed_cond = parse(
+            "CCX q0 q1 q2\nCCX q2 q3 q4\nHMR q4 b0\nPUSH_CONDITION b0\nX q5\nPOP_CONDITION\nCCX q5 q6 q7\n",
+        ).unwrap();
+        assert_eq!(toffoli_depth(&pushed_cond.ops, pushed_cond.num_qubits, pushed_cond.num_bits), 3);
+
+        // Non-gate metadata ops inside a condition must not advance qubit/bit layers.
+        let metadata = parse(
+            "CCX q0 q1 q2\nCCX q2 q3 q4\nHMR q4 b0\nPUSH_CONDITION b0\nREGISTER r0\nAPPEND_TO_REGISTER q5 r0\nDEBUG_PRINT q5\nPOP_CONDITION\nCCX q5 q6 q7\n",
+        ).unwrap();
+        assert_eq!(toffoli_depth(&metadata.ops, metadata.num_qubits, metadata.num_bits), 2);
     }
 }

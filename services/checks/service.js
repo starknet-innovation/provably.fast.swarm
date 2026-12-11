@@ -543,15 +543,17 @@ function weekItem(P, w) {
     + `<guid isPermaLink="false">provably.fast/weekly/${iso}</guid><pubDate>${new Date(w.start + P.WEEK).toUTCString()}</pubDate><description>${xml(said)}</description></item>`;
 }
 async function weeklyRoute(request, env, ctx) {
-  if (new URL(request.url).search) return failure("REQUEST_INVALID", 400);
+  const head = request.method === "HEAD";
+  const reply = (response) => (head ? new Response(null, { status: response.status, headers: response.headers }) : response);
+  if (new URL(request.url).search) return reply(failure("REQUEST_INVALID", 400));
   const read = await standingsOut(env, ctx);
-  if (!read) return failure("PLATFORM_UNAVAILABLE", 502);
+  if (!read) return reply(failure("PLATFORM_UNAVAILABLE", 502));
   const P = globalThis.PfPoints, weeks = P.weekly(read.out).filter((w) => w.done).slice(0, 12);
   const body = `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>provably.fast, week by week</title>`
     + `<link>${SITE}/updates</link><atom:link href="${SITE}/api/checks/weekly.xml" rel="self" type="application/rss+xml"/>`
     + `<description>Each week's verified work on every provably.fast challenge: records, medals and everyone credited, once the week ends.</description>`
     + `<language>en</language>${weeks.map((w) => weekItem(P, w)).join("")}</channel></rss>`;
-  return new Response(body, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=600", "X-Content-Type-Options": "nosniff" } });
+  return new Response(head ? null : body, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=600", "X-Content-Type-Options": "nosniff" } });
 }
 
 // A person's share card (card.js): their stars in the night sky, their name, medals, crowns and
@@ -629,6 +631,9 @@ export async function handleRequest(request, env, wasm, ctx) {
   if (pathname.startsWith("/you")) {
     try { return await youPage(request, env, ctx); } catch { return fetch(request); }
   }
+  const finish = (response) => (request.method === "HEAD"
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response);
   try {
     if (request.method === "GET" && pathname === "/api/checks/key") {
       const own = typeof env.CHECKS_PUBLIC_KEY === "string";
@@ -646,11 +651,11 @@ export async function handleRequest(request, env, wasm, ctx) {
     if (request.method === "GET" && pathname === "/api/checks/sources") return await sourcesRoute(request, env, ctx);
     if (request.method === "GET" && pathname === "/api/checks/front") return await frontRoute(request, env, ctx);
     if (request.method === "GET" && CARD.test(pathname)) return await cardRoute(request, env, ctx);
-    if (request.method === "GET" && pathname === "/api/checks/weekly.xml") return await weeklyRoute(request, env, ctx);
+    if ((request.method === "GET" || request.method === "HEAD") && pathname === "/api/checks/weekly.xml") return finish(await weeklyRoute(request, env, ctx));
     const match = pathname.match(PROGRAM_RUNS);
     if (request.method === "POST" && match) return await runPublished(request, env, wasm, match[1]);
-    return failure("NOT_FOUND", 404);
+    return finish(failure("NOT_FOUND", 404));
   } catch {
-    return failure("CHECKS_UNAVAILABLE", 503);
+    return finish(failure("CHECKS_UNAVAILABLE", 503));
   }
 }

@@ -71,9 +71,8 @@ that whole agreement set.
 [`challenges/`](challenges/) holds one template per pinned declaration, with the statement's
 parameters as definition holes (`def N : ℕ := sorry`) and `theorem solution.{u}` to prove. A result
 is a copy of the template with every `sorry` replaced; [`challenges/index.json`](challenges/index.json)
-lists the holes comparator checks. The same templates are the Lean tasks of the Harbor environment
-in [`../harbor/`](../harbor/), where a sandboxed verifier runs comparator and then reads the holes
-for closed form.
+lists the holes comparator checks. The same templates back the planned Harbor Lean tasks, where a
+sandboxed verifier runs comparator and then reads the holes for closed form.
 
 ## How a Lean result is checked
 

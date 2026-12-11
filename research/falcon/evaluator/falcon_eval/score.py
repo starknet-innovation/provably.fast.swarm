@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -39,6 +40,30 @@ def set_digest(items: list[Case]) -> str:
     canonical = json.dumps([[c.message, list(c.public_key), list(c.signature)] for c in items],
                            separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+_ANY_HEX = re.compile(r"0x[0-9a-fA-F]+")
+_EVAL_REF = re.compile(r"eval\.cairo|\b(?:score|base|sig)_held\w*\b|\b(?:setup|none)_pk_\d+\b", re.IGNORECASE)
+_SNIPPET_LINE = re.compile(r"^\s*(?:\d+\s*\||\||-->|\^+|~+|= (?:note|help):)")
+
+
+def sanitize_log_tail(output: str, eval_source: str = "", limit: int = 3000) -> str:
+    """Strip lines referencing eval.cairo (and their diagnostic snippets) and redact hex literals
+    that could expose held-out inputs."""
+    _ = eval_source
+    kept: list[str] = []
+    skip_snippet = False
+    for line in output.splitlines():
+        if _EVAL_REF.search(line):
+            kept.append("[redacted: eval.cairo]")
+            skip_snippet = True
+            continue
+        if skip_snippet:
+            if not line.strip() or _SNIPPET_LINE.match(line):
+                continue
+            skip_snippet = False
+        kept.append(_ANY_HEX.sub("0x<redacted>", line))
+    return "\n".join(kept)[-limit:]
 
 
 def no_results(outcome: workspace.Run) -> tuple[str, str]:
@@ -72,14 +97,20 @@ def run(baseline: Path, patch: bytes, hidden: list[Case], checks: list[Case], wo
     conditional = policy.conditional(tree, surface.paths)
     if conditional:
         return finish("REJECTED", "PATCH_CONDITIONAL_COMPILATION", paths=list(conditional))
+    forbidden = policy.forbidden_syscalls(tree, surface.paths)
+    if forbidden:
+        return finish("REJECTED", "PATCH_FORBIDDEN_SYSCALL", paths=list(forbidden))
     result["paths"] = list(surface.paths)
-    workspace.add_package(tree, cairo_tests.render(hidden, checks))
+    tests_source = cairo_tests.render(hidden, checks)
+    workspace.add_package(tree, tests_source)
     outcome = workspace.snforge(tree, timeout_s, offline)
     if outcome.timed_out:
         return finish("REJECTED", "TIMEOUT")
+    if outcome.duplicate_tests:
+        return finish("REJECTED", "SNFORGE_OUTPUT_INVALID")
     if not outcome.tests:
         verdict, reason = no_results(outcome)
-        return finish(verdict, reason, log_tail=outcome.output[-3000:])
+        return finish(verdict, reason, log_tail=sanitize_log_tail(outcome.output, tests_source))
     expected = {f"{'ok' if c.expect else 'no'}_{c.name}" for c in checks}
     expected |= {f"score_{c.name}" for c in hidden} | {f"base_{c.name}" for c in hidden}
     missing = sorted(expected - set(outcome.tests))
@@ -87,6 +118,9 @@ def run(baseline: Path, patch: bytes, hidden: list[Case], checks: list[Case], wo
         if workspace.killed(outcome):
             return finish("REJECTED", "OUT_OF_MEMORY", missing=missing[:20])
         return finish("INFRASTRUCTURE_FAILED", "TESTS_MISSING", missing=missing[:20])
+    unexpected = sorted(set(outcome.tests) - expected)
+    if unexpected:
+        return finish("REJECTED", "SNFORGE_OUTPUT_INVALID", unexpected=unexpected[:20])
     failed = sorted(name for name in expected if not outcome.tests[name].passed)
     failed_checks = [n for n in failed if not n.startswith(("score_", "base_"))]
     if failed_checks:
@@ -94,11 +128,15 @@ def run(baseline: Path, patch: bytes, hidden: list[Case], checks: list[Case], wo
     if failed:
         # A held-out signature was rejected; which one stays private with the held-out set.
         return finish("REJECTED", "HELD_OUT_SIGNATURE_REJECTED", failed_count=len(failed))
+    if outcome.returncode != 0:
+        return finish("INFRASTRUCTURE_FAILED", "SNFORGE_NONZERO_EXIT")
     gas: list[tuple[int, int]] = []
     for case in hidden:
         measured, base = outcome.tests[f"score_{case.name}"].gas, outcome.tests[f"base_{case.name}"].gas
         if measured is None or base is None:
             return finish("INFRASTRUCTURE_FAILED", "GAS_MISSING")
+        if base < 0 or measured <= base:
+            return finish("INFRASTRUCTURE_FAILED", "GAS_INVALID")
         blocks = int(case.name.split("_b")[-1]) if "_b" in case.name else 0
         gas.append((measured - base, blocks))
     by_blocks: dict[str, int] = {}

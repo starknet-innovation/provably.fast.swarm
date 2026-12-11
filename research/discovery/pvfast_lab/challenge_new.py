@@ -42,10 +42,14 @@ PROPOSE = ("Open a Challenge proposal issue in the provably.fast repository and 
 
 
 def next_steps(kind: str, folder: Path) -> list[str]:
-    steps = ["Replace every TODO in challenge.toml, brief.md and rules.md.",
-             "Write the verifier in verifier/, then each failing test in verifier/tests/. A control "
-             "is an input with the result the verifier must give for it."]
-    if kind in PROGRAMS:
+    steps = ["Replace every TODO in challenge.toml, brief.md and rules.md."]
+    if kind == "reviewed":
+        steps.append("Write the review-record rule in rules.md and challenge.toml ([rules] record), "
+                     "then replace each failing test in verifier/tests/test_reviews.py against your "
+                     "record file.")
+    else:
+        steps.append("Write the verifier in verifier/, then each failing test in verifier/tests/. A control "
+                     "is an input with the result the verifier must give for it.")
         steps.append("Replace the two files in samples/ with a submission the verifier must accept "
                      "and one it must refuse.")
     steps += [f"Check it on your machine: ./pvfast challenge demo {shlex.quote(str(folder))}",
@@ -123,7 +127,11 @@ def challenge_toml(name: str, title: str, kind: str, today: datetime.date) -> st
               "[[rules.changes]]", 'version = "1"', f"effective = {today.isoformat()}",
               'summary = "The first rules."', "",
               "[[verifier]]", f"kind = {quoted(kind)}", 'path = "verifier"',
-              "# Run from this folder, offline. Its tests fail until the controls are written.",
+              "# Run from this folder, offline. "
+              + ("Its tests fail until the record checks are written."
+                 if kind == "reviewed" else "Its tests fail until the controls are written."),
+              "# Drop -I -S if your tests need a virtualenv or third-party packages; for Rust/Lean",
+              "# commands that do not start with python3, pass --allow-any-command to challenge demo.",
               'tests = "python3 -I -S -m unittest discover -s verifier/tests -t verifier"']
     if kind in PROGRAMS:
         suffix = SAMPLE_SUFFIX[kind]

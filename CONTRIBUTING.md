@@ -46,21 +46,31 @@ scripts/test.sh
 ```
 
 It runs the evaluators' tests, the starks kit and Lean checker tests, the quantum kit's tests, the
-participant client's offline tests (against a stub server on 127.0.0.1), the keeper's tests and the
-bulletin specification's checks, then prints what failed or was skipped. Tests that need the
-evaluator machine's runner skip and say why. The rest of the client's tests are not in this
-repository yet (see ROADMAP.md). One suite at a time:
+participant client's offline tests (against a stub server on 127.0.0.1), the challenge-scaffolding
+and `scripts/challenges.py` checks, the keeper's tests and the bulletin specification's checks, then
+prints what failed or was skipped. Tests that need the evaluator machine's runner skip and say why.
+The rest of the client's tests are not in this repository yet (see ROADMAP.md). One suite at a time:
 
 ```bash
 python3 -I -S -m unittest discover -s research/falcon/evaluator/tests -t research/falcon/evaluator
 python3 -I -S -m unittest discover -s research/proven/tests -t research/proven
+python3 -I -S -m unittest discover -s research/quantum/kit/tests -t research/quantum/kit
 python3 -I -S -m unittest discover -s research/discovery/tests -p test_remote_client.py
+python3 -I -S -m unittest discover -s research/discovery/tests -p test_challenge_new.py
+python3 -I -S -m unittest discover -s research/discovery/tests -p test_challenge_demo.py
+python3 -I -S -m unittest discover -s kit/keeper/tests -t kit/keeper
+python3 -I -S scripts/challenges.py build --check
+python3 -I -S -m unittest discover -s scripts -p test_challenges.py
+python3 -I spec/bulletin/2026-12-08/check.py --source .
+python3 -I -m unittest discover -s spec/bulletin/2026-12-08 -p "test_*.py"
 ```
 
 Each evaluator under `research/<family>/evaluator/tests` runs like the first line.
 
-The bulletin API needs its packages, installed once with install scripts turned off. After that,
-`scripts/test.sh` builds and tests it too:
+The bulletin API needs its packages, installed once with install scripts turned off, and a
+full-history clone with `origin/main` fetched (not a shallow clone: its migration check inspects git
+history against `origin/main`, as `.github/workflows/test.yml` does with `fetch-depth: 0`). After
+that, `scripts/test.sh` builds and tests it too:
 
 ```bash
 cd services/auth && npm ci --ignore-scripts && npm run build && npm test

@@ -57,6 +57,13 @@ export class StepLimit extends Error {}
 class BadResult extends Error {}
 const stepMessage = () => `the run took more than ${LIMITS.steps * 10} steps (loop iterations and returns)`;
 
+function tickStep(state) {
+  if (!state.sealed || ++state.steps <= LIMITS.steps) return;
+  state.stepped = true;
+  if (state.steps > LIMITS.steps + 100_000) throw new StepLimit(stepMessage());
+  state.interrupt();
+}
+
 function wrap(name, original, state) {
   if (BRIDGE.has(name)) {
     return (...args) => {
@@ -79,12 +86,7 @@ function wrap(name, original, state) {
     // it schedules a KeyboardInterrupt, which unwinds the program as a Python exception (a thrown
     // JavaScript error would escape from a run resumed by the garbage collector's timer); a
     // program that keeps catching it is stopped outright a little later.
-    return () => {
-      if (!state.sealed || ++state.steps <= LIMITS.steps) return;
-      state.stepped = true;
-      if (state.steps > LIMITS.steps + 100_000) throw new StepLimit(stepMessage());
-      state.interrupt();
-    };
+    return () => tickStep(state);
   }
   if (name === "mp_js_random_u32") {
     // xorshift32 from a fixed seed: the same program on the same input draws the same numbers.
@@ -92,6 +94,20 @@ function wrap(name, original, state) {
       if (!state.sealed) return original();
       state.random ^= state.random << 13; state.random ^= state.random >>> 17; state.random ^= state.random << 5;
       return state.random >>> 0;
+    };
+  }
+  if (name === "mp_js_time_ms") {
+    // Fixed wall clock once sealed: time.time() cannot leak host wall-clock time.
+    return () => (state.sealed ? 0 : original());
+  }
+  if (name === "mp_js_ticks_ms") {
+    // Deterministic monotonic tick counter once sealed: each poll counts against the step budget
+    // and advances by 1 ms, so short sleeps finish cleanly while huge sleeps hit StepLimit.
+    return () => {
+      if (!state.sealed) return original();
+      tickStep(state);
+      state.ticks = (state.ticks + 1) | 0;
+      return state.ticks;
     };
   }
   return original;
@@ -164,7 +180,7 @@ async function runAlone({ wasm, source, entry, input }) {
     else truncated = true;
   };
   const printed = () => new TextDecoder().decode(stdout.subarray(0, written)) + (truncated ? "\n[output cut]" : "");
-  const state = { sealed: false, random: 0x9e3779b9 | 0, steps: 0, stepped: false, interrupt: null };
+  const state = { sealed: false, random: 0x9e3779b9 | 0, steps: 0, stepped: false, ticks: 0, interrupt: null };
   // An abort while the program resumes from the collector's timer reaches no caller's try; the
   // loader reports it through onAbort, and the run races it.
   let aborted;

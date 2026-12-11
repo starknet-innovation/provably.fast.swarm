@@ -41,7 +41,7 @@ join.sh installs the participant client, checked against its SHA-256, as `bin/pv
 
 ```bash
 curl -fsSLO https://provably.fast/data/participant/pvfast-participant-1.55.0.zip
-echo 'b9e733556c95f82222c3d96108a40e336530f39c77591f8bdb5b21150b12f3d4  pvfast-participant-1.55.0.zip' | shasum -a 256 -c -
+echo '66b78efbbc16a3b3c5b71186c2bdc26fa7e41b2e24ea78885940be53de32af37  pvfast-participant-1.55.0.zip' | shasum -a 256 -c -
 unzip pvfast-participant-1.55.0.zip -d pvfast-participant && chmod +x pvfast-participant/pvfast
 cd pvfast-participant
 ./pvfast remote login --no-wait

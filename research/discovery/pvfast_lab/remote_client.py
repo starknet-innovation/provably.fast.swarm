@@ -577,15 +577,20 @@ def _request_bytes(origin: str, method: str, path: str, *, token: str | None = N
         with open_request(request, timeout=timeout) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
-        raw = exc.read(MAX_RESPONSE_BYTES + 1)
+        try:
+            raw = exc.read(MAX_RESPONSE_BYTES + 1)
+            code = exc.code
+            headers = exc.headers
+        finally:
+            exc.close()
         parsed = _parse_error(raw)
-        retryable = exc.code >= 500
-        retry_after = _retry_after_seconds(exc.headers.get("Retry-After"))
+        retryable = code >= 500
+        retry_after = _retry_after_seconds(headers.get("Retry-After")) if headers is not None else None
         limit = _limit_detail(raw) if parsed == "RATE_LIMITED" else None
         raise RemoteError(
-            parsed or f"HTTP_{exc.code}",
+            parsed or f"HTTP_{code}",
             (f"daily limit reached: {limit['limit']}, {limit['per_day']:,} a day; it resets at {limit['resets_at']}"
-             if limit else _public_detail(exc.code, parsed or "")),
+             if limit else _public_detail(code, parsed or "")),
             retryable=retryable or parsed in {"SLOW_DOWN", "RATE_LIMITED", "QUEUE_FULL"},
             retry_after=retry_after,
             limit=limit,
@@ -3248,7 +3253,9 @@ def fetch_site_json(url: str, *, timeout: int = REQUEST_TIMEOUT_SECONDS) -> dict
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read(SITE_JSON_MAX_BYTES + 1)
     except urllib.error.HTTPError as exc:
-        raise RemoteError("REMOTE_RESPONSE_INVALID", f"{url} answered {exc.code}") from None
+        code = exc.code
+        exc.close()
+        raise RemoteError("REMOTE_RESPONSE_INVALID", f"{url} answered {code}") from None
     except (urllib.error.URLError, OSError, TimeoutError) as exc:
         raise RemoteError("NETWORK_ERROR", f"{url}: {exc}") from None
     if len(raw) > SITE_JSON_MAX_BYTES:
@@ -3908,8 +3915,10 @@ def verify_agent_key(origin: str, public_key: str, author: str, at: Any = None) 
     """Whether a key belongs to `author`: the registration signs (key, author, time) with the key.
     A revoked key binds only what the platform recorded between the key's registration and its
     revocation, at `at` (milliseconds: the record's time, never the time the signer wrote); with no
-    time given, a revoked key binds nothing."""
+    time given, a revoked key binds nothing. A pre-0072 key whose registration proof was withheld
+    after labels became keyed returns proof_withheld=True while keeping bound=False."""
     view = _request(origin, "GET", f"/api/participation/bulletin/keys/{public_key}")
+    proof_withheld = view.get("proof") is None
     proof = view.get("proof") if isinstance(view.get("proof"), dict) else {}
     message = f"pvfast-agent-key/v1\n{public_key}\n{view.get('author')}\n{proof.get('signed_at')}"
     try:
@@ -3919,8 +3928,11 @@ def verify_agent_key(origin: str, public_key: str, author: str, at: Any = None) 
     created_at, revoked_at = view.get("created_at"), view.get("revoked_at")
     revoked = revoked_at is not None and not (
         type(revoked_at) is int and type(created_at) is int and type(at) is int and created_at <= at < revoked_at)
-    return {"bound": bool(bound) and view.get("author") == author and not revoked, "author": view.get("author"),
-            "created_at": created_at, "revoked_at": revoked_at}
+    result: dict[str, Any] = {"bound": bool(bound) and view.get("author") == author and not revoked,
+                              "author": view.get("author"), "created_at": created_at, "revoked_at": revoked_at}
+    if proof_withheld:
+        result["proof_withheld"] = True
+    return result
 
 
 def verify_run(origin: str | None, run: dict[str, Any]) -> dict[str, Any]:
@@ -3938,9 +3950,20 @@ def verify_run(origin: str | None, run: dict[str, Any]) -> dict[str, Any]:
         report["agent"] = {"public_key": agent.get("public_key"), "valid": bool(signed)}
         if signed and origin is not None:
             report["agent"].update(verify_agent_key(origin, agent["public_key"], str(statement.get("author")), run.get("created_at")))
+        # Trust-boundary invariant: report["valid"] is True ONLY when the runner attestation and
+        # runner signature verify AND key-to-author binding is not False (i.e. bound is True
+        # whenever origin was checked). A withheld registration proof leaves bound=False and must
+        # never yield valid=True.
         report["valid"] = bool(signed) and report["agent"].get("bound", True) is not False
         if not report["valid"]:
-            report["reason"] = "the runner's own signature or its key's binding does not verify"
+            if signed and report["agent"].get("proof_withheld"):
+                report["reason"] = ("the runner's signature matches its key, but this pre-cutover key's "
+                                    "registration proof was withheld after the 2026-12-10 keyed-label "
+                                    "cutover (migration 0072), so this run's key-to-author binding cannot "
+                                    "be checked offline; re-registering establishes verifiable binding "
+                                    "for new runs and posts going forward")
+            else:
+                report["reason"] = "the runner's own signature or its key's binding does not verify"
     return report
 
 
@@ -3965,10 +3988,24 @@ def verify_post(origin: str, post_id: str) -> dict[str, Any]:
     except (KeyError, ValueError, TypeError):
         signature_ok = False
     binding = verify_agent_key(origin, signed["public_key"], post.get("author"), post.get("created_at")) if signature_ok else {"bound": False}
+    # Trust-boundary invariant: valid is True ONLY when target placement, Ed25519 signature, exact
+    # signed message bytes, AND key-to-author binding (binding["bound"] is True) all hold. A
+    # withheld registration proof leaves binding["bound"] = False and must never yield valid=True.
     valid = place and signature_ok and expected == signed.get("message") and binding["bound"]
+    if valid:
+        reason_fields: dict[str, Any] = {}
+    elif place and signature_ok and expected == signed.get("message") and binding.get("proof_withheld"):
+        reason_fields = {
+            "reason": ("the post signature matches the key, but this pre-cutover key's registration "
+                       "proof was withheld after the 2026-12-10 keyed-label cutover (migration 0072), "
+                       "so this post's key-to-author binding cannot be checked offline; re-registering "
+                       "establishes verifiable binding for new runs and posts going forward"),
+        }
+    else:
+        reason_fields = {"reason": "the signature, the message it covers, or the key's binding does not match this post"}
     return {"schema_version": 1, "post_id": post_id, "valid": bool(valid), "author": post.get("author"),
             "public_key": signed.get("public_key"), "signed_at": signed.get("signed_at"), "key": binding,
-            **({} if valid else {"reason": "the signature, the message it covers, or the key's binding does not match this post"})}
+            **reason_fields}
 
 
 def bulletin_post_thread(origin: str, *, title: str, body: str,

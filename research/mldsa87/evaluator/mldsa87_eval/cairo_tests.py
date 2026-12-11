@@ -9,8 +9,10 @@ into what is measured. Three kinds of test:
 - setup_<key> runs the setup on its own (its L2 gas minus none_<key>'s is what setting up an
   account costs) and, like every test that sets an account up, fails when one setup transaction
   uses more than SETUP_GAS_LIMIT;
-- a check, ok_<case> or no_<case>, asks the account's path at the crate level (every part of the
-  key's work, then the cached check) and must answer the expected verdict without panicking.
+- a check, ok_<case> or no_<case>, runs in the same deployed account `__validate__` context (via
+  `ready` / `try_ready`) so a verifier cannot distinguish check cases from scored held-out
+  transactions; ok_<case> must return `starknet::VALIDATED` and no_<case> must refuse cleanly
+  without returning `starknet::VALIDATED`.
 """
 from __future__ import annotations
 
@@ -44,8 +46,14 @@ fn verify(message_hash: felt252, public_key: Span<felt252>, signature: Span<felt
 """
 
 ACCOUNT = f"""use core::testing::get_available_gas;
-use pq_accounts::accounts::ml_dsa_87::{{IMlDsa87CacheDispatcher, IMlDsa87CacheDispatcherTrait}};
-use pq_accounts::utils::interface::{{IPqAccountDispatcher, IPqAccountDispatcherTrait}};
+use pq_accounts::accounts::ml_dsa_87::{{
+    IMlDsa87CacheDispatcher, IMlDsa87CacheDispatcherTrait, IMlDsa87CacheSafeDispatcher,
+    IMlDsa87CacheSafeDispatcherTrait,
+}};
+use pq_accounts::utils::interface::{{
+    IPqAccountDispatcher, IPqAccountDispatcherTrait, IPqAccountSafeDispatcher,
+    IPqAccountSafeDispatcherTrait,
+}};
 use snforge_std::{{
     ContractClassTrait, DeclareResultTrait, declare, start_cheat_signature, start_cheat_transaction_hash,
 }};
@@ -77,6 +85,44 @@ fn ready(public_key: Array<felt252>, message_hash: felt252, signature: Span<felt
     start_cheat_transaction_hash(address, message_hash);
     start_cheat_signature(address, signature);
     IPqAccountDispatcher {{ contract_address: address }}
+}}
+
+/// Like `ready`, returning `Result::Ok(Option::None)` when the account refuses `public_key` at
+/// deploy or `fill_cache`, and `Result::Err('setup over limit')` when any setup transaction exceeds
+/// `SETUP_GAS_LIMIT`.
+#[feature("safe_dispatcher")]
+fn try_ready(
+    public_key: Array<felt252>, message_hash: felt252, signature: Span<felt252>,
+) -> Result<Option<IPqAccountSafeDispatcher>, felt252> {{
+    let class = declare("MlDsa87Account").unwrap().contract_class();
+    let mut calldata = array![];
+    public_key.serialize(ref calldata);
+    let (address, _) = match class.deploy(@calldata) {{
+        Result::Ok(deployed) => deployed,
+        Result::Err(_) => {{ return Result::Ok(Option::None); }},
+    }};
+    let setup = IMlDsa87CacheSafeDispatcher {{ contract_address: address }};
+    let mut index = 0;
+    while index != cache::PARTS {{
+        let before = get_available_gas();
+        match setup.fill_cache() {{
+            Result::Ok(()) => {{
+                if before - get_available_gas() > SETUP_GAS_LIMIT {{
+                    return Result::Err('setup over limit');
+                }}
+            }},
+            Result::Err(data) => {{
+                if !data.is_empty() && *data.at(0) == 'malformed public key' {{
+                    return Result::Ok(Option::None);
+                }}
+                panic(data);
+            }},
+        }}
+        index += 1;
+    }}
+    start_cheat_transaction_hash(address, message_hash);
+    start_cheat_signature(address, signature);
+    Result::Ok(Option::Some(IPqAccountSafeDispatcher {{ contract_address: address }}))
 }}
 """
 
@@ -137,27 +183,58 @@ def render(score: list[Case], checks: list[Case]) -> str:
     for case in checks:
         if case.expect is None:
             raise ValueError("checks need an expected verdict")
-        call = f"verify({hex(case.message)}, pk.span(), sig.span())"
-        prefix, assertion = ("ok", call) if case.expect else ("no", f"!{call}")
-        out += ["#[test]", f"fn {prefix}_{case.name}() {{", f"    let pk = {keys[case.public_key]}();",
-                f"    let sig = sig_{case.name}();", f"    assert!({assertion});", "}", ""]
+        pk, message = keys[case.public_key], hex(case.message)
+        if case.expect:
+            out += ["#[test]", f"fn ok_{case.name}() {{", f"    let sig = sig_{case.name}();",
+                    f"    let account = ready({pk}(), {message}, sig.span());",
+                    "    assert!(account.__validate__(array![]) == starknet::VALIDATED);", "}", ""]
+        else:
+            out += ["#[test]", '#[feature("safe_dispatcher")]', f"fn no_{case.name}() {{",
+                    f"    let sig = sig_{case.name}();",
+                    f"    match try_ready({pk}(), {message}, sig.span()) {{",
+                    '        Result::Err(_) => panic!("setup transaction over the limit"),',
+                    "        Result::Ok(Option::None) => {},",
+                    "        Result::Ok(Option::Some(account)) => match account.__validate__(array![]) {",
+                    "            Result::Ok(v) => assert!(v != starknet::VALIDATED),",
+                    "            Result::Err(data) => assert!(!data.is_empty() && *data.at(0) == 'Account: invalid signature'),",
+                    "        },",
+                    "    }", "}", ""]
     return "\n".join(out)
 
 
 def render_probe(case: Case) -> str:
-    """Three tests for one input: which of probe_true / probe_false passes is the verdict; the
-    difference between that one and probe_base, which builds the key's parts and nothing else, is
-    what the cached check costs."""
-    call = f"verify({hex(case.message)}, pk.span(), sig.span())"
+    """Three tests for one input in the deployed account `__validate__` context: which of
+    probe_true / probe_false passes is the verdict; the difference between that one and
+    probe_base, which sets up the same account and transaction without calling `__validate__`, is
+    what validation costs."""
     return "\n".join([
         CRATE,
+        ACCOUNT,
+        f"fn msg() -> felt252 {{\n    {hex(case.message)}\n}}", "",
         f"fn pk() -> Array<felt252> {{\n    array![{felts(case.public_key)}]\n}}", "",
         f"fn sig() -> Array<felt252> {{\n    array![{felts(case.signature)}]\n}}", "",
-        "#[test]", "fn probe_true() {", "    let pk = pk();", "    let sig = sig();",
-        f"    assert!({call});", "}", "",
-        "#[test]", "fn probe_false() {", "    let pk = pk();", "    let sig = sig();",
-        f"    assert!(!{call});", "}", "",
-        # The baseline holds for any input, message 0 included: it only builds the parts.
-        "#[test]", "fn probe_base() {", "    let pk = pk();", "    let sig = sig();",
-        "    let _stored = parts(pk.span());", "    assert!(sig.len() + 1 != 0);", "}", "",
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_true() {",
+        "    let sig = sig();",
+        "    let Result::Ok(Option::Some(account)) = try_ready(pk(), msg(), sig.span()) else {",
+        '        panic!("account setup failed");',
+        "    };",
+        "    match account.__validate__(array![]) {",
+        "        Result::Ok(v) => assert!(v == starknet::VALIDATED),",
+        '        Result::Err(_) => panic!("validate rejected"),',
+        "    }", "}", "",
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_false() {",
+        "    let sig = sig();",
+        "    match try_ready(pk(), msg(), sig.span()) {",
+        '        Result::Err(_) => panic!("setup transaction over the limit"),',
+        "        Result::Ok(Option::None) => {},",
+        "        Result::Ok(Option::Some(account)) => match account.__validate__(array![]) {",
+        "            Result::Ok(v) => assert!(v != starknet::VALIDATED),",
+        "            Result::Err(data) => assert!(!data.is_empty() && *data.at(0) == 'Account: invalid signature'),",
+        "        },",
+        "    }", "}", "",
+        # The baseline holds for any input, message 0 and malformed keys included.
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_base() {",
+        "    let sig = sig();",
+        "    let _account = try_ready(pk(), msg(), sig.span());",
+        "    assert!(sig.len() + 1 != 0);", "}", "",
     ])

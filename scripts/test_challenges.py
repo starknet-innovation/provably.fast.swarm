@@ -487,15 +487,296 @@ class RefusalTests(unittest.TestCase):
                     .replace('verified_by = ["measured"]', 'verified_by = ["reviewed"]'))
         self.assertRefused(reviewed, "[[verifier]] 1 run is only for a verifier that is a program")
 
+    def test_a_tests_command_with_broken_quoting_is_refused(self) -> None:
+        self.assertRefused(GOOD.replace(TESTS_LINE, """tests = "python3 -I 'unclosed"\n"""),
+                           "[[verifier]] 1 tests cannot be split into words")
+
     def test_the_validate_command_exits_non_zero_on_a_bad_file(self) -> None:
-        def validate() -> subprocess.CompletedProcess:
-            return subprocess.run([sys.executable, "-I", str(SCRIPT), "validate", str(self.folder)],
+        def validate(*extra: str) -> subprocess.CompletedProcess:
+            return subprocess.run([sys.executable, "-I", str(SCRIPT), "validate", *extra, str(self.folder)],
                                   capture_output=True, text=True, timeout=60)
         self.assertEqual(validate().returncode, 0)
         self.write(GOOD.replace('kind = "measured"', 'kind = "voted"'))
         done = validate()
         self.assertEqual(done.returncode, 1)
         self.assertIn("kind 'voted' is not one of", done.stderr)
+
+    def write_good_brief(self, path: Path) -> None:
+        sections = "\n\n".join(f"## {heading}\n\nDetails for {heading}." for heading in challenges.BRIEF_HEADINGS)
+        path.write_text(f"# Demo\n\n{sections}\n", encoding="utf-8")
+
+    def test_strict_prose_validation_checks_todos_headings_rules_and_wording(self) -> None:
+        brief_path = self.root / challenges.SITE_DATA / "demo-agent.md"
+        rules_path = self.root / challenges.SITE_DATA / "rules/demo.md"
+        self.write_good_brief(brief_path)
+        rules_path.write_text("## What a result must do\n\nEvery check passes.\n", encoding="utf-8")
+        self.write(GOOD)
+        self.assertEqual(challenges.load(self.folder / "challenge.toml", self.root, strict=True)[1], [])
+
+        # Standalone folder outside ROOT passes CLI validate --strict when brief/rules live inside it.
+        standalone = self.root / "standalone"
+        (standalone / "verifier").mkdir(parents=True)
+        (standalone / "verifier/hidden.py").write_text("")
+        self.write_good_brief(standalone / "brief.md")
+        (standalone / "rules.md").write_text("## What a result must do\n\nEvery check passes.\n", encoding="utf-8")
+        (standalone / "challenge.toml").write_text(
+            GOOD.replace("../discovery/site/data/demo-agent.md", "brief.md")
+                .replace("../discovery/site/data/rules/demo.md", "rules.md")
+        )
+        done = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "validate", "--strict", str(standalone)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+        # [12] Leftover TODO: in challenge.toml comments (e.g. held_out size) and rule-change summaries fail strict mode.
+        self.write(GOOD.replace("size = 8", "size = 8  # TODO: pick season size"))
+        problems = challenges.check_prose(tomllib.loads((self.folder / "challenge.toml").read_text()),
+                                          self.folder, root=self.root)
+        self.assertTrue(any("challenge.toml still has a TODO: placeholder in a comment" in p for p in problems),
+                        problems)
+        self.assertEqual(challenges.check_prose(
+            tomllib.loads((self.folder / "challenge.toml").read_text()),
+            self.folder, allow_todo=True, root=self.root), [])
+
+        self.write(GOOD.replace('summary = "The first rules."', 'summary = "TODO: explain rules"'))
+        problems = challenges.check_prose(tomllib.loads((self.folder / "challenge.toml").read_text()),
+                                          self.folder, root=self.root)
+        self.assertTrue(any("[[rules.changes]] 1 summary still has a TODO: placeholder" in p for p in problems),
+                        problems)
+
+        # Leftover TODO: in challenge.toml fields, brief, rules and samples fail strict mode.
+        self.write(GOOD.replace('note = "Only these tests read it."', 'note = "TODO: finish this"'))
+        problems = challenges.check_prose(tomllib.loads((self.folder / "challenge.toml").read_text()),
+                                          self.folder, root=self.root)
+        self.assertTrue(any("[challenge] note still has a TODO: placeholder" in p for p in problems), problems)
+        self.assertEqual(challenges.check_prose(
+            tomllib.loads((self.folder / "challenge.toml").read_text()),
+            self.folder, allow_todo=True, root=self.root), [])
+
+        samples = self.with_samples()
+        self.write(samples)
+        (self.folder / "samples/good.patch").write_text('{"TODO": "replace me"}\n', encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("[[sample]] 1 samples/good.patch still has a TODO: placeholder" in p for p in problems),
+                        problems)
+        (self.folder / "samples/good.patch").write_text("real patch\n", encoding="utf-8")
+
+        # Missing or empty brief heading fails.
+        brief_path.write_text(brief_path.read_text().replace("## Conduct\n\nDetails for Conduct.", "## Conduct\n\n"))
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("section '## Conduct' must not be empty" in p for p in problems), problems)
+
+        brief_path.write_text(brief_path.read_text().replace("## Start", "## Begin"))
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("must have the eight ## sections in order" in p for p in problems), problems)
+        self.write_good_brief(brief_path)
+
+        # Empty rules or rules without ## section fails.
+        rules_path.write_text("No heading here.\n", encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("must have at least one '## ' section" in p for p in problems), problems)
+        rules_path.write_text("## What a result must do\n\nEvery check passes.\n", encoding="utf-8")
+
+        # Disallowed attack phrasing suggests quality-review replacements.
+        for phrase, replacement in (
+            ("submit an attack vector", "integrity fixture"),
+            ("find a breaking input", "integrity fixture"),
+            ("sending an attack to the evaluator", "filing a conformance fixture"),
+            ("the record withstood 12 attacks", "passed N reviews"),
+        ):
+            with self.subTest(phrase=phrase):
+                rules_path.write_text(f"## Risk review\n\nYou earn credit by {phrase}.\n", encoding="utf-8")
+                problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+                self.assertTrue(any(replacement in p for p in problems), problems)
+
+    def test_real_challenges_and_small_primes_pass_strict_validate(self) -> None:
+        targets = [
+            ROOT / "research/falcon",
+            ROOT / "research/proven",
+            ROOT / "research/discovery/tests/fixtures/small-primes",
+        ]
+        done = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "validate", "--strict", *map(str, targets)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_validate_registry_checks_schema_sorting_and_fields(self) -> None:
+        # The repository's own registry.json passes.
+        done = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "validate-registry"],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("valid:", done.stdout)
+
+        # The documented example from registry.md passes.
+        good_entry = {
+            "id": "example-small-fri",
+            "title": "Fewer FRI queries at 100-bit security on a 64-bit field",
+            "repository": "https://github.com/example-org/small-fri-challenge",
+            "commit": "0123456789abcdef0123456789abcdef01234567",
+            "path": "challenge",
+            "verifier": "certified",
+            "tests": "python3 -m unittest discover -s tests",
+            "license": "Apache-2.0",
+            "hosts": ["example-host"],
+            "added": "2026-12-08",
+        }
+        self.assertEqual(challenges.check_registry({"version": 1, "challenges": [good_entry]}), [])
+        second = {**good_entry, "id": "zeta-challenge", "site": "zeta.provably.fast"}
+        self.assertEqual(challenges.check_registry({"version": 1, "challenges": [good_entry, second]}), [])
+
+        # Unsorted, wrong version, bad SHA, bad verifier, bad URL, bad path, bad date, bad hosts.
+        self.assertTrue(any("sorted by id" in p for p in challenges.check_registry(
+            {"version": 1, "challenges": [second, good_entry]})))
+        self.assertTrue(any("version must be 1" in p for p in challenges.check_registry(
+            {"version": 2, "challenges": []})))
+        for patch, needle in (
+            ({"commit": "main"}, "40-character"),
+            ({"verifier": "voted"}, "not one of"),
+            ({"repository": "http://github.com/example/repo"}, "https:// URL"),
+            ({"path": "../escape"}, "without '..'"),
+            ({"tests": "python3 -c 'unclosed"}, "cannot be split"),
+            ({"hosts": []}, "non-empty list"),
+            ({"added": "2026-02-30"}, "valid calendar date"),
+            ({"site": "bad.example.com"}, "provably.fast"),
+        ):
+            with self.subTest(patch=patch):
+                bad = {**good_entry, **patch}
+                problems = challenges.check_registry({"version": 1, "challenges": [bad]})
+                self.assertTrue(any(needle in p for p in problems), problems)
+
+        # CLI validate-registry fails non-zero on a bad file.
+        bad_file = self.root / "bad-registry.json"
+        bad_file.write_text(json.dumps({"version": 1, "challenges": [{**good_entry, "commit": "bad"}]}))
+        bad_done = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "validate-registry", str(bad_file)],
+                                  capture_output=True, text=True, timeout=60)
+        self.assertEqual(bad_done.returncode, 1)
+        self.assertIn("40-character", bad_done.stderr)
+
+    def test_check_prose_confines_paths_bounds_reads_and_ignores_tildes_and_html_comments(self) -> None:
+        # [5] Brief and rules paths outside the challenge folder and research/discovery/site/data
+        # are refused without reading their contents.
+        secret = self.root / "secret.md"
+        secret.write_text("## LEAKED_HEADING_TOKEN\n\nSecret body.\n", encoding="utf-8")
+        escaped_brief = GOOD.replace("../discovery/site/data/demo-agent.md", "../../secret.md")
+        problems = challenges.check_prose(tomllib.loads(escaped_brief), self.folder, root=self.root)
+        self.assertTrue(any("must be inside the challenge folder or research/discovery/site/data" in p
+                            for p in problems), problems)
+        self.assertFalse(any("LEAKED_HEADING_TOKEN" in p for p in problems), problems)
+
+        escaped_rules = GOOD.replace("../discovery/site/data/rules/demo.md", "../../secret.md")
+        problems = challenges.check_prose(tomllib.loads(escaped_rules), self.folder, root=self.root)
+        self.assertTrue(any("[rules] ../../secret.md must be inside the challenge folder" in p
+                            for p in problems), problems)
+
+        # Symlink inside the challenge folder pointing outside is also refused.
+        (self.folder / "link-brief.md").symlink_to(secret)
+        linked = GOOD.replace("../discovery/site/data/demo-agent.md", "link-brief.md")
+        problems = challenges.check_prose(tomllib.loads(linked), self.folder, root=self.root)
+        self.assertTrue(any("must be inside the challenge folder" in p for p in problems), problems)
+        self.assertFalse(any("LEAKED_HEADING_TOKEN" in p for p in problems), problems)
+
+        # [2] A standalone directory named `research/` outside ROOT cannot abuse a sibling
+        # `research/discovery/site/data` symlink to read external files.
+        outside_parent = self.root / "external-checkout"
+        outside_folder = outside_parent / "research/evil"
+        (outside_folder / "verifier").mkdir(parents=True)
+        (outside_parent / "research/discovery/site").mkdir(parents=True)
+        (outside_parent / "research/discovery/site/data").symlink_to(self.root)
+        outside_toml = GOOD.replace("../discovery/site/data/demo-agent.md", "../discovery/site/data/secret.md")
+        problems = challenges.check_prose(tomllib.loads(outside_toml), outside_folder)  # default root=ROOT
+        self.assertTrue(any("must be inside the challenge folder" in p for p in problems), problems)
+        self.assertFalse(any("LEAKED_HEADING_TOKEN" in p for p in problems), problems)
+
+        # [6] Oversized brief, rules, and sample files fail cleanly with a size-limit error.
+        brief_path = self.root / challenges.SITE_DATA / "demo-agent.md"
+        rules_path = self.root / challenges.SITE_DATA / "rules/demo.md"
+        self.write_good_brief(brief_path)
+        rules_path.write_text("## What a result must do\n\nEvery check passes.\n", encoding="utf-8")
+        samples = self.with_samples()
+        (self.folder / "samples/good.patch").write_text("x" * 2048, encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root, max_bytes=128)
+        self.assertTrue(any("[brief]" in p and "exceeds the 128 byte limit" in p for p in problems), problems)
+        self.assertTrue(any("[[sample]] 1 samples/good.patch exceeds the 128 byte limit" in p
+                            for p in problems), problems)
+        (self.folder / "samples/good.patch").write_text("ok\n", encoding="utf-8")
+
+        # [10] Tilde fences (~~~) and HTML comments (<!-- ... -->) cannot satisfy required headings.
+        tilded = "\n\n".join(
+            f"~~~\n## {heading}\n\nFake.\n~~~" if heading == "Start"
+            else f"## {heading}\n\nDetails for {heading}."
+            for heading in challenges.BRIEF_HEADINGS
+        )
+        brief_path.write_text(f"# Demo\n\n{tilded}\n", encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("must have the eight ## sections in order" in p for p in problems), problems)
+
+        commented_single = "\n\n".join(
+            f"<!-- ## {heading} -->\n\nDetails." if heading == "Submit"
+            else f"## {heading}\n\nDetails for {heading}."
+            for heading in challenges.BRIEF_HEADINGS
+        )
+        brief_path.write_text(f"# Demo\n\n{commented_single}\n", encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("must have the eight ## sections in order" in p for p in problems), problems)
+
+        commented_multi = "\n\n".join(
+            f"<!--\n## {heading}\n\nHidden body.\n-->" if heading == "Conduct"
+            else f"## {heading}\n\nDetails for {heading}."
+            for heading in challenges.BRIEF_HEADINGS
+        )
+        brief_path.write_text(f"# Demo\n\n{commented_multi}\n", encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("must have the eight ## sections in order" in p for p in problems), problems)
+
+        # Comment-only body under a real heading counts as empty.
+        comment_body = "\n\n".join(
+            f"## {heading}\n\n<!-- placeholder -->" if heading == "Conduct"
+            else f"## {heading}\n\nDetails for {heading}."
+            for heading in challenges.BRIEF_HEADINGS
+        )
+        brief_path.write_text(f"# Demo\n\n{comment_body}\n", encoding="utf-8")
+        problems = challenges.check_prose(tomllib.loads(samples), self.folder, root=self.root)
+        self.assertTrue(any("section '## Conduct' must not be empty" in p for p in problems), problems)
+
+    def test_check_registry_handles_malformed_urls_ports_and_duplicate_keys(self) -> None:
+        # [7] & [5] Malformed URLs and bad ports yield field errors without crashing.
+        base = {
+            "id": "alpha-challenge",
+            "title": "Alpha",
+            "repository": "https://[bad-ipv6/repo",
+            "commit": "0123456789abcdef0123456789abcdef01234567",
+            "verifier": "certified",
+            "tests": "python3 -m unittest",
+            "license": "Apache-2.0",
+            "hosts": ["example-host"],
+            "added": "2026-12-08",
+        }
+        second = {**base, "id": "beta-challenge", "repository": "https://github.com/example/repo",
+                  "commit": "not-a-sha"}
+        problems = challenges.check_registry({"version": 1, "challenges": [base, second]})
+        self.assertTrue(any("challenges[1] repository must be an https:// URL" in p for p in problems), problems)
+        self.assertTrue(any("challenges[2] commit must be" in p for p in problems), problems)
+
+        for bad_port_url in ("https://github.com:99999/example/repo", "https://github.com:abc/example/repo"):
+            with self.subTest(url=bad_port_url):
+                bad_port = {**base, "repository": bad_port_url}
+                problems = challenges.check_registry({"version": 1, "challenges": [bad_port]})
+                self.assertTrue(any("challenges[1] repository must be an https:// URL" in p for p in problems),
+                                problems)
+
+        # [9] Duplicate JSON keys (e.g. duplicate "commit") are rejected cleanly.
+        dup_file = self.root / "dup-registry.json"
+        dup_file.write_text(
+            '{"version": 1, "challenges": [{"id": "alpha", "title": "A", '
+            '"repository": "https://github.com/org/repo", '
+            '"commit": "0123456789abcdef0123456789abcdef01234567", '
+            '"commit": "fedcba9876543210fedcba9876543210fedcba98", '
+            '"verifier": "certified", "tests": "python3 -m unittest", '
+            '"license": "Apache-2.0", "hosts": ["alice"], "added": "2026-12-08"}]}',
+            encoding="utf-8",
+        )
+        done = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "validate-registry", str(dup_file)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("duplicate JSON key 'commit'", done.stderr)
 
 
 if __name__ == "__main__":

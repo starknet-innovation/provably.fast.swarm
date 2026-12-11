@@ -115,10 +115,10 @@ before(async () => {
 
 after(() => database.close());
 
-// The readiness producer hashes the Stwo lab's runner scripts, under research/discovery/scripts/.
+// The readiness producer hashes the Stwo challenge's runner scripts, under research/discovery/scripts/.
 // The public repository holds those back, so there the test skips with this reason.
 const NO_LAB_SCRIPTS = existsSync(fileURLToPath(new URL("../../../research/discovery/scripts/", import.meta.url)))
-  ? false : "research/discovery/scripts/ is not in this checkout (the public repository holds the lab's scripts back)";
+  ? false : "research/discovery/scripts/ is not in this checkout (the public repository holds those scripts back)";
 
 test("actual Python readiness producer matches Worker hashing without mutating the frozen campaign", { skip: NO_LAB_SCRIPTS }, async () => {
   const labRoot = fileURLToPath(new URL("../../../research/discovery/", import.meta.url));

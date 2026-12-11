@@ -177,7 +177,7 @@ def build(manifest: dict[str, Any], documents: dict[str, Any],
 
     def source(name: str, pointer: str) -> dict[str, str]:
         return {
-            "url": f"https://github.com/starknet-innovation/provably.fast/blob/{manifest['source_commit']}/research/discovery/site/data/{name}",
+            "url": f"https://github.com/starknet-innovation/provably.fast.swarm/blob/{manifest['source_commit']}/research/discovery/site/data/{name}",
             "input": name, "json_pointer": pointer,
             "sha256": manifest["files"][name]["sha256"],
         }

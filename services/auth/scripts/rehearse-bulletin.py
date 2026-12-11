@@ -31,6 +31,7 @@ import io
 import json
 import os
 import platform
+import re
 import secrets
 import socket
 import stat
@@ -39,6 +40,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -208,6 +210,37 @@ def _wrangler_runtime_identity() -> dict:
         }
 
 
+_SSH_REMOTE = re.compile(r"^(?:[^@/\s]+@)?([A-Za-z0-9.-]+):(.+)$")
+
+
+def _sanitize_repository_url(raw: str | None) -> str | None:
+    """Normalize a git remote URL into a credential-free HTTPS URL, or None if absent/local/invalid."""
+    if not raw:
+        return None
+    value = raw.strip()
+    if not value:
+        return None
+    if "://" not in value:
+        match = _SSH_REMOTE.match(value)
+        if not match:
+            return None
+        host, path = match.group(1), match.group(2)
+        if ("@" not in value and "." not in host) or "\\" in path:
+            return None
+        return f"https://{host}/{path.lstrip('/')}"
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        port = parsed.port
+    except ValueError:
+        return None
+    if not parsed.hostname or parsed.scheme not in {"http", "https", "ssh", "git"}:
+        return None
+    scheme = "https" if parsed.scheme in {"ssh", "git"} else parsed.scheme
+    host = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+    netloc = f"{host}:{port}" if port and parsed.scheme in {"http", "https"} else host
+    return urllib.parse.urlunsplit((scheme, netloc, parsed.path, "", ""))
+
+
 def collect_provenance(origin: str) -> dict:
     def git_value(*arguments: str) -> str | None:
         result = subprocess.run(
@@ -231,7 +264,7 @@ def collect_provenance(origin: str) -> dict:
     return {
         "schema": "provably.fast/bulletin-rehearsal-provenance/v1",
         "source": {
-            "repository": "https://github.com/starknet-innovation/provably.fast.git",
+            "repository": _sanitize_repository_url(git_value("config", "--get", "remote.origin.url")),
             "commit": git_value("rev-parse", "HEAD"),
             "tree": git_value("rev-parse", "HEAD^{tree}"),
             "working_tree_clean": clean.returncode == 0 and not clean.stdout.strip(),

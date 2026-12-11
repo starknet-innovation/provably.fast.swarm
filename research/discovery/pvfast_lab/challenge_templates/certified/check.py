@@ -26,7 +26,7 @@ def check(candidate: object) -> dict:
 
 
 def verdict(report: dict, code: int) -> int:
-    print(json.dumps(report, sort_keys=True))
+    print(json.dumps(report, sort_keys=True, allow_nan=False))
     return code
 
 
@@ -56,15 +56,15 @@ def main(argv: list[str]) -> int:
         return failed("INPUT_UNPARSED", exc)
     try:
         report = check(candidate)
-        line = json.dumps(report, sort_keys=True)
+        line = json.dumps(report, sort_keys=True, allow_nan=False)
     except NotImplementedError as exc:
         return failed("CHECK_NOT_WRITTEN", exc)
     except Exception as exc:  # a fault in check(), whatever the input: ours
         return failed("CHECK_RAISED", exc)
-    if not isinstance(report, dict):
-        return failed("REPORT_INVALID", TypeError(f"check() returned {type(report).__name__}, not a dict"))
+    if not isinstance(report, dict) or not isinstance(report.get("valid"), bool):
+        return failed("REPORT_INVALID", TypeError("check() must return a dict with a boolean 'valid' field"))
     print(line)
-    return 0 if report.get("valid") is True else 1
+    return 0 if report["valid"] else 1
 
 
 if __name__ == "__main__":

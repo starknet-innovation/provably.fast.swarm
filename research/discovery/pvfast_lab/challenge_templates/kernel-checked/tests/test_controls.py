@@ -30,7 +30,24 @@ def run(control: str) -> tuple[int, dict]:
                            str(VERIFIER / "tests" / "controls" / control)],
                           capture_output=True, text=True, timeout=3600)
     lines = done.stdout.strip().splitlines()
-    return done.returncode, json.loads(lines[-1]) if lines else {}
+    if not lines:
+        raise AssertionError(
+            f"no JSON receipt on stdout (returncode={done.returncode}, "
+            f"stdout={done.stdout!r}, stderr={done.stderr!r})"
+        )
+    try:
+        receipt = json.loads(lines[-1])
+    except ValueError as exc:
+        raise AssertionError(
+            f"last line of stdout is not valid JSON: {exc} (returncode={done.returncode}, "
+            f"stdout={done.stdout!r}, stderr={done.stderr!r})"
+        ) from exc
+    if not isinstance(receipt, dict):
+        raise AssertionError(
+            f"last line of stdout is not a JSON object (returncode={done.returncode}, "
+            f"stdout={done.stdout!r}, stderr={done.stderr!r})"
+        )
+    return done.returncode, receipt
 
 
 class Controls(unittest.TestCase):

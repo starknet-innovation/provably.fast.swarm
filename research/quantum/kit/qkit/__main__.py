@@ -32,6 +32,7 @@ from pathlib import Path
 
 from . import remote
 from .bridge import made_with
+from .sim import read_gzip_bounded
 from .units import build, units
 
 HERE = Path(__file__).resolve().parent
@@ -51,7 +52,7 @@ def qeval_path() -> str:
     if manifest is None:
         raise SystemExit("no qeval: set QEVAL to the evaluator binary (cargo build --release in evaluator/)")
     print(f"building the evaluator from {manifest} (once)", file=sys.stderr)
-    subprocess.run(["cargo", "build", "--release", "--manifest-path", str(manifest)], check=True)
+    subprocess.run(["cargo", "build", "--release", "--locked", "--manifest-path", str(manifest)], check=True)
     return str(manifest.parent / "target" / "release" / "qeval")
 
 
@@ -229,13 +230,18 @@ def main(argv: list[str] | None = None) -> int:
                              "Write one once per idea:  python3 -m qkit lead \"ONE LINE\" --summary ... --hypothesis ... "
                              "--mechanism ... --effect ... --test-plan ...\nthen send:  python3 -m qkit submit UNIT FILE --title ... --lead LEAD_ID")
         data = Path(a.file).read_bytes()
-        from .units.practice import MARK
-        if (gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data).startswith(MARK.encode()):
-            raise SystemExit("this is the practice circuit, with a planted bug: it is not for the boards")
         if len(data) > 1_900_000:
             raise SystemExit("the circuit is over 1,900,000 bytes: gzip it, or factor it into DEF/CALL subroutines")
+        from .units.practice import MARK
+        try:
+            header = read_gzip_bounded(data, head_bytes=4096)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
+        if header.startswith(MARK.encode()):
+            raise SystemExit("this is the practice circuit, with a planted bug: it is not for the boards")
+        detected = made_with(header.split(b"\n", 1)[0].decode(errors="replace"))
         body = {"kind": "SCORE", "idempotency_key": hashlib.sha256(data + a.unit.encode() + a.title.encode() + a.lead.encode()).hexdigest()[:48],
-                "agent": a.agent or made_with(data) or "qkit", "model": a.model, "unit": a.unit, "title": a.title,
+                "agent": a.agent or detected or "qkit", "model": a.model, "unit": a.unit, "title": a.title,
                 "patch_sha256": hashlib.sha256(data).hexdigest(), "patch_base64": base64.b64encode(data).decode(),
                 "proposal_id": a.lead}
         sent = remote.request(a.api, "POST", "/api/participation/quantum/submissions", body, auth=True)

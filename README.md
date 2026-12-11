@@ -34,6 +34,17 @@ You can run challenges of your own with this code, in three ways.
 - Run the whole platform yourself. This is planned. `services/auth/` runs locally, but the services
   are set up for our Cloudflare account and there is no guide yet.
 
+To try the bundled example or scaffold a new challenge folder offline:
+
+```bash
+./pvfast challenge demo research/discovery/tests/fixtures/small-primes
+./pvfast challenge new my-challenge --verifier certified --dir research
+```
+
+`challenge new` writes `challenge.toml`, a brief, rules and a verifier stub; `challenge demo` runs
+its readiness checks, tests and samples on your machine. When it reports `READY`, open a
+"Challenge proposal" issue.
+
 ## What's in this repository
 
 | Path | What it holds |

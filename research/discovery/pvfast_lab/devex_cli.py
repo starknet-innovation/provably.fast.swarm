@@ -250,7 +250,7 @@ CONTRIBUTIONS = (
 def contribute_report() -> dict[str, object]:
     from .remote_client import DEFAULT_ORIGIN
     return {"schema": "provably.fast/contribute/v1",
-            "contributors_page": f"{DEFAULT_ORIGIN}/#people-view",
+            "contributors_page": f"{DEFAULT_ORIGIN}/standings",
             "ways": [dict(item) for item in CONTRIBUTIONS]}
 
 
@@ -372,28 +372,33 @@ example, from the repository's root:
   ./pvfast challenge demo research/small-fri"""
 CHALLENGE_DEMO_HELP = """\
 Check a challenge on your machine before you propose it. It runs this folder's
-verifier on your machine, as you, in three steps, each reported PASS, FAIL or
+verifier on your machine, as you, in four steps, each reported PASS, FAIL or
 SKIPPED with its reason:
   1. challenge.toml passes the check of scripts/challenges.py validate;
-  2. each verifier's tests command passes;
-  3. the verifier gives each [[sample]] in challenge.toml the verdict it
+  2. brief.md, rules.md, challenge.toml prose fields and samples pass offline
+     readiness checks (all eight brief headings, rules sections, quality-review
+     wording, and no leftover TODO: markers unless --allow-todo is passed);
+  3. each verifier's tests command passes;
+  4. the verifier gives each [[sample]] in challenge.toml the verdict it
      expects: exit 0 accepted, 1 refused, 2 the verifier's own failure. A 2,
      a timeout or any other status is the verifier's fault, never a refusal.
-A reviewed verifier has no program: people review each result, so step 3 is
+A reviewed verifier has no program: people review each result, so step 4 is
 skipped for it. A folder that challenge new just wrote is not ready by design:
 its tests and its verifier fail until you write them.
 
 The folder's code runs as you: it can read your files and use the network,
 so run only code you trust. The demo itself uses no network and no shell.
-Each command runs from the folder, gets only PATH, HOME, TMPDIR and the locale
-from your environment, and is stopped after --timeout seconds. Only commands
-that start with python3 run, as this Python, unless you pass
---allow-any-command.
+Each command runs from the folder, gets only PATH, HOME, TMPDIR, the locale
+and toolchain homes (VIRTUAL_ENV, CARGO_HOME, RUSTUP_HOME, ELAN_HOME) from
+your environment, and is stopped after --timeout seconds. Only commands that
+start with python3 run, as this Python, unless you pass --allow-any-command.
 
-Needs Python 3.11 or newer. Exit status: 0 ready, 1 not ready (a step
-failed), 2 the demo could not run."""
+Needs Python 3.11 or newer. Exit status: 0 ready to propose, 1 not ready (a step
+failed), 2 draft ready (--allow-todo only, TODO checks skipped) or the demo could
+not run."""
 CHALLENGE_DEMO_EXAMPLE = """\
 example, from the repository's root:
+  ./pvfast challenge demo research/discovery/tests/fixtures/small-primes
   ./pvfast challenge demo research/small-fri"""
 
 
@@ -438,7 +443,9 @@ def add_challenge_parser(commands: argparse._SubParsersAction, fmt: str) -> None
                      "code as you",
         description=CHALLENGE_DEMO_HELP, epilog=CHALLENGE_DEMO_EXAMPLE,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    challenge_demo.add_argument("folder", type=Path, help="the challenge's folder, the one that holds challenge.toml")
+    challenge_demo.add_argument(
+        "folder", nargs="?", default=None, type=Path,
+        help="the challenge's folder, the one that holds challenge.toml")
     challenge_demo.add_argument("--timeout", type=timeout_seconds, default=DEFAULT_TIMEOUT,
                                 help=f"seconds each command may run before the demo stops it "
                                      f"(default {DEFAULT_TIMEOUT})")
@@ -446,6 +453,9 @@ def add_challenge_parser(commands: argparse._SubParsersAction, fmt: str) -> None
                                 help="also run tests and run commands that do not start with python3; "
                                      "they still run with no shell, the time limit and the small "
                                      "environment")
+    challenge_demo.add_argument("--allow-todo", action="store_true",
+                                help="allow leftover TODO: placeholders in challenge.toml, brief.md, "
+                                     "rules.md and samples while testing verifier mechanics")
     challenge_demo.add_argument("--format", choices=("json", "human"), default=fmt, help=FORMAT_HELP)
 
 
@@ -984,14 +994,28 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(report, sort_keys=True))
             return 0
         elif args.command == "challenge" and args.challenge_command == "demo":
+            if args.folder is None:
+                raise DevexError(
+                    "CHALLENGE_FOLDER_REQUIRED",
+                    "challenge demo needs the folder that holds challenge.toml",
+                    next_action="Try the bundled example: "
+                                "./pvfast challenge demo research/discovery/tests/fixtures/small-primes "
+                                "or scaffold a new challenge: "
+                                "./pvfast challenge new <name> --verifier certified --dir research",
+                )
             from .challenge_demo import demo, human_text as demo_text
-            report = demo(args.folder, timeout=args.timeout, allow_any_command=args.allow_any_command)
-            ready = report["status"] == "READY"
+            report = demo(args.folder, timeout=args.timeout, allow_any_command=args.allow_any_command,
+                          allow_todo=args.allow_todo)
+            status = report["status"]
             if args.format == "human":
-                emit(demo_text(report), sys.stdout if ready else sys.stderr)
+                emit(demo_text(report), sys.stdout if status in ("READY", "DRAFT_READY") else sys.stderr)
             else:
                 print(json.dumps(report, sort_keys=True))
-            return 0 if ready else 1  # 2 stays for a demo that could not run
+            if status == "READY":
+                return 0
+            if status == "DRAFT_READY":
+                return 2
+            return 1
         elif args.command == "challenge":
             from .challenge_new import human_text, new_challenge
             report = new_challenge(args.name, parent=args.dir, kind=args.verifier, title=args.title)

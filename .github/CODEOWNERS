@@ -5,9 +5,15 @@
 *                                    @starknet-innovation/provably-fast-maintainers
 
 /crates/                             @starknet-innovation/provably-fast-maintainers
+/Cargo.toml                          @starknet-innovation/provably-fast-maintainers
+/Cargo.lock                          @starknet-innovation/provably-fast-maintainers
+/rust-toolchain.toml                 @starknet-innovation/provably-fast-maintainers
 /research/*/evaluator/               @starknet-innovation/provably-fast-maintainers
+/research/*/challenge.toml           @starknet-innovation/provably-fast-maintainers
 /research/proven/kit/                @starknet-innovation/provably-fast-maintainers
 /research/proven/lean/               @starknet-innovation/provably-fast-maintainers
+/research/proven/mathematics/        @starknet-innovation/provably-fast-maintainers
+/registry.json                       @starknet-innovation/provably-fast-maintainers
 /research/discovery/site/points.js   @starknet-innovation/provably-fast-maintainers
 /research/discovery/site/data/       @starknet-innovation/provably-fast-maintainers
 /research/discovery/site-host/       @starknet-innovation/provably-fast-maintainers

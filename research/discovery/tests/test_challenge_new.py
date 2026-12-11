@@ -167,6 +167,10 @@ class ChallengeNewTests(unittest.TestCase):
             with self.subTest(type(error).__name__):
                 self.assertEqual(outcome(good, raising(error)), (2, "CHECK_RAISED"))
         self.assertEqual(outcome(good, lambda candidate: ["a", "list"]), (2, "REPORT_INVALID"))
+        for bad_report in ({}, {"valid": 1}, {"valid": "true"}, {"valid": None}):
+            with self.subTest(bad_report=bad_report):
+                self.assertEqual(outcome(good, lambda candidate, r=bad_report: r), (2, "REPORT_INVALID"))
+        self.assertEqual(outcome(good, lambda candidate: {"valid": True, "score": float("nan")}), (2, "CHECK_RAISED"))
         self.assertEqual(outcome(good, lambda candidate: {"valid": True, "set": {1}}), (2, "CHECK_RAISED"))
         # Input that is not JSON, not UTF-8 or too large is the input's fault.
         for data in (b"{", b"\xff\xfe", b""):
@@ -208,6 +212,39 @@ class ChallengeNewTests(unittest.TestCase):
                 self.assertEqual(outcome(lambda path: {"verdict": "REJECTED"}), (1, "REJECTED"))
                 self.assertEqual(outcome(lambda path: {"verdict": "MAYBE"}), (2, ours))
                 self.assertEqual(outcome(lambda path: "ACCEPTED"), (2, ours))
+                self.assertEqual(outcome(lambda path: {"verdict": "ACCEPTED", "score": float("nan")}), (2, ours))
+                sample_file = self.parent / f"hash-{kind}.txt"
+                sample_file.write_bytes(b"hello\n")
+                self.assertEqual(
+                    program.sha256_file(sample_file),
+                    "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+                )
+
+    def test_reviewed_next_steps_and_tests_comment_stay_accurate(self) -> None:
+        _, out, _ = self.new("peer-reviewed", "--verifier", "reviewed")
+        report = json.loads(out)
+        joined = " ".join(report["next_steps"])
+        self.assertNotIn("A control is an input", joined)
+        self.assertIn("test_reviews.py", joined)
+        toml_text = (self.parent / "peer-reviewed/challenge.toml").read_text()
+        self.assertIn("Drop -I -S", toml_text)
+        self.assertIn("--allow-any-command", toml_text)
+
+    def test_template_controls_run_helper_reports_diagnostics_on_bad_stdout(self) -> None:
+        for kind, script in (("certified", "check.py"), ("measured", "score.py"), ("kernel-checked", "check.py")):
+            with self.subTest(kind):
+                self.new(f"diag-{kind}", "--verifier", kind)
+                folder = self.parent / f"diag-{kind}"
+                (folder / "verifier" / script).write_text(
+                    "import sys; print('not json'); print('boom', file=sys.stderr); sys.exit(3)\n"
+                )
+                controls = stub(folder / "verifier/tests/test_controls.py")
+                with self.assertRaises(AssertionError) as caught:
+                    controls.run("missing.input")
+                message = str(caught.exception)
+                self.assertIn("returncode=3", message)
+                self.assertIn("not json", message)
+                self.assertIn("boom", message)
 
     def test_an_existing_folder_is_never_overwritten(self) -> None:
         taken = self.parent / "taken"

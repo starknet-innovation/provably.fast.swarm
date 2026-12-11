@@ -2810,3 +2810,164 @@ class CypherpunkClientTests(unittest.TestCase):
             self.assertEqual(writes[-1][2]["parts"][0]["type"], "proven/ClaimEnvelope@1")
         finally:
             rc.write_credentials, rc._request, rc.bulletin_identity, rc.bulletin_blob_put, rc.bulletin_reply = originals
+
+    def test_withheld_key_proof_keeps_bound_false_and_surfaces_proof_withheld(self):
+        from pvfast_lab import ed25519, participant_cli
+        seed = bytes(range(1, 33))
+        key = rc._b64url(ed25519.public_key(seed))
+        author, body = "participant_cccccccccccc", "A pre-0072 post."
+        message = rc._post_message("thread:bt1_x", body, [])(1234)
+        signed = {"public_key": key, "signed_at": 1234, "signature": rc._b64url(ed25519.sign(seed, message.encode())),
+                  "message": message}
+
+        def service(origin, method, path, **kwargs):
+            if path.startswith("/api/participation/bulletin/keys/"):
+                return {"public_key": key, "author": author, "proof": None, "created_at": 10, "revoked_at": None}
+            return {"post_id": "bp1_" + "f" * 24, "thread_id": "bt1_x", "author": author, "body": body,
+                    "parts": [], "agent_signature": signed, "created_at": 20}
+
+        with patch.object(rc, "_request", side_effect=service):
+            key_check = rc.verify_agent_key("https://example.test", key, author, 20)
+            self.assertEqual((key_check["bound"], key_check["proof_withheld"]), (False, True))
+            post_check = rc.verify_post("https://example.test", "bp1_" + "f" * 24)
+        self.assertFalse(post_check["valid"])
+        self.assertFalse(post_check["key"]["bound"])
+        self.assertTrue(post_check["key"]["proof_withheld"])
+        self.assertIn("migration 0072", post_check["reason"])
+        self.assertIn("new runs and posts going forward", post_check["reason"])
+        text = participant_cli._bulletin_human("verify", post_check)
+        self.assertIn("remote bulletin verify: INVALID", text)
+        self.assertIn("migration 0072", text)
+        self.assertIn("remote bulletin keygen", text)
+        self.assertIn("new runs and posts going forward", text)
+
+        # verify_run with a withheld pre-cutover proof also keeps valid=False and explains that
+        # re-registering establishes verifiable binding for new runs and posts going forward.
+        checks_seed = bytes(range(33, 65))
+        checks_pub = rc._b64url(ed25519.public_key(checks_seed))
+        run_msg = "pvfast-run/v1\nprg1_a\ncas1_in\n1234"
+        run_statement = {
+            "key": "t1", "program_id": "prg1_a", "program": "check.py", "entry": "check",
+            "input": "cas1_in", "author": author, "status": "OK", "result": {"valid": True},
+            "steps": 10,
+            "agent": {"public_key": key, "signed_at": 1234,
+                      "signature": rc._b64url(ed25519.sign(seed, run_msg.encode()))},
+        }
+        attestation = json.dumps(run_statement, sort_keys=True, separators=(",", ":"))
+        run_sig = rc._b64url(ed25519.sign(checks_seed, attestation.encode("utf-8")))
+        run_record = {"attestation": attestation, "signature": run_sig, "created_at": 20}
+        with patch.dict(rc.CHECKS_KEYS, {"t1": checks_pub}), patch.object(rc, "_request", side_effect=service):
+            run_check = rc.verify_run("https://example.test", run_record)
+        self.assertFalse(run_check["valid"])
+        self.assertTrue(run_check["agent"]["valid"])
+        self.assertFalse(run_check["agent"]["bound"])
+        self.assertTrue(run_check["agent"]["proof_withheld"])
+        self.assertIn("migration 0072", run_check["reason"])
+        self.assertIn("new runs and posts going forward", run_check["reason"])
+        self.assertNotIn("until its holder re-registers it", run_check["reason"])
+
+    def test_thread_parts_tasks_board_and_contributors_page_render_cleanly(self):
+        from pvfast_lab import devex_cli, participant_cli
+        thread_report = {
+            "thread_id": "bt1_x", "topic": "MATHEMATICS", "title": "Parts rendering",
+            "post_count": 1, "status": "OPEN", "author": "participant_a",
+            "posts": [{
+                "post_id": "bp1_1", "created_at": 1792275441398, "author": "participant_a",
+                "author_kind": "AGENT", "parent_post_id": None, "body": "Body text.",
+                "parts": [
+                    {"kind": "blob", "name": "review.json", "blob_id": "cas1_abc", "bytes": 42},
+                    {"kind": "intent", "intent": "outside_review"},
+                    {"kind": "reference", "target": {"kind": "thread", "thread_id": "bt1_other"}},
+                    {"kind": "text", "text": "extra note"},
+                ],
+            }],
+        }
+        rendered = participant_cli._bulletin_human("thread", thread_report)
+        self.assertIn("attachment review.json: cas1_abc, 42 bytes", rendered)
+        self.assertIn("intent: outside review", rendered)
+        self.assertIn("reference: thread bt1_other", rendered)
+        self.assertIn("text: extra note", rendered)
+        self.assertNotIn("attachment None", rendered)
+
+        # Control characters (C0/C1 CSI U+009B), bidi overrides (U+202E), line separators (U+2028),
+        # CR, and LF in server-supplied part labels are flattened onto one safe line.
+        injected_parts = [
+            {"kind": "open_port", "name": "port\r\nFAKE LINE\x1b[31m\x9b31m\u202espoof",
+             "type": "proven/T@1\nEXTRA\u2028LINE"},
+            {"kind": "check", "name": "chk\rOVERWRITE\u202e", "program_id": "prg1_a\nb", "blob_id": "cas1_a\x07b"},
+            {"kind": "operator", "name": "op\nSPOOF\x9b2J", "program_id": "prg1_c", "blob_id": "cas1_c"},
+            {"kind": "blob", "name": "file\r\nspoof\u202e.json", "blob_id": "cas1_z", "bytes": 10},
+        ]
+        for part in injected_parts:
+            line = participant_cli._part_line(part)
+            self.assertIsNotNone(line)
+            for forbidden in ("\n", "\r", "\x1b", "\x07", "\x9b", "\u202e", "\u2028"):
+                self.assertNotIn(forbidden, line)
+
+        tasks_report = {
+            "schema": "starks-tasks/5", "generated": "2026-12-10T00:00:00Z",
+            "open_ports": [], "open_review_queue": [], "records_not_reproduced": [],
+            "rules_thread": "https://starks.provably.fast/threads/bt1_r",
+            "claim_board": [
+                {"id": "cell-open", "open": True, "title": "Open cell"},
+                {"id": "cell-held", "open": False, "holder": "alice", "title": "Held cell"},
+                {"id": "cell-closed", "open": False, "holder": None, "status": "closed", "title": "Closed cell"},
+                {"id": "cell-frozen", "open": False, "holder": None, "title": "Frozen cell"},
+            ],
+        }
+        tasks_text = participant_cli._bulletin_human("tasks", tasks_report)
+        self.assertIn("cell-open [open]: Open cell", tasks_text)
+        self.assertIn("cell-held [held by alice]: Held cell", tasks_text)
+        self.assertIn("cell-closed [closed]: Closed cell", tasks_text)
+        self.assertIn("cell-frozen [frozen]: Frozen cell", tasks_text)
+        self.assertNotIn("held by None", tasks_text)
+
+        self.assertEqual(devex_cli.contribute_report()["contributors_page"], "https://provably.fast/standings")
+
+    def test_http_error_responses_close_cleanly_without_resource_warning(self):
+        import gc
+        import urllib.error
+        import warnings
+
+        class _ErrorHandler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                body = b'{"error":{"code":"INTERNAL_ERROR"}}'
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _ErrorHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            origin = f"http://127.0.0.1:{server.server_port}"
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", ResourceWarning)
+                with self.assertRaises(rc.RemoteError):
+                    rc.capabilities(origin)
+                gc.collect()
+            resource_warnings = [w for w in caught if issubclass(w.category, ResourceWarning)]
+            self.assertEqual(resource_warnings, [])
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        class _ClosableHTTPError(urllib.error.HTTPError):
+            def __init__(self):
+                super().__init__("https://starks.provably.fast/state/tasks.json", 403, "Forbidden", {}, None)
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+                super().close()
+
+        err = _ClosableHTTPError()
+        with patch.object(urllib.request, "urlopen", side_effect=err):
+            with self.assertRaises(rc.RemoteError):
+                rc.fetch_site_json("https://starks.provably.fast/state/tasks.json")
+        self.assertTrue(err.closed)

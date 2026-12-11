@@ -3741,16 +3741,162 @@ test("B17h: on a coset domain the transform certifies what the Horner budget ref
   assert.equal(refused.certification.status, "TOO_LARGE");
 });
 
-test("B17f: over a composite modulus the certification evaluates every point, as the kit does", async () => {
+test("B17f: a composite modulus is rejected outright", async () => {
   const token = await cliLogin();
   const thread = await json(await run("/api/participation/bulletin/threads", {
     method: "POST", token, originHeader: null, body: threadBody({ topic: "MATHEMATICS" }) }));
-  // Interpolation modulo 4 is not exact, so the witness's own points are not taken from the words.
+  // Certification is defined only over prime fields; composite moduli like p = 4 are refused.
   const composite = { p: 4, k: 2, A: 2, domain: [0, 2, 1], f: [1, 1, 1], g: [0, 0, 1], challenges: [{ z: 3, witness: [0, 1] }] };
   assert.equal(code(await attach(token, thread.thread_id, "composite", [
     { content: JSON.stringify(composite), name: "composite.json", type: "proven/BadChallengeInstance@1" }])), 201);
   const [mod4] = await lastParts(thread.thread_id);
-  assert.deepEqual([mod4.certification.certified, mod4.certification.first_failures], [0, [[3, "agreement 1 < 2"]]]);
+  assert.deepEqual([mod4.certification.certified, mod4.certification.first_failures], [0, [[0, "p must be prime"]]]);
+});
+
+test("B17i: stale v1 certification snapshots refresh on ports and thread views, and cross-family blobs stay isolated", async () => {
+  const token = await cliLogin();
+  const thread = await json(await run("/api/participation/bulletin/threads", {
+    method: "POST", token, originHeader: null, body: threadBody({ topic: "MATHEMATICS" }) }));
+  // (a) Plant a forged unreduced f[0] = p post with a stale v1 CERTIFIED snapshot (no checker_version).
+  const p = 97;
+  const forged = {
+    p, k: 2, A: 3, domain: [1, 2, 3, 4], f: [p, 0, 0, 0], g: [0, 0, 0, 0],
+    challenges: [{ z: 5, witness: [0, 1] }, { z: 6, witness: [0, 1] }],
+  };
+  assert.equal(code(await attach(token, thread.thread_id, "forged-v1", [
+    { content: JSON.stringify(forged), name: "forged.json", type: "proven/BadChallengeInstance@1" }])), 201);
+  const [part] = await lastParts(thread.thread_id);
+  const staleV1 = { status: "CERTIFIED", p, n: 4, k: 2, A: 3, listed: 2, certified: 2, strict: 0, failures: 0, first_failures: [] };
+  await env.DB.prepare(
+    "UPDATE bulletin_certification SET status = 'CERTIFIED', p = 999, n = 4, k = 2, agreement = 3, listed = 2, "
+    + "certified = 2, failures = 0, result_json = ? WHERE blob_id = ?",
+  ).bind(JSON.stringify(staleV1), part.blob_id).run();
+  const postRow = await env.DB.prepare("SELECT id, parts_json FROM bulletin_post WHERE parts_json LIKE ?")
+    .bind(`%${part.blob_id}%`).first();
+  const staleParts = JSON.parse(postRow.parts_json);
+  staleParts[0].certification = { ...staleV1, per_n: 0.5, previous_best: null, record: true, cell: "open" };
+  await env.DB.prepare("UPDATE bulletin_post SET parts_json = ? WHERE id = ?")
+    .bind(JSON.stringify(staleParts), postRow.id).run();
+
+  // Listing ports recertifies the stale v1 blob and returns certified: 0, record: false.
+  const ports = await json(await run(`/api/participation/bulletin/ports?thread=${thread.thread_id}`, { originHeader: null }));
+  const forgedPort = ports.ports.find((row) => row.blob_id === part.blob_id);
+  assert.deepEqual([forgedPort.certified, forgedPort.record], [0, false]);
+
+  // Reading the original post via projectPost also reflects certified: 0, record: false, and DB columns match v2.
+  const [refreshed] = await lastParts(thread.thread_id);
+  assert.deepEqual([refreshed.certification.certified, refreshed.certification.record, refreshed.certification.checker_version], [0, false, 2]);
+  const dbRow = await env.DB.prepare(
+    "SELECT p, n, k, agreement, certified, failures FROM bulletin_certification WHERE blob_id = ?",
+  ).bind(part.blob_id).first();
+  assert.deepEqual([dbRow.p, dbRow.n, dbRow.k, dbRow.agreement, dbRow.certified, dbRow.failures], [p, 4, 2, 3, 0, 2]);
+
+  // (b) A dual-schema blob matching both RS @2 and Circle @1 never overwrites the other family's cached row.
+  const circle = JSON.parse(await fixture("circle-n16.json"));
+  const dual = {
+    ...circle, p: 97, domain: Array.from({ length: 16 }, (_, i) => i + 1),
+  };
+  const dualText = JSON.stringify(dual);
+  assert.equal(code(await attach(token, thread.thread_id, "dual-circle", [
+    { content: dualText, name: "dual-circle.json", type: "proven/CircleBadChallengeInstance@1" }])), 201);
+  const [circlePart] = await lastParts(thread.thread_id);
+  assert.deepEqual([circlePart.certification.code, circlePart.certification.p, circlePart.certification.certified], ["Circle", 2147483647, 1]);
+
+  // Reattaching the exact same blob as RS @2 evaluates it under RS without corrupting the Circle cache row.
+  assert.equal(code(await attach(token, thread.thread_id, "dual-rs", [
+    { content: dualText, name: "dual-rs.json", type: "proven/BadChallengeInstance@2" }])), 201);
+  const [rsPart] = await lastParts(thread.thread_id);
+  assert.deepEqual([rsPart.certification.code, rsPart.certification.p, rsPart.certification.certified], [undefined, 97, 0]);
+  const dualRow = await env.DB.prepare(
+    "SELECT p, certified, result_json FROM bulletin_certification WHERE blob_id = ?",
+  ).bind(circlePart.blob_id).first();
+  assert.deepEqual([dualRow.p, dualRow.certified, JSON.parse(dualRow.result_json).code], [2147483647, 1, "Circle"]);
+  const dualRecords = await json(await run("/api/participation/bulletin/records?topic=MATHEMATICS", { originHeader: null }));
+  const dualEntries = dualRecords.instances.filter((row) => row.blob_id === circlePart.blob_id);
+  assert.deepEqual(dualEntries.map((row) => [row.name, row.code, row.certified]), [["dual-circle.json", "Circle", 1]]);
+});
+
+test("B17j: stale v1 snapshots are excluded from standings and records, suppressed on reads, and never starved by v2 TOO_LARGE rows", async () => {
+  const token = await cliLogin();
+  const thread = await json(await run("/api/participation/bulletin/threads", {
+    method: "POST", token, originHeader: null, body: threadBody({ topic: "MATHEMATICS" }) }));
+  const validV2 = JSON.parse(await fixture("proven-instance-n32-v2.json"));
+  const type = "proven/BadChallengeInstance@1";
+  const forged = (salt) => ({
+    p: 91, k: 2, A: 3, domain: [1, 2, 3, 4], f: [0, 0, 0, salt], g: [0, 0, salt, 0],
+    challenges: [{ z: 1, witness: [0, 1] }, { z: 2, witness: [0, 1] }],
+  });
+  const staleIds = [];
+  for (const salt of [1, 2]) {
+    assert.equal(code(await attach(token, thread.thread_id, `stale-${salt}`, [
+      { content: JSON.stringify(forged(salt)), name: `stale${salt}.json`, type }])), 201);
+    const [part] = await lastParts(thread.thread_id);
+    staleIds.push(part.blob_id);
+    const v1 = salt === 1
+      ? { status: "CERTIFIED", p: validV2.p, n: validV2.domain.length, k: validV2.k, A: validV2.A,
+          listed: 999, certified: 999, strict: 999, failures: 0, first_failures: [] }
+      : { status: "CERTIFIED", p: 91, n: 4, k: 2, A: 3, listed: 2, certified: 2, strict: 2, failures: 0, first_failures: [] };
+    await env.DB.prepare(
+      "UPDATE bulletin_certification SET status = 'CERTIFIED', p = ?, n = ?, k = ?, agreement = ?, "
+      + "listed = ?, certified = ?, failures = 0, result_json = ? WHERE blob_id = ?",
+    ).bind(v1.p, v1.n, v1.k, v1.A, v1.listed, v1.certified, JSON.stringify(v1), part.blob_id).run();
+    const post = await env.DB.prepare("SELECT id, parts_json FROM bulletin_post WHERE parts_json LIKE ?")
+      .bind(`%${part.blob_id}%`).first();
+    const parts = JSON.parse(post.parts_json);
+    parts[0].certification = { ...v1, per_n: 0.5, previous_best: null, record: true, cell: "open" };
+    await env.DB.prepare("UPDATE bulletin_post SET parts_json = ? WHERE id = ?").bind(JSON.stringify(parts), post.id).run();
+  }
+  // Attach a newer v2 TOO_LARGE instance above the two stale v1 posts.
+  const tooLargeInst = {
+    p: 2013265921, k: 2048, A: 2049,
+    domain: Array.from({ length: 4096 }, (_, i) => i + 1),
+    f: new Array(4096).fill(0), g: new Array(4096).fill(0),
+    witness_sets: Array.from({ length: 20 }, (_, i) => Array.from({ length: 2048 }, (_, j) => (i + j) % 4096).sort((a, b) => a - b)),
+    challenges: Array.from({ length: 20 }, (_, i) => ({ z: i + 1, witness: i })),
+  };
+  assert.equal(code(await attach(token, thread.thread_id, "v2-too-large", [
+    { content: JSON.stringify(tooLargeInst), name: "huge.json", type: "proven/BadChallengeInstance@2" }])), 201);
+  const [tooLargePart] = await lastParts(thread.thread_id);
+  assert.deepEqual([tooLargePart.certification.status, tooLargePart.certification.checker_version], ["TOO_LARGE", 2]);
+
+  // Public records must exclude unrecertified v1 rows before recertification.
+  const recordsBefore = await json(await run("/api/participation/bulletin/records?topic=MATHEMATICS", { originHeader: null }));
+  assert.equal(recordsBefore.instances.some((row) => staleIds.includes(row.blob_id)), false);
+
+  // A valid v2 instance at the same parameters as stale1 (fake v1 certified=999) still earns
+  // previous_best: null and record: true, and appears in public records without stale1.
+  assert.equal(code(await attach(token, thread.thread_id, "valid-v2", [
+    { content: JSON.stringify(validV2), name: "valid-v2.json", type: "proven/BadChallengeInstance@2" }])), 201);
+  const [validPart] = await lastParts(thread.thread_id);
+  assert.deepEqual(
+    [validPart.certification.status, validPart.certification.certified, validPart.certification.previous_best, validPart.certification.record],
+    ["CERTIFIED", 96, null, true],
+  );
+  const recordsAfterValid = await json(await run("/api/participation/bulletin/records?topic=MATHEMATICS", { originHeader: null }));
+  assert.equal(recordsAfterValid.instances.some((row) => staleIds.includes(row.blob_id)), false);
+  const validRecord = recordsAfterValid.instances.find((row) => row.blob_id === validPart.blob_id);
+  assert.deepEqual([validRecord?.certified, validRecord?.previous_best, validRecord?.record], [96, null, true]);
+
+  // Thread reads must not expose obsolete v1 CERTIFIED snapshots before recertification.
+  const threadBefore = await json(await run(`/api/participation/bulletin/threads/${thread.thread_id}`, { originHeader: null }));
+  const stalePostsBefore = threadBefore.posts.filter((p) => staleIds.includes(p.parts[0]?.blob_id));
+  for (const post of stalePostsBefore) {
+    assert.equal(post.parts[0].certification, undefined);
+  }
+
+  // First port listing skips recomputing the v2 TOO_LARGE row, recertifies stale2 to certified=0,
+  // and omits stale1's obsolete v1 CERTIFIED snapshot (no record: true leak).
+  const ports1 = await json(await run(`/api/participation/bulletin/ports?thread=${thread.thread_id}`, { originHeader: null }));
+  const port2 = ports1.ports.find((row) => row.blob_id === staleIds[1]);
+  const port1 = ports1.ports.find((row) => row.blob_id === staleIds[0]);
+  assert.deepEqual([port2.certified, port2.record], [0, false]);
+  assert.equal(port1.certified, undefined);
+  assert.equal(port1.record, undefined);
+
+  // Second port listing recertifies stale1 as well.
+  const ports2 = await json(await run(`/api/participation/bulletin/ports?thread=${thread.thread_id}`, { originHeader: null }));
+  const port1After = ports2.ports.find((row) => row.blob_id === staleIds[0]);
+  assert.deepEqual([port1After.certified, port1After.record], [0, false]);
 });
 
 test("B17c: families with the same invariants are named, and ports list what records carry", async () => {

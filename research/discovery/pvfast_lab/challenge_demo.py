@@ -48,10 +48,13 @@ SCHEMA = "provably.fast/challenge-demo/v1"
 DEFAULT_TIMEOUT = 600  # seconds for each command; the stubs' own controls allow 600 to 3600
 MAX_TIMEOUT = 86_400
 # The only environment variables a command gets: where programs and temporary files are, the home
-# folder (where toolchains such as Lean's live) and the locale. None of them holds a secret, so a
-# token kept in another variable does not reach the command. That is all this protects: the
+# folder, toolchain homes (virtualenv, Rust, Lean) and the locale. None of them holds a secret, so
+# a token kept in another variable does not reach the command. That is all this protects: the
 # command runs as the user and can still read files under HOME.
-KEPT_VARIABLES = ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE")
+KEPT_VARIABLES = (
+    "PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE",
+    "VIRTUAL_ENV", "CARGO_HOME", "RUSTUP_HOME", "ELAN_HOME",
+)
 MAX_OUTPUT = 64 * 1024 * 1024  # bytes a command may print before the demo stops it
 TAIL_BYTES = 256 * 1024  # how much of the end of the output is read back
 TAIL_LINES = 12  # how many lines of it a report shows
@@ -60,8 +63,10 @@ CONTRACT = {0: "accepted", 1: "refused"}
 SAYS = {"ACCEPTED": "accepted", "REJECTED": "refused"}  # a receipt's verdict, as the stubs write it
 FAULT = "verifier_fault"
 # The receipt fields a record line is about: the verdict and the score, under the names the
-# stubs and the verifiers here use (Falcon's score is score_l2_gas, a certified count is count).
+# stubs and the verifiers here use (Falcon's score is score_l2_gas, a certified count is count),
+# plus any other top-level numeric scalar metric (such as certified_distinct_bad).
 RECORD_FIELDS = ("verdict", "valid", "reason_code", "score", "count")
+RECORD_IGNORED_NUMBERS = frozenset({"schema_version", "version"})
 UNITTEST_FAILURE = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([^)\s]+)\)$")
 SEPARATORS = ("=" * 20, "-" * 20)
 
@@ -100,6 +105,7 @@ def challenge_folder(path: Path) -> Path:
 def child_environment() -> dict[str, str]:
     environment = {name: os.environ[name] for name in KEPT_VARIABLES if name in os.environ}
     environment.setdefault("PATH", os.defpath)
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
     return environment
 
 
@@ -113,7 +119,8 @@ def words_of(command: str, limits: Limits) -> tuple[list[str] | None, str | None
     if not words:
         return None, "the command is empty"
     if words[0] == "python3":
-        return [sys.executable, *words[1:]], None
+        # -B prevents __pycache__ pollution even when the command passes -I (which ignores PYTHONDONTWRITEBYTECODE).
+        return [sys.executable, "-B", *words[1:]], None
     if not limits.allow_any_command:
         return None, (f"it starts with {words[0]!r}, not python3, so the demo did not run it; pass "
                       "--allow-any-command to run it as written")
@@ -318,10 +325,33 @@ def check_step(folder: Path, validator) -> tuple[dict[str, Any], dict | None]:
                  "detail": f"scripts/challenges.py validate finds {count} problem{'s' if count > 1 else ''}"}
         return step, None
     step["detail"] = ("scripts/challenges.py validate finds no problem: the fields are complete and the "
-                      "files they name exist. It does not read the brief or the rules text.")
+                      "files they name exist.")
     if data["challenge"]["status"] != "proposed":
         step["detail"] += " Its place in the registry is checked by scripts/challenges.py build --check."
     return step, data
+
+
+def prose_step(data: dict, folder: Path, validator, *, allow_todo: bool = False) -> dict[str, Any]:
+    """Step 2: offline readiness checks on challenge.toml prose fields, brief.md, rules.md and samples."""
+    problems = validator.check_prose(data, folder, allow_todo=allow_todo)
+    step: dict[str, Any] = {
+        "step": "prose", "status": "PASS", "verifier": None, "kind": None, "fix": None,
+        "problems": problems,
+    }
+    if problems:
+        count = len(problems)
+        step |= {
+            "status": "FAIL",
+            "fix": problems[0],
+            "detail": f"brief, rules and placeholders check finds {count} problem{'s' if count > 1 else ''}",
+        }
+        return step
+    step["detail"] = (
+        "brief headings, rules sections and quality-review wording pass (--allow-todo skipped TODO: checks)"
+        if allow_todo else
+        "brief headings, rules sections, quality-review wording and TODO: checks pass"
+    )
+    return step
 
 
 def tests_step(number: int, verifier: dict, folder: Path, limits: Limits) -> dict[str, Any]:
@@ -376,7 +406,8 @@ def judge(step: dict[str, Any], ran: dict[str, Any], limits: Limits) -> None:
                        f"{step['outcome']} it")
 
 
-def sample_step(sample: dict, number: int, verifier: dict, folder: Path, limits: Limits) -> dict[str, Any]:
+def sample_step(sample: dict, number: int, verifier: dict, folder: Path, limits: Limits,
+                validator, *, allow_todo: bool = False) -> dict[str, Any]:
     """Step 3, for one sample: the verifier's run command on its file."""
     step = {"step": "sample", "status": "FAIL", "verifier": number, "kind": verifier["kind"],
             "command": verifier["run"], "file": sample["file"], "expect": sample["expect"],
@@ -387,7 +418,9 @@ def sample_step(sample: dict, number: int, verifier: dict, folder: Path, limits:
         step |= {"detail": f"not run: {refusal}", "fix": f"the run command of verifier {number}: {refusal}"}
         return step
     # The validator checked that the file is inside the folder, but the tests have run since then,
-    # so it is checked again. An absolute path never reads as an option, whatever the file's name.
+    # so it is checked again (path confinement, bounded size, and TODO: placeholders on the exact
+    # bytes read before running the verifier). An absolute path never reads as an option, whatever
+    # the file's name.
     try:
         path = (folder / sample["file"]).resolve(strict=True)
     except (OSError, RuntimeError):
@@ -397,11 +430,22 @@ def sample_step(sample: dict, number: int, verifier: dict, folder: Path, limits:
                  "challenge.toml was checked")
         step |= {"detail": f"not run: {moved}", "fix": f"[[sample]] {sample['file']}: {moved}"}
         return step
+    raw, size_err = validator._read_bounded_bytes(path)
+    if size_err is not None:
+        step |= {"detail": f"not run: {sample['file']} {size_err}",
+                 "fix": f"[[sample]] {sample['file']}: {sample['file']} {size_err}"}
+        return step
     ran = run([word.replace(INPUT, str(path)) for word in words], folder, limits, merge=False)
     step |= {"exit_status": ran["exit_status"], "seconds": ran["seconds"], "stopped": ran["stopped"],
              "receipt": last_object(ran["last_line"]),
              "output_tail": [printable(line) for line in ran["stderr"][-TAIL_LINES:]]}
     judge(step, ran, limits)
+    if step["status"] == "PASS" and not allow_todo and raw is not None and validator.TODO_MARKER_BYTES.search(raw):
+        step |= {
+            "status": "FAIL",
+            "detail": f"{step['detail']}; however {sample['file']} still contains a TODO: placeholder",
+            "fix": f"[[sample]] {sample['file']}: replace the TODO: placeholder",
+        }
     return step
 
 
@@ -413,7 +457,8 @@ def setup_step(number: int, verifier: dict, detail: str, fix: str, expect: str |
             "detail": detail, "fix": fix}
 
 
-def sample_steps(data: dict, folder: Path, limits: Limits, validator) -> list[dict[str, Any]]:
+def sample_steps(data: dict, folder: Path, limits: Limits, validator,
+                 *, allow_todo: bool = False) -> list[dict[str, Any]]:
     """Step 3: each verifier that is a program, on each of its samples."""
     verifiers, steps = data["verifier"], []
     samples = [(validator.sample_verifier(sample, verifiers)[0], sample) for sample in data.get("sample", [])]
@@ -436,18 +481,20 @@ def sample_steps(data: dict, folder: Path, limits: Limits, validator) -> list[di
                     number, verifier, f"no [[sample]] that it must {verb}",
                     f'a [[sample]] verifier {number} must {verb}: a file in this folder, with expect = "{expect}"',
                     expect))
-        steps += [sample_step(sample, number, verifier, folder, limits) for sample in mine]
+        steps += [sample_step(sample, number, verifier, folder, limits, validator, allow_todo=allow_todo)
+                  for sample in mine]
     return steps
 
 
 def first_to_write(steps: list[dict[str, Any]]) -> str | None:
     """What to write first: the file's problems, then a verifier that fails on its own, then the
-    tests, then a missing run command or sample, then a wrong verdict."""
+    tests, then a missing run command or sample, then a wrong verdict, then brief/rules/TODO prose."""
     failed = [step for step in steps if step["status"] == "FAIL"]
     order = (lambda step: step["step"] == "check",
              lambda step: step.get("outcome") == FAULT,
              lambda step: step["step"] == "tests",
              lambda step: step["step"] == "sample" and step["file"] is None,
+             lambda step: step["step"] == "sample",
              lambda step: True)
     for wanted in order:
         for step in failed:
@@ -456,22 +503,44 @@ def first_to_write(steps: list[dict[str, Any]]) -> str | None:
     return None
 
 
+def is_stub_failure(step: dict[str, Any]) -> bool:
+    """True only when a failed step actually hit a placeholder sentinel written by `challenge new`."""
+    if step.get("status") != "FAIL":
+        return False
+    if step["step"] == "tests":
+        message = (step.get("failure") or {}).get("message") or ""
+        return message.startswith("Write ")
+    if step["step"] == "sample":
+        receipt = step.get("receipt") or {}
+        for key in ("reason", "reason_code"):
+            value = receipt.get(key)
+            if isinstance(value, str) and value.endswith("_NOT_WRITTEN"):
+                return True
+        return "_NOT_WRITTEN" in str(step.get("detail") or "")
+    return False
+
+
 def record_lines(steps: list[dict[str, Any]], deciders: list[str]) -> list[dict[str, Any]]:
     """For each accepted sample of a verifier whose kind decides the record ([rules] verified_by),
-    the receipt's verdict and score fields, as the verifier printed them."""
+    the receipt's verdict, score and top-level numeric metric fields, as the verifier printed them."""
     rows = []
     for step in steps:
         if (step["step"] == "sample" and step["status"] == "PASS" and step["outcome"] == "accepted"
                 and step["kind"] in deciders):
             receipt = step["receipt"]
-            fields = {key: field for key, field in receipt.items()
-                      if key in RECORD_FIELDS or key.startswith("score_")}
+            fields = {
+                key: field for key, field in receipt.items()
+                if key in RECORD_FIELDS or key.startswith("score_")
+                or (isinstance(field, (int, float)) and not isinstance(field, bool)
+                    and key not in RECORD_IGNORED_NUMBERS)
+            }
             rows.append({"verifier": step["verifier"], "kind": step["kind"], "file": step["file"],
                          "fields": fields, "receipt": receipt})
     return rows
 
 
-def demo(folder: Path, *, timeout: int = DEFAULT_TIMEOUT, allow_any_command: bool = False) -> dict[str, Any]:
+def demo(folder: Path, *, timeout: int = DEFAULT_TIMEOUT, allow_any_command: bool = False,
+         allow_todo: bool = False) -> dict[str, Any]:
     """Run the challenge in FOLDER on this machine and report each step."""
     need_python_3_11()
     folder = challenge_folder(folder)
@@ -484,21 +553,42 @@ def demo(folder: Path, *, timeout: int = DEFAULT_TIMEOUT, allow_any_command: boo
     steps = [check]
     deciders = list(data["rules"]["verified_by"]) if data is not None else []
     if data is None:
+        steps.append({"step": "prose", "status": "SKIPPED", "verifier": None, "kind": None, "fix": None,
+                      "problems": [], "detail": "challenge.toml is not valid, so brief and rules were not checked"})
         for name in ("tests", "sample"):
             steps.append({"step": name, "status": "SKIPPED", "verifier": None, "kind": None, "fix": None,
                           "detail": "challenge.toml is not valid, so no command was run"})
     else:
+        steps.append(prose_step(data, folder, validator, allow_todo=allow_todo))
         steps += [tests_step(number, verifier, folder, limits)
                   for number, verifier in enumerate(data["verifier"], 1)]
-        steps += sample_steps(data, folder, limits, validator)
+        steps += sample_steps(data, folder, limits, validator, allow_todo=allow_todo)
     failed = sum(step["status"] == "FAIL" for step in steps)
     fix = first_to_write(steps)
-    again = f"./pvfast challenge demo {shlex.quote(str(folder))}"
-    return {"schema": SCHEMA, "status": "NOT_READY" if failed else "READY", "folder": str(folder),
+    again_strict_parts = ["./pvfast", "challenge", "demo", shlex.quote(str(folder))]
+    if allow_any_command:
+        again_strict_parts.append("--allow-any-command")
+    if timeout != DEFAULT_TIMEOUT:
+        again_strict_parts += ["--timeout", str(timeout)]
+    again_strict = " ".join(again_strict_parts)
+    again = f"{again_strict} --allow-todo" if allow_todo else again_strict
+    if failed:
+        status = "NOT_READY"
+        next_steps = [f"Write first: {fix}", f"Run the demo again: {again}"]
+    elif allow_todo:
+        status = "DRAFT_READY"
+        next_steps = [
+            "Replace every remaining TODO: placeholder in challenge.toml, brief.md, rules.md and samples/.",
+            f"Run the demo without --allow-todo before proposing: {again_strict}",
+        ]
+    else:
+        status = "READY"
+        next_steps = [PROPOSE]
+    return {"schema": SCHEMA, "status": status, "folder": str(folder),
             "interpreter": sys.executable, "timeout_seconds": timeout,
             "environment": sorted(child_environment()), "steps": steps, "failed": failed,
             "first_to_write": fix, "verified_by": deciders, "record": record_lines(steps, deciders),
-            "next_steps": [f"Write first: {fix}", f"Run the demo again: {again}"] if failed else [PROPOSE]}
+            "next_steps": next_steps}
 
 
 def wrap(text: str, indent: str = "") -> str:
@@ -511,6 +601,8 @@ def step_lines(step: dict[str, Any]) -> list[str]:
     kind = f"verifier {step['verifier']}, {step['kind']}" if step["verifier"] else None
     if step["step"] == "check":
         label = "challenge.toml"
+    elif step["step"] == "prose":
+        label = "brief and rules"
     elif step["step"] == "tests":
         label = f"tests ({kind})" if kind else "tests"
     elif step.get("file"):
@@ -544,16 +636,25 @@ def human_text(report: dict[str, Any]) -> str:
         lines += step_lines(step)
     steps = report["steps"]
     skipped = sum(step["status"] == "SKIPPED" for step in steps)
-    lines += ["", f"challenge demo: {report['status']}"]
-    if report["status"] == "READY":
+    if report["status"] == "DRAFT_READY":
+        lines += ["", "challenge demo: DRAFT READY (--allow-todo)"]
         summary = (f"{len(steps) - skipped} of {len(steps)} steps passed"
                    + (f" and {skipped} {'was' if skipped == 1 else 'were'} skipped for the reason given"
                       if skipped else "")
-                   + ". That covers challenge.toml's fields and files, the verifier's tests and its "
-                     "verdict on each sample, not the brief, the rules text or inputs no sample covers.")
+                   + " with --allow-todo enabled. TODO: placeholder checks were skipped, so this draft "
+                     "is not yet ready to propose: replace all TODO: placeholders and rerun without "
+                     "--allow-todo before proposing.")
+    elif report["status"] == "READY":
+        lines += ["", f"challenge demo: {report['status']}"]
+        summary = (f"{len(steps) - skipped} of {len(steps)} steps passed"
+                   + (f" and {skipped} {'was' if skipped == 1 else 'were'} skipped for the reason given"
+                      if skipped else "")
+                   + ". That covers challenge.toml's fields and files, brief and rules readiness, the "
+                     "verifier's tests and its verdict on each sample, not inputs no sample covers.")
     else:
+        lines += ["", f"challenge demo: {report['status']}"]
         summary = f"{report['failed']} of {len(steps)} steps failed, so this challenge is not ready to propose."
-        if any(step["status"] == "FAIL" and step["step"] != "check" for step in steps):
+        if any(is_stub_failure(step) for step in steps):
             summary += (" A folder that challenge new just wrote stops here by design: its tests and "
                         "its verifier are placeholders that fail until you write them.")
     lines.append(wrap(summary))

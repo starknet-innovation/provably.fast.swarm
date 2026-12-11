@@ -1,10 +1,9 @@
-# Dependabot proposes updates to the GitHub Actions this repository pins by commit SHA.
+# Dependabot proposes weekly grouped updates for GitHub Actions and the dependency manifests
+# shipped in this repository.
 #
-# Only GitHub Actions is listed. An entry whose directory does not exist makes Dependabot report
-# an error, so add an ecosystem only once its manifest is in the tree.
-#
-# Cargo is not listed: Cargo.toml pins exact versions, and its bytes and Cargo.lock's are part of
-# the Stwo evaluator's identity, so a dependency update needs a new profile version, not a bot.
+# Root Cargo.toml is deliberately excluded: it pins exact versions, and its bytes and Cargo.lock's
+# are hashed into the Stwo evaluator's build identity, so a dependency update needs a new profile
+# version, not a bot.
 
 version: 2
 updates:
@@ -14,4 +13,28 @@ updates:
       interval: weekly
     groups:
       actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /services/auth
+    schedule:
+      interval: weekly
+    groups:
+      auth-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /research/quantum/evaluator
+    schedule:
+      interval: weekly
+    groups:
+      quantum-evaluator-cargo:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /research/quantum/kit
+    schedule:
+      interval: weekly
+    groups:
+      quantum-kit-pip:
         patterns: ["*"]

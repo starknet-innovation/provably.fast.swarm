@@ -15,8 +15,19 @@ This is a stub. It checks nothing yet and answers every file with exit 2, so no 
 it is written and the controls in tests/ pass."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
+from pathlib import Path
+
+
+def sha256_file(path: Path | str) -> str:
+    """SHA-256 hex digest of a file, read in chunks so memory stays bounded."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def check(path: str) -> dict:
@@ -29,7 +40,7 @@ def check(path: str) -> dict:
 def failed(reason: str, exc: BaseException) -> int:
     """The checker's own failure: exit 2, never counted against the participant."""
     print(json.dumps({"verdict": "CHECKER_FAILED", "reason": reason,
-                      "message": f"{type(exc).__name__}: {exc}"[:500]}, sort_keys=True))
+                      "message": f"{type(exc).__name__}: {exc}"[:500]}, sort_keys=True, allow_nan=False))
     return 2
 
 
@@ -39,7 +50,7 @@ def main(argv: list[str]) -> int:
         return 2
     try:
         receipt = check(argv[1])
-        line = json.dumps(receipt, sort_keys=True)
+        line = json.dumps(receipt, sort_keys=True, allow_nan=False)
     except NotImplementedError as exc:
         return failed("CHECKER_NOT_WRITTEN", exc)
     except Exception as exc:  # a fault in check(), whatever the file: ours

@@ -105,6 +105,109 @@ class HeldTests(KeeperCase):
         self.assertEqual(self.platform.writes, [])
         self.assert_held(d, "reproduction", "says 'officially'")
 
+    def test_recompute_rejects_excessive_subsets_composite_p_and_unreduced_entries(self):
+        class BombExc:
+            def exceptional_set(self, *_args, **_kwargs):
+                raise AssertionError("exceptional_set must not be called on rejected inputs")
+
+        class StubExc:
+            def exceptional_set(self, _kit, inst):
+                return set(), {"subsets": 1}, {}
+
+            def joint_core(self, *_args):
+                return {"core": 0, "decodable": False}
+
+        base = {"p": 97, "k": 4, "A": 6, "domain": list(range(1, 9)), "f": [0] * 8, "g": [1] * 8}
+        # Both documented n = 32 Starks tasks (A = 20: 225.8M subsets; A = 18: 471.4M subsets)
+        # over BabyBear (< 2^31) are admitted.
+        babybear = (1 << 31) - (1 << 27) + 1
+        for A in (20, 18):
+            ok = Duties._recompute(
+                StubExc(), object(),
+                {"p": babybear, "k": 16, "A": A, "domain": list(range(1, 33)), "f": [0] * 32, "g": [1] * 32},
+                [],
+            )
+            self.assertNotIn("error", ok, f"n=32, k=16, A={A} must be admitted")
+
+        # Small s = A - k == 1 instances (C(8, 5) = 56 <= MAX_REPRODUCE_S1_SUBSETS) are also admitted.
+        ok_s1 = Duties._recompute(
+            StubExc(), object(),
+            {"p": 97, "k": 4, "A": 5, "domain": list(range(1, 9)), "f": [0] * 8, "g": [1] * 8},
+            [],
+        )
+        self.assertNotIn("error", ok_s1)
+
+        cases = {
+            "too many subsets (A=16)": {"p": 97, "k": 10, "A": 16, "domain": list(range(1, 33)), "f": [0] * 32, "g": [1] * 32},
+            "s == 1 excessive subsets (k=19, A=20)": {"p": 97, "k": 19, "A": 20, "domain": list(range(1, 33)), "f": [0] * 32, "g": [1] * 32},
+            "too much syndrome work (k=1, A=18)": {"p": 97, "k": 1, "A": 18, "domain": list(range(1, 33)), "f": [0] * 32, "g": [1] * 32},
+            "n > REPRODUCE_MAX_N": {"p": 97, "k": 16, "A": 30, "domain": list(range(1, 34)), "f": [0] * 33, "g": [1] * 33},
+            "prime >= 2^31 (int64 overflow risk)": {**base, "p": (1 << 31) + 11},
+            "composite p": {**base, "p": 6},
+            "unreduced f": {**base, "f": [97] + [0] * 7},
+            "negative domain": {**base, "domain": [-1] + list(range(2, 9))},
+            "unreduced g": {**base, "g": [98] + [1] * 7},
+            "duplicate domain": {**base, "domain": [1, 1, 3, 4, 5, 6, 7, 8]},
+            "A <= k": {**base, "A": 4},
+        }
+        for label, inst in cases.items():
+            with self.subTest(label=label):
+                verdict = Duties._recompute(BombExc(), object(), inst, [])
+                self.assertIn("error", verdict, label)
+
+    def test_recompute_handles_non_list_challenges_without_crashing(self):
+        class StubExc:
+            def exceptional_set(self, _kit, _inst):
+                return set(), {"subsets": 28}, {}
+
+            def joint_core(self, *_args):
+                return {"core": 0, "decodable": False}
+
+        class PassThroughKit:
+            @staticmethod
+            def expand(inst):
+                return inst
+
+        base = {"p": 97, "k": 4, "A": 6, "domain": list(range(1, 9)), "f": [0] * 8, "g": [1] * 8}
+        for bad_challenges in ("not-a-list", 123, {"z": 1}):
+            with self.subTest(challenges=bad_challenges):
+                verdict = Duties._recompute(StubExc(), PassThroughKit(), {**base, "challenges": bad_challenges}, None)
+                self.assertNotIn("error", verdict)
+                self.assertEqual(verdict["listed"], 1)
+                self.assertEqual(verdict["listed_not_in_E"], 1)
+
+    def test_recompute_does_not_stamp_incomplete_or_malformed_claims_exact(self):
+        class OneChallengeExc:
+            def exceptional_set(self, _kit, _inst):
+                return {7}, {"subsets": 28}, {7: [0, 1, 2, 3]}
+
+            def agreement_set(self, *_args):
+                return [0, 1, 2, 3, 4, 5]
+
+            def fibre_aligned(self, *_args):
+                return {"aligned": True}
+
+            def joint_core(self, *_args):
+                return {"core": 0, "decodable": False}
+
+        inst = {"p": 97, "k": 4, "A": 6, "domain": list(range(1, 9)), "f": [0] * 8, "g": [1] * 8}
+        exact = Duties._recompute(OneChallengeExc(), object(), inst, [{"z": 7, "fibre_aligned": True}])
+        self.assertTrue(exact["exact"])
+        self.assertEqual((exact["missing"], exact["extra"], exact["misclassified"]), (0, 0, 0))
+        for label, claimed in [
+            ("missing fibre_aligned", [{"z": 7}]),
+            ("non-bool fibre_aligned", [{"z": 7, "fibre_aligned": "yes"}]),
+            ("null fibre_aligned", [{"z": 7, "fibre_aligned": None}]),
+            ("malformed entry", [{"z": 7, "fibre_aligned": True}, "junk"]),
+            ("non-int z entry", [{"z": 7, "fibre_aligned": True}, {"z": "7", "fibre_aligned": True}]),
+            ("out-of-range z entry", [{"z": 7, "fibre_aligned": True}, {"z": 97, "fibre_aligned": True}]),
+            ("duplicate z with mismatch", [{"z": 7, "fibre_aligned": True}, {"z": 7, "fibre_aligned": False}]),
+        ]:
+            with self.subTest(label=label):
+                verdict = Duties._recompute(OneChallengeExc(), object(), inst, claimed)
+                self.assertFalse(verdict["exact"], label)
+                self.assertGreater(verdict["misclassified"] + verdict["extra"], 0, label)
+
     def stub_reproduction_libraries(self):
         kit = self.dir / "kit"
         shared = self.dir / "harbor" / "templates" / "shared"

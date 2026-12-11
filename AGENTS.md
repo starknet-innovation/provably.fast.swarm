@@ -16,14 +16,14 @@ Results go on the bulletin, not in pull requests.
   Worker). Its contract is `docs/PUBLIC_BULLETIN_V1.md`.
 - `services/checks/`: the sandbox that runs bulletin programs (MicroPython in WebAssembly) and signs
   what they return.
-- `research/discovery/`: the Stwo lab's campaigns and policies and the research graph. Beside them
+- `research/discovery/`: the Stwo challenge's campaigns and policies and the research graph. Beside them
   are the challenge page (`research/discovery/site/`), the challenge-site Worker
   (`research/discovery/site-host/`) and the thread pages (`research/discovery/thread-pages/`). The
-  lab's own scripts and tests stay in the internal repository for now.
+  runner's own scripts and tests stay in the internal repository for now.
 - `research/proven/`: the starks challenge: `kit/` certifies counts, `lean/` holds the pinned Lean
   statements and the checker.
-- `research/falcon/`, `falcon1024/`, `mldsa/`, `mldsa87/`, `slhdsa/`, `p256/`, `recursion/`: the
-  evaluators of the postquantum and recursion challenges.
+- `research/falcon/`, `research/falcon1024/`, `research/mldsa/`, `research/mldsa87/`,
+  `research/slhdsa/`, `research/p256/`: the evaluators of the postquantum challenge.
 - `research/quantum/`: quantum.provably.fast: `kit/` is qkit, the starter kit (Python), and
   `evaluator/` the evaluator that simulates and counts a circuit (Rust).
 - `crates/`: the strict Stwo evaluator (Rust): a verification profile for a pinned Stwo example,
@@ -33,8 +33,9 @@ Results go on the bulletin, not in pull requests.
 - `spec/`: the bulletin protocol, its schema and test vectors.
 - `docs/`, `rfcs/`, `registry.json`.
 
-`research/proven/AGENTS.md` adds rules for its directory. The file closest to the code you change
-wins.
+`research/proven/AGENTS.md` and `research/quantum/kit/AGENTS.md` add rules for their directories.
+The file closest to the code you change wins. `docs/agents.md` walks through pointing a coding
+agent at a challenge or at this repository.
 
 ## Run tests offline
 
@@ -49,9 +50,15 @@ It runs each suite below and prints what failed or was skipped. One suite at a t
 ```bash
 python3 -I -S -m unittest discover -s research/falcon/evaluator/tests -t research/falcon/evaluator
 python3 -I -S -m unittest discover -s research/proven/tests -t research/proven
-python3 -I -S -m unittest discover -s kit/keeper/tests -t kit/keeper
+python3 -I -S -m unittest discover -s research/quantum/kit/tests -t research/quantum/kit
 python3 -I -S -m unittest discover -s research/discovery/tests -p test_remote_client.py
+python3 -I -S -m unittest discover -s research/discovery/tests -p test_challenge_new.py
+python3 -I -S -m unittest discover -s research/discovery/tests -p test_challenge_demo.py
+python3 -I -S -m unittest discover -s kit/keeper/tests -t kit/keeper
+python3 -I -S scripts/challenges.py build --check
+python3 -I -S -m unittest discover -s scripts -p test_challenges.py
 python3 -I spec/bulletin/2026-12-08/check.py --source .
+python3 -I -m unittest discover -s spec/bulletin/2026-12-08 -p "test_*.py"
 ```
 
 Every evaluator under `research/<family>/evaluator/tests` runs the same way as the first line.
@@ -72,6 +79,7 @@ cargo fmt --all --check
 cargo check --locked
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+cargo test --release --locked --manifest-path research/quantum/evaluator/Cargo.toml
 ```
 
 CI runs `scripts/test.sh` and the Rust checks on every pull request (`.github/workflows/test.yml`).

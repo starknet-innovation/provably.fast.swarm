@@ -115,105 +115,243 @@ RULES = {
 TRUTH_LABEL = "INTERNAL_STATIC_SOURCE_POLICY_NOT_AN_EVALUATION"
 RECEIPT_TRUTH_LABEL = "INTERNAL_STATIC_POLICY_CONFORMANCE_NOT_AN_EVALUATION"
 _HEX40 = re.compile(r"[0-9a-f]{40}")
-# Compile-time and host inputs a patch may not add: file includes, env, link/path
-# attributes, std::fs/process/os, File/Command, libc, and std aliases that hide them. The
-# pinned prover uses a few; a patch keeps those and never adds one. The evaluator's build
+# Compile-time and host inputs a patch may not add: file includes, env, link/path/symbol
+# attributes, std::fs/process/os/env/net, File/Command, libc/nix/rustix, and std aliases that hide
+# them. The pinned prover uses a few; a patch keeps those and never adds one. The evaluator's build
 # applies the same rule.
 EXTERNAL_COMPILE_INPUT = re.compile(
     r"(?:"
     r"\b(?:r#)?(?:include|include_bytes|include_str|global_asm|asm)\b"
     r"|\b(?:r#)?(?:env|option_env)\b"
+    r"|\b(?:r#)?(?:no_mangle|export_name|link_section)\b"
     r"|\blink\b"
     r"|\bpath\s*="
     r")"
 )
 EXTERNAL_COMPILE_ATTRIBUTE = re.compile(
-    r"#\s*!?\s*\[[^\]]*\b(?:path\s*=|link\s*\()",
+    r"#\s*!?\s*\[[^\]]*\b(?:path\s*=|link\s*\(|(?:r#)?(?:no_mangle|export_name|link_section)\b)",
     re.DOTALL,
 )
 HOST_RUNTIME_INPUT = re.compile(
     r"(?:"
-    r"\b(?:r#)?std\s*::\s*(?:r#)?(?:fs|process|os)\b"
-    r"|\b(?:r#)?std\s*::\s*\{[^}]*\b(?:r#)?(?:fs|process|os)\b"
-    r"|\b(?:File|OpenOptions|Command)\s*::"
-    r"|\b(?:libc|nix|rustix)\s*::"
+    r"\b(?:r#)?std\s*::\s*(?:r#)?(?:fs|process|os|env|net)\b"
+    r"|\b(?:r#)?(?:File|OpenOptions|Command)\s*::"
+    r"|\b(?:r#)?(?:libc|nix|rustix)\s*::"
     r")",
     re.DOTALL,
 )
 STD_ALIAS = re.compile(
-    r"(?:"
-    r"\bextern\s+crate\s+(?:r#)?std\b"
-    r"|\buse\s+(?:::)?(?:r#)?std\s+as\b"
-    r"|\buse\s+(?:::)?(?:r#)?std\s*::\s*\*"
-    r"|\buse\s+(?:::)?(?:r#)?std\s*::\s*\{[^}]*\bself\s+as\b"
-    r")",
+    r"\bextern\s+crate\s+(?:r#)?(?:std|libc|nix|rustix)\b",
     re.DOTALL,
+)
+_USE_KEYWORD = re.compile(r"(?<!r#)(?<!::)\buse\b")
+_USE_TOKEN = re.compile(r"::|[{}*,]|(?:r#)?[A-Za-z_][A-Za-z0-9_]*")
+_FORBIDDEN_STD_MODULES = ("fs", "process", "os", "env", "net")
+_FORBIDDEN_HOST_CRATES = ("libc", "nix", "rustix")
+_FORBIDDEN_STD_SET = frozenset(_FORBIDDEN_STD_MODULES)
+_FORBIDDEN_CRATE_SET = frozenset(_FORBIDDEN_HOST_CRATES)
+_FORBIDDEN_DIRECT_PATTERNS = (
+    *(re.compile(rf"\b(?:r#)?std\s*::\s*(?:r#)?{mod}\b", re.DOTALL) for mod in _FORBIDDEN_STD_MODULES),
+    *(re.compile(rf"\b(?:r#)?{crate}\s*::", re.DOTALL) for crate in _FORBIDDEN_HOST_CRATES),
+    re.compile(r"\b(?:r#)?(?:File|OpenOptions|Command)\s*::", re.DOTALL),
+)
+_USE_SLOT_KEYS = (
+    *(f"std:{mod}" for mod in _FORBIDDEN_STD_MODULES),
+    *_FORBIDDEN_HOST_CRATES,
+    "alias",
+    "depth_exceeded",
+)
+MAX_USE_TREE_DEPTH = 32
+
+
+class _UseTreeDepthExceeded(Exception):
+    """Internal sentinel when a Rust `use` tree nests braces deeper than MAX_USE_TREE_DEPTH."""
+
+
+def _classify_use_leaf(
+    prefix: list[str], leaf: str, alias: str | None, counts: dict[str, int],
+) -> None:
+    """Classify one resolved `use` leaf directly in O(1) extra space without accumulating tuples."""
+    head = prefix[0] if prefix else leaf
+    if head in _FORBIDDEN_CRATE_SET:
+        counts[head] += 1
+        if alias is not None or (prefix and leaf == "*"):
+            counts["alias"] += 1
+        return
+    if head != "std":
+        return
+    first_non_self: str | None = None
+    for seg in prefix[1:]:
+        if seg != "self":
+            first_non_self = seg
+            break
+    if first_non_self is None and prefix and leaf != "self":
+        first_non_self = leaf
+    if first_non_self in _FORBIDDEN_STD_SET:
+        counts[f"std:{first_non_self}"] += 1
+    elif first_non_self == "*":
+        counts["alias"] += 1
+    elif first_non_self is None and alias is not None:
+        counts["alias"] += 1
+
+
+def _parse_use_tree(
+    tokens: list[str], pos: int, prefix: list[str], counts: dict[str, int], depth: int = 0,
+) -> int:
+    """Walk one Rust `use` tree using a single shared mutable `prefix` stack and classify each leaf
+    directly in O(1) extra space (zero leaf-tuple accumulation).
+
+    Raises `_UseTreeDepthExceeded` if brace nesting exceeds `MAX_USE_TREE_DEPTH`, preventing
+    hostile deeply nested inputs from triggering `RecursionError`.
+    """
+    if depth > MAX_USE_TREE_DEPTH:
+        raise _UseTreeDepthExceeded()
+    if pos < len(tokens) and tokens[pos] == "::":
+        pos += 1
+    pushed = 0
+    try:
+        while pos < len(tokens):
+            token = tokens[pos]
+            if token == "{":
+                if depth + 1 > MAX_USE_TREE_DEPTH:
+                    raise _UseTreeDepthExceeded()
+                pos += 1
+                while pos < len(tokens) and tokens[pos] != "}":
+                    if tokens[pos] == ",":
+                        pos += 1
+                        continue
+                    next_pos = _parse_use_tree(tokens, pos, prefix, counts, depth + 1)
+                    pos = next_pos if next_pos > pos else pos + 1
+                    if pos < len(tokens) and tokens[pos] == ",":
+                        pos += 1
+                if pos < len(tokens) and tokens[pos] == "}":
+                    pos += 1
+                return pos
+            if token == "*":
+                _classify_use_leaf(prefix, "*", None, counts)
+                return pos + 1
+            if token in (",", "}"):
+                if pushed > 0:
+                    leaf = prefix.pop()
+                    pushed -= 1
+                    _classify_use_leaf(prefix, leaf, None, counts)
+                return pos
+            if token == "::":
+                pos += 1
+                continue
+            ident = token[2:] if token.startswith("r#") else token
+            pos += 1
+            if pos < len(tokens) and tokens[pos] == "::":
+                prefix.append(ident)
+                pushed += 1
+                pos += 1
+                continue
+            alias: str | None = None
+            if pos < len(tokens) and tokens[pos] == "as":
+                pos += 1
+                if pos < len(tokens) and tokens[pos] not in ("::", "{", "}", ",", "*"):
+                    raw_alias = tokens[pos]
+                    alias = raw_alias[2:] if raw_alias.startswith("r#") else raw_alias
+                    pos += 1
+            _classify_use_leaf(prefix, ident, alias, counts)
+            return pos
+        if pushed > 0:
+            leaf = prefix.pop()
+            pushed -= 1
+            _classify_use_leaf(prefix, leaf, None, counts)
+        return pos
+    finally:
+        if pushed > 0:
+            del prefix[-pushed:]
+
+
+def _scan_use_statements(code: str) -> dict[str, int]:
+    """Count forbidden per-module host-runtime imports, std/host-crate aliases, and over-nested
+    `use` trees across balanced-brace Rust `use` statements in strictly O(N) linear time.
+
+    Security-boundary invariant: after this scan passes with zero net-new counts in every per-module
+    slot, untrusted candidate Rust source cannot import forbidden host-runtime modules (`std::fs`,
+    `std::env`, `std::net`, `std::process`, `std::os`, or host crates `libc`, `nix`, `rustix`), swap
+    a baseline import of one forbidden module for another, or bind an alias/glob over `std` or those
+    host crates through any nested `use` tree. Any `use` tree deeper than `MAX_USE_TREE_DEPTH` is
+    counted as a policy violation rather than raising `RecursionError`, so both local preflight and
+    the hosted runner fail closed as a candidate policy rejection instead of an infrastructure error.
+    """
+    counts = {key: 0 for key in _USE_SLOT_KEYS}
+    search_pos = 0
+    length = len(code)
+    while search_pos < length:
+        match = _USE_KEYWORD.search(code, search_pos)
+        if match is None:
+            break
+        cursor = match.end()
+        while cursor < length and code[cursor].isspace():
+            cursor += 1
+        # Rust 2024 precise capturing (`impl Trait + use<'a>`) is not a `use` import.
+        if cursor >= length or (
+            code[cursor] not in (":", "{") and not (code[cursor].isalpha() or code[cursor] == "_")
+        ):
+            search_pos = cursor
+            continue
+        start = cursor
+        depth = 0
+        too_deep = False
+        nested_use = False
+        while cursor < length:
+            ch = code[cursor]
+            if ch == "{":
+                depth += 1
+                if depth > MAX_USE_TREE_DEPTH:
+                    too_deep = True
+                    cursor += 1
+                    break
+            elif ch == "}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch == ";":
+                break
+            elif ch in (")", "]") and depth == 0:
+                break
+            elif ch == "u" and code[cursor:cursor + 3] == "use" and _USE_KEYWORD.match(code, cursor) is not None:
+                nested_use = True
+                break
+            cursor += 1
+        if too_deep:
+            counts["depth_exceeded"] += 1
+            while cursor < length and code[cursor] in ("{", "}", " ", "\t", "\n"):
+                cursor += 1
+            search_pos = cursor
+            continue
+        end = cursor
+        search_pos = end if nested_use else (end + 1 if end < length else length)
+        if end <= start:
+            continue
+        tokens = _USE_TOKEN.findall(code, start, end)
+        if not tokens:
+            continue
+        prefix: list[str] = []
+        try:
+            _parse_use_tree(tokens, 0, prefix, counts, 0)
+        except _UseTreeDepthExceeded:
+            counts["depth_exceeded"] += 1
+    return counts
+
+
+BUILD_INPUT_PATTERNS = (
+    EXTERNAL_COMPILE_INPUT, EXTERNAL_COMPILE_ATTRIBUTE,
+    *_FORBIDDEN_DIRECT_PATTERNS, STD_ALIAS,
 )
 
 
-class CandidateBuildRejected(RuntimeError):
-    """The admitted candidate could not build within the frozen build contract."""
-
-    def __init__(self, reason_code: str) -> None:
-        super().__init__(reason_code)
-        self.reason_code = reason_code
-
-
-def _has_source_error(log_path: Path) -> bool:
-    """Accept only a structured candidate source error, never a compiler panic."""
-    try:
-        lines = log_path.read_text(encoding="utf-8", errors="strict").splitlines()
-    except (OSError, UnicodeError) as exc:
-        raise InfrastructureError("candidate compile diagnostic is unreadable") from exc
-    source_error = False
-    for line in lines:
-        try:
-            record = json.loads(line)
-        except json.JSONDecodeError:
-            if any(marker in line.lower() for marker in _COMPILER_FAILURE_MARKERS):
-                raise InfrastructureError("compiler panicked while diagnosing candidate source")
-            continue
-        if not isinstance(record, dict):
-            continue
-        message = record.get("message")
-        if record.get("reason") != "compiler-message" or not isinstance(message, dict):
-            continue
-        message_text = message.get("message")
-        if isinstance(message_text, str) and any(
-            marker in message_text.lower() for marker in _COMPILER_FAILURE_MARKERS
-        ):
-            raise InfrastructureError("compiler panicked while diagnosing candidate source")
-        spans = message.get("spans")
-        if message.get("level") == "error" and isinstance(spans, list) and any(
-            isinstance(span, dict)
-            and span.get("is_primary") is True
-            and _is_candidate_source_path(span.get("file_name"))
-            for span in spans
-        ):
-            source_error = True
-    return source_error
-
-
-def _is_candidate_source_path(value: Any) -> bool:
-    if not isinstance(value, str) or not value or "\\" in value:
-        return False
-    path = PurePosixPath(value)
-    if path.suffix != ".rs":
-        return False
-    if path.is_absolute():
-        return path.is_relative_to(PurePosixPath("/run/pvfast-candidate/source"))
-    return ".." not in path.parts and ".cargo" not in path.parts
-
-
-BUILD_INPUT_PATTERNS = (EXTERNAL_COMPILE_INPUT, EXTERNAL_COMPILE_ATTRIBUTE,
-                         HOST_RUNTIME_INPUT, STD_ALIAS)
-
-
 def build_input_counts(text: str) -> list[int]:
-    """How many times each build-input pattern occurs in the code of a Rust file."""
+    """Per-category and per-module counts of build-input patterns and forbidden `use` trees."""
     state: dict[str, Any] = {"mode": "code"}
     code = "\n".join(pp._strip_rust_noncode(line, state) for line in text.split("\n"))
-    return [len(pattern.findall(code)) for pattern in BUILD_INPUT_PATTERNS]
+    use_counts = _scan_use_statements(code)
+    return [len(pattern.findall(code)) for pattern in BUILD_INPUT_PATTERNS] + [
+        use_counts[key] for key in _USE_SLOT_KEYS
+    ]
 
 _EDIT_REPAIR = "Keep edits inside the files and directory roots the internal source policy lists."
 # Generated witness files open with this inner attribute. It applies only under cfg(rustfmt),
@@ -942,7 +1080,8 @@ def _file_violations(source: Path, policy: InternalSourcePolicy, path: str,
         violations.append(pp.Violation(
             "ZERO_NET_NEW_COMPILE_INPUTS", path, 1, 1,
             "The file gains a compile-time or host input (include!, env!, #[path], link, "
-            "std::fs/process/os, File/Command, libc or a std alias); the build would reject it.",
+            "std::fs/process/os/env/net, File/Command, libc, a std alias, or an over-nested use tree); "
+            "the build would reject it.",
             "Remove the added input; the pinned file's own uses may stay."))
     base_prefixes = pp._cfg_test_attribute_prefixes(base)
     current_prefixes = pp._cfg_test_attribute_prefixes(current, len(base_prefixes or []))

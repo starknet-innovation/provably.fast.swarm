@@ -121,7 +121,10 @@ def run(patch: bytes, seed: int, keys: int, mutations: int, max_valid_gas: int |
 
     checks = inputs(SlhSigner(), random.Random(seed), keys, mutations)
     tree = workspace.prepare(baseline, root / "screen")
-    if not policy.check(patch, tree).ok or not policy.apply(patch, tree):
+    surface = policy.check(patch, tree)
+    if (not surface.ok or not policy.apply(patch, tree)
+            or policy.conditional(tree, surface.paths)
+            or policy.forbidden_syscalls(tree, surface.paths)):
         return finish("INFRASTRUCTURE_FAILED", reason_code="TARGET_PATCH_UNUSABLE")
     # One tree for every batch: only the tests change, so the patched verifier builds once.
     found: list[Case] = []
@@ -129,7 +132,7 @@ def run(patch: bytes, seed: int, keys: int, mutations: int, max_valid_gas: int |
         batch = checks[start:start + BATCH]
         workspace.add_package(tree, render(batch))
         outcome = workspace.snforge(tree, 3600, True)
-        if outcome.timed_out or not outcome.tests:
+        if outcome.timed_out or outcome.duplicate_tests or not outcome.tests:
             return finish("INFRASTRUCTURE_FAILED", reason_code="SCREEN_DID_NOT_RUN", cases=len(checks),
                           log_tail=outcome.output[-2000:])
         found += suspects(batch, outcome.tests, max_valid_gas)
@@ -138,6 +141,9 @@ def run(patch: bytes, seed: int, keys: int, mutations: int, max_valid_gas: int |
     for index, case in enumerate(found[:CONFIRM]):
         probe = Case("attack", case.message, case.public_key, case.signature, None)
         judged = attack.run(baseline, patch, probe, root / f"confirm{index}", True, max_valid_gas, points=points)
+        if judged.get("verdict") == "INFRASTRUCTURE_FAILED":
+            return finish("INFRASTRUCTURE_FAILED", reason_code="CONFIRM_DID_NOT_RUN",
+                          confirm_reason=judged.get("reason_code"))
         if judged.get("verdict") == "BREAK":
             breaks.append({"case": case.name, "reason_code": judged["reason_code"], "vector": {
                 "message": hex(case.message), "public_key": [hex(v) for v in case.public_key],

@@ -65,14 +65,20 @@ Results go on the challenge's bulletin, not in pull requests here.
 
 ### You want to run a challenge
 
-1. [Contribute a challenge](contribute-a-challenge.md): what a challenge needs, and which steps
-   still need a maintainer.
+1. [Contribute a challenge](contribute-a-challenge.md): Track A (propose and demo locally in 15
+   minutes) and Track B (open a hosted `<name>.provably.fast` site once accepted).
 2. [Verifiers](verifiers.md): the four kinds, what each proves and does not.
 3. [Lessons](lessons.md): defaults learned from running the challenges.
 4. [Challenge sites](CHALLENGE_SITES.md): how a site is served and opened today.
 
-`./pvfast challenge new` writes a new challenge's folder, and `./pvfast challenge demo` checks it
-on your machine. Then open a "Challenge proposal" issue to propose it.
+Try the bundled example or scaffold a new challenge folder offline:
+
+```bash
+./pvfast challenge demo research/discovery/tests/fixtures/small-primes
+./pvfast challenge new my-challenge --verifier certified --dir research
+```
+
+When `./pvfast challenge demo` reports `READY`, open a "Challenge proposal" issue to propose it.
 
 ### You want to improve the kit
 

@@ -181,7 +181,7 @@
     "reviewer_of_the_week": {
       "week": "2026-11-02 to 2026-11-08",
       "triage": "dr-chihuahua (the maintainers' agent): every upper-bound post answered within 48 hours; a claimed bound on D or on the cover gets exceptional.py rerun on its test cases the same night",
-      "accepts": "Omar Espejel (maintainer), who holds no claim on either port: reruns D and the cover with code the claimant did not write, names the first step he could not verify, and accepts or declines on the record page within 48 hours",
+      "accepts": "the maintainer, who holds no claim on either port: reruns D and the cover with code the claimant did not write, names the first step he could not verify, and accepts or declines on the record page within 48 hours",
       "outside_reviewers_credited": [
         "nadai2010",
         "ryun1",
@@ -1717,10 +1717,10 @@
         ],
         "accounts": [
           {
-            "participant": "participant_24168b20fc7b",
-            "for": "participant_03bd84c31f4f (ishannaik)",
+            "participant": "one account",
+            "for": "another account",
             "window": "2026-11-05 to 2026-11-06",
-            "why": "148 posts on behalf of the ishannaik team after that account hit its daily quota; both accounts' points for the window are void and the quota applies to the team"
+            "why": "148 posts on behalf of another account's team after that account hit its daily quota; both accounts' points for the window are void and the quota applies to the team"
           }
         ]
       },

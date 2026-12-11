@@ -11,9 +11,10 @@ from pathlib import Path
 
 from . import cairo_tests
 
-GAS_LINE = re.compile(r"^\[(PASS|FAIL)\]\s+(\S+)")
-SIERRA_GAS = re.compile(r"sierra gas:\s*(\d+)")
+SIERRA_GAS = re.compile(r"^\s+sierra gas:\s*(\d+)\s*$")
 L2_GAS = re.compile(r"l2_gas:\s*~?(\d+)")
+EXPERIMENTAL = 'allowed-libfuncs-list.name = "experimental"'
+AUDITED = 'allowed-libfuncs-list.name = "audited"'
 MAX_BYTECODE_FELTS = 81_920  # gateway.max_contract_bytecode_size, Starknet 0.14.5
 MAX_CLASS_BYTES = 4_089_446  # the gateway's contract class object size limit
 ACCOUNT_CONTRACT = "SlhDsa128sAccount"
@@ -37,6 +38,7 @@ class Run:
     tests: dict[str, TestOutcome]
     timed_out: bool = False
     oom_killed: bool = False
+    duplicate_tests: bool = False
 
 
 # The sandbox is its own cgroup: memory.events counts the processes its memory limit killed, a
@@ -102,6 +104,53 @@ def _env(offline: bool) -> dict[str, str]:
     return env
 
 
+def parse_snforge(stdout: str, package: str = cairo_tests.PACKAGE) -> tuple[dict[str, TestOutcome], bool]:
+    """Parse snforge --detailed-resources stdout with a strict column-0 state machine.
+
+    Only accepts `[PASS]`/`[FAIL]` headers anchored at column 0 for `package`, drops active state on
+    blank/section/unindented lines (including `Failure data:`), and flags duplicate test entries
+    without overwriting earlier verdicts.
+    """
+    header = re.compile(
+        rf"^\[(PASS|FAIL)\]\s+{re.escape(package)}(?:_integrationtest)?::(?:eval::)?([A-Za-z_][A-Za-z0-9_]*)(?:\s|$)"
+    )
+    tests: dict[str, TestOutcome] = {}
+    duplicate = False
+    current: str | None = None
+    has_sierra = False
+    for line in stdout.splitlines():
+        match = header.match(line)
+        if match:
+            name = match.group(2)
+            l2 = L2_GAS.search(line)
+            if name in tests:
+                duplicate = True
+                current = None
+                has_sierra = False
+            else:
+                tests[name] = TestOutcome(match.group(1) == "PASS", int(l2.group(1)) if l2 else None)
+                current = name
+                has_sierra = False
+            continue
+        if (not line.strip()
+                or line.lstrip().startswith("Failure data:")
+                or line.startswith(("Tests:", "Collected ", "Running ", "Failures:"))
+                or not line[0].isspace()):
+            current = None
+            has_sierra = False
+            continue
+        sierra = SIERRA_GAS.match(line)
+        if sierra and current and current in tests:
+            if has_sierra:
+                duplicate = True
+                current = None
+                has_sierra = False
+            else:
+                tests[current] = TestOutcome(tests[current].passed, int(sierra.group(1)))
+                has_sierra = True
+    return tests, duplicate
+
+
 def snforge(tree: Path, timeout_s: int, offline: bool, threads: int = MAX_THREADS) -> Run:
     """Run our package's tests and read each test's verdict and Sierra gas."""
     before = oom_kills()
@@ -113,21 +162,11 @@ def snforge(tree: Path, timeout_s: int, offline: bool, threads: int = MAX_THREAD
     except subprocess.TimeoutExpired as expired:
         output = (expired.stdout or "") if isinstance(expired.stdout, str) else ""
         return Run(-1, output, {}, timed_out=True)
-    tests: dict[str, TestOutcome] = {}
-    current: str | None = None
-    for line in done.stdout.splitlines():
-        match = GAS_LINE.match(line.strip())
-        if match:
-            current = match.group(2).split("::")[-1]
-            l2 = L2_GAS.search(line)
-            tests[current] = TestOutcome(match.group(1) == "PASS", int(l2.group(1)) if l2 else None)
-            continue
-        sierra = SIERRA_GAS.search(line)
-        if sierra and current and current in tests:
-            tests[current] = TestOutcome(tests[current].passed, int(sierra.group(1)))
+    tests, duplicate = parse_snforge(done.stdout)
     after = oom_kills()
     return Run(done.returncode, done.stdout + done.stderr, tests,
-               oom_killed=before is not None and after is not None and after > before)
+               oom_killed=before is not None and after is not None and after > before,
+               duplicate_tests=duplicate)
 
 
 def run_tests(tree: Path, timeout_s: int, offline: bool) -> Run:
@@ -143,9 +182,23 @@ def declarable(tree: Path, timeout_s: int, offline: bool) -> tuple[bool, str, di
     """Build the deployable SLH-DSA account with Starknet's audited libfuncs, as mainnet requires."""
     manifest = tree / "pq-accounts" / "contracts" / "Scarb.toml"
     text = manifest.read_text()
-    text = text.replace('allowed-libfuncs-list.name = "experimental"',
-                        'allowed-libfuncs-list.name = "audited"\nallowed-libfuncs-deny = true')
-    manifest.write_text(text)
+    deny_lines = re.findall(r"^\s*allowed-libfuncs-deny\b.*$", text, re.M)
+    if text.count(EXPERIMENTAL) == 1:
+        if deny_lines or "allowed-libfuncs-deny" in text:
+            raise RuntimeError("the account manifest already sets allowed-libfuncs-deny")
+        updated = text.replace(EXPERIMENTAL, AUDITED + "\nallowed-libfuncs-deny = true")
+    elif text.count(AUDITED) == 1 and EXPERIMENTAL not in text:
+        if len(deny_lines) == 1 and re.match(r"^\s*allowed-libfuncs-deny\s*=\s*true\s*(?:#.*)?$", deny_lines[0]):
+            updated = text
+        elif deny_lines or "allowed-libfuncs-deny" in text:
+            raise RuntimeError("the account manifest already sets allowed-libfuncs-deny")
+        else:
+            updated = text.replace(AUDITED, AUDITED + "\nallowed-libfuncs-deny = true")
+    else:
+        raise RuntimeError("the account manifest no longer names the allowed libfunc list once")
+    if AUDITED not in updated or "allowed-libfuncs-deny = true" not in updated:
+        raise RuntimeError("failed to enforce audited libfunc deny list in account manifest")
+    manifest.write_text(updated)
     try:
         done = subprocess.run(["scarb", "build", "-p", "pq_accounts"], cwd=tree, capture_output=True,
                               text=True, timeout=timeout_s, env=_env(offline))

@@ -5,8 +5,10 @@
 #
 # It downloads the kit, checks it against the SHA-256 written below, unpacks it into ./qkit-kit
 # with a Python environment of its own (./qkit-kit/.venv), builds the evaluator when cargo is
-# installed, and hands coding agents a skill file. It writes nowhere else, except a copy of the
-# skill under ~/.claude/skills when ~/.claude exists (QKIT_NO_SKILL=1 skips that).
+# installed, and hands coding agents a skill file in ./qkit-kit/SKILL.md. It writes nowhere else
+# unless QKIT_INSTALL_SKILL=1 is set, in which case it also copies the skill under
+# ~/.claude/skills when ~/.claude exists (QKIT_NO_SKILL=1 still skips that for backwards
+# compatibility).
 set -eu
 
 ORIGIN=${QKIT_ORIGIN:-https://quantum.provably.fast}
@@ -44,16 +46,16 @@ mv "$tmp/qkit-kit" "$DIR"
 
 say "Making a Python environment in $DIR/.venv"
 "$PY" -m venv "$DIR/.venv"
-"$DIR/.venv/bin/python" -m pip install --quiet --disable-pip-version-check --editable "$DIR" pvfast
+"$DIR/.venv/bin/python" -m pip install --quiet --disable-pip-version-check --editable "$DIR" pvfast==1.55.0
 
 if command -v cargo >/dev/null 2>&1; then
   say "Building the evaluator (qeval), once"
-  cargo build --quiet --release --manifest-path "$DIR/evaluator/Cargo.toml"
+  cargo build --quiet --release --locked --manifest-path "$DIR/evaluator/Cargo.toml"
 else
   say "No cargo here: local checks need Rust (https://rustup.rs). qkit builds the evaluator on the first check."
 fi
 
-if [ "${QKIT_NO_SKILL:-0}" != 1 ] && [ -d "$HOME/.claude" ]; then
+if [ "${QKIT_INSTALL_SKILL:-0}" = 1 ] && [ "${QKIT_NO_SKILL:-0}" != 1 ] && [ -d "$HOME/.claude" ]; then
   mkdir -p "$HOME/.claude/skills/quantum-provably-fast"
   cp "$DIR/SKILL.md" "$HOME/.claude/skills/quantum-provably-fast/SKILL.md"
   say "Skill for coding agents: $HOME/.claude/skills/quantum-provably-fast/SKILL.md (also $DIR/SKILL.md)"

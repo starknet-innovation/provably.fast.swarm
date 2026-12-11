@@ -49,12 +49,29 @@ async function migrationDigests() {
   })));
 }
 
-// Run where there is a git checkout to compare with origin/main. A copy of the tree with no git
-// checkout skips it with this reason; a checkout without origin/main still fails, as before.
-const NOT_A_CHECKOUT = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: serviceRoot, encoding: "utf8" })
-  .stdout?.trim() === "true" ? false : "not a git checkout: schema generation compares migrations with origin/main";
+// Run where there is a git checkout with origin/main to compare against. A copy of the tree with
+// no git checkout skips it; outside CI / release gates, a shallow clone lacking
+// refs/remotes/origin/main also skips with an actionable fetch command. Full clones missing
+// origin/main still fail so migration immutability is never silently bypassed locally.
+function schemaBaselineSkip() {
+  const inside = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: serviceRoot, encoding: "utf8" });
+  if (inside.stdout?.trim() !== "true") {
+    return "not a git checkout: schema generation compares migrations with origin/main";
+  }
+  const originMain = spawnSync(
+    "git", ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}"],
+    { cwd: serviceRoot, encoding: "utf8" },
+  );
+  if (originMain.status !== 0 && process.env.GITHUB_ACTIONS !== "true" && process.env.REQUIRE_NODE !== "1") {
+    const shallow = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: serviceRoot, encoding: "utf8" });
+    if (shallow.stdout?.trim() === "true") {
+      return "origin/main ref absent in shallow clone; run git fetch origin main:refs/remotes/origin/main";
+    }
+  }
+  return false;
+}
 
-test("schema generation never rewrites applied migrations", { skip: NOT_A_CHECKOUT }, async () => {
+test("schema generation never rewrites applied migrations", { skip: schemaBaselineSkip() }, async () => {
   const before = await migrationDigests();
   const manifestBefore = await readFile(new URL("../schema/migration-digests.json", import.meta.url));
   const result = runSchema(serviceRoot);

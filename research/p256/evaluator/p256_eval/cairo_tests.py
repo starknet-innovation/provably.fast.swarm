@@ -7,9 +7,10 @@ into what is measured. Every case becomes tests that build the same felt arrays:
   key and set up the transaction (its hash and its signature); only score_ calls `__validate__`, so
   the difference between the two is what the transaction's validation costs, as in OpenZeppelin's
   harness;
-- a check, ok_<case> or no_<case>, asks the account's own check at the crate level
-  (`p256_accounts::p256::verify_felts`, what `__validate__` asks of the stored key) and must answer
-  the expected verdict without panicking.
+- a check, ok_<case> or no_<case>, runs in the same deployed account `__validate__` context (via
+  `ready` / `try_ready`) so a verifier cannot distinguish check cases from scored held-out
+  transactions; ok_<case> must return `starknet::VALIDATED` and no_<case> must refuse cleanly
+  without returning `starknet::VALIDATED`.
 """
 from __future__ import annotations
 
@@ -18,8 +19,9 @@ from dataclasses import dataclass
 
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 
-ACCOUNT = """use p256_accounts::interface::{IAccountDispatcher, IAccountDispatcherTrait};
-use p256_accounts::p256::verify_felts;
+ACCOUNT = """use p256_accounts::interface::{
+    IAccountDispatcher, IAccountDispatcherTrait, IAccountSafeDispatcher, IAccountSafeDispatcherTrait,
+};
 use snforge_std::{
     ContractClassTrait, DeclareResultTrait, declare, start_cheat_signature, start_cheat_transaction_hash,
 };
@@ -33,6 +35,23 @@ fn ready(public_key: Array<felt252>, message_hash: felt252, signature: Span<felt
     start_cheat_transaction_hash(address, message_hash);
     start_cheat_signature(address, signature);
     IAccountDispatcher { contract_address: address }
+}
+
+/// Like `ready`, returning None when the account's constructor refuses `public_key`.
+#[feature("safe_dispatcher")]
+fn try_ready(
+    public_key: Array<felt252>, message_hash: felt252, signature: Span<felt252>,
+) -> Option<IAccountSafeDispatcher> {
+    let class = declare("CONTRACT").unwrap().contract_class();
+    let mut calldata = array![];
+    public_key.serialize(ref calldata);
+    let (address, _) = match class.deploy(@calldata) {
+        Result::Ok(deployed) => deployed,
+        Result::Err(_) => { return Option::None; },
+    };
+    start_cheat_transaction_hash(address, message_hash);
+    start_cheat_signature(address, signature);
+    Option::Some(IAccountSafeDispatcher { contract_address: address })
 }
 """
 
@@ -87,40 +106,75 @@ def render(score: list[Case], checks: list[Case], contract: str = "P256Account")
     for case in checks:
         if case.expect is None:
             raise ValueError("checks need an expected verdict")
-        call = f"verify_felts({hex(case.message)}, pk.span(), sig.span())"
-        prefix, assertion = ("ok", call) if case.expect else ("no", f"!{call}")
-        out += ["#[test]", f"fn {prefix}_{case.name}() {{", f"    let pk = {keys[case.public_key]}();",
-                f"    let sig = sig_{case.name}();", f"    assert!({assertion});", "}", ""]
+        pk, message = keys[case.public_key], hex(case.message)
+        if case.expect:
+            out += ["#[test]", f"fn ok_{case.name}() {{", f"    let sig = sig_{case.name}();",
+                    f"    let account = ready({pk}(), {message}, sig.span());",
+                    "    assert!(account.__validate__(array![]) == starknet::VALIDATED);", "}", ""]
+        else:
+            out += ["#[test]", '#[feature("safe_dispatcher")]', f"fn no_{case.name}() {{",
+                    f"    let sig = sig_{case.name}();",
+                    f"    match try_ready({pk}(), {message}, sig.span()) {{",
+                    "        Option::None => {},",
+                    "        Option::Some(account) => match account.__validate__(array![]) {",
+                    "            Result::Ok(v) => assert!(v != starknet::VALIDATED),",
+                    "            Result::Err(data) => assert!(!data.is_empty() && *data.at(0) == 'Account: invalid signature'),",
+                    "        },",
+                    "    }", "}", ""]
     return "\n".join(out)
 
 
 def render_probe(case: Case, measured: list[Case] = ()) -> str:
-    """Three tests for one input: which of probe_true / probe_false passes is the verdict, and the
-    difference between that one and probe_base, which only builds the arrays, is what the account's
-    check costs. Each `measured` valid signature adds a score_<name> / base_<name> pair at the same
-    level."""
-    call = f"verify_felts({hex(case.message)}, pk.span(), sig.span())"
+    """Three tests for one input in the deployed account `__validate__` context: which of
+    probe_true / probe_false passes is the verdict, and the difference between that one and
+    probe_base, which sets up the same account and transaction without calling `__validate__`, is
+    what validation costs. Each `measured` valid signature adds a score_<name> / base_<name> pair
+    at the same level."""
     out = [
-        CHECK,
+        ACCOUNT.replace('"CONTRACT"', '"P256Account"'),
+        f"fn msg() -> felt252 {{\n    {hex(case.message)}\n}}", "",
         f"fn pk() -> Array<felt252> {{\n    array![{felts(case.public_key)}]\n}}", "",
         f"fn sig() -> Array<felt252> {{\n    array![{felts(case.signature)}]\n}}", "",
-        "#[test]", "fn probe_true() {", "    let pk = pk();", "    let sig = sig();",
-        f"    assert!({call});", "}", "",
-        "#[test]", "fn probe_false() {", "    let pk = pk();", "    let sig = sig();",
-        f"    assert!(!{call});", "}", "",
-        # The baseline holds for any input, message 0 included: it only builds the arrays.
-        "#[test]", "fn probe_base() {", "    let pk = pk();", "    let sig = sig();",
-        "    assert!(pk.len() + sig.len() != 0);", "}", "",
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_true() {",
+        "    let sig = sig();",
+        "    let Some(account) = try_ready(pk(), msg(), sig.span()) else {",
+        '        panic!("account deploy failed");',
+        "    };",
+        "    match account.__validate__(array![]) {",
+        "        Result::Ok(v) => assert!(v == starknet::VALIDATED),",
+        '        Result::Err(_) => panic!("validate rejected"),',
+        "    }", "}", "",
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_false() {",
+        "    let sig = sig();",
+        "    match try_ready(pk(), msg(), sig.span()) {",
+        "        Option::None => {},",
+        "        Option::Some(account) => match account.__validate__(array![]) {",
+        "            Result::Ok(v) => assert!(v != starknet::VALIDATED),",
+        "            Result::Err(data) => assert!(!data.is_empty() && *data.at(0) == 'Account: invalid signature'),",
+        "        },",
+        "    }", "}", "",
+        # The baseline holds for any input, message 0 and malformed keys included.
+        "#[test]", '#[feature("safe_dispatcher")]', "fn probe_base() {",
+        "    let sig = sig();",
+        "    let _account = try_ready(pk(), msg(), sig.span());",
+        "    assert!(sig.len() + 1 != 0);", "}", "",
     ]
     for point in measured:
         if not NAME.match(point.name) or point.name in ("true", "false", "base"):
             raise ValueError(f"bad measured case name {point.name!r}")
-        verify = f"verify_felts({hex(point.message)}, pk.span(), sig.span())"
         out += [f"fn pk_{point.name}() -> Array<felt252> {{\n    array![{felts(point.public_key)}]\n}}", "",
                 f"fn sig_{point.name}() -> Array<felt252> {{\n    array![{felts(point.signature)}]\n}}", "",
-                "#[test]", f"fn score_{point.name}() {{", f"    let pk = pk_{point.name}();",
-                f"    let sig = sig_{point.name}();", f"    assert!({verify});", "}", "",
-                "#[test]", f"fn base_{point.name}() {{", f"    let pk = pk_{point.name}();",
+                "#[test]", '#[feature("safe_dispatcher")]', f"fn score_{point.name}() {{",
                 f"    let sig = sig_{point.name}();",
-                f"    assert!(pk.len() + sig.len() != 0 && {hex(point.message)} != 0);", "}", ""]
+                f"    let Some(account) = try_ready(pk_{point.name}(), {hex(point.message)}, sig.span()) else {{",
+                '        panic!("account deploy failed");',
+                "    };",
+                "    match account.__validate__(array![]) {",
+                "        Result::Ok(v) => assert!(v == starknet::VALIDATED),",
+                '        Result::Err(_) => panic!("validate rejected"),',
+                "    }", "}", "",
+                "#[test]", '#[feature("safe_dispatcher")]', f"fn base_{point.name}() {{",
+                f"    let sig = sig_{point.name}();",
+                f"    let _account = try_ready(pk_{point.name}(), {hex(point.message)}, sig.span());",
+                "    assert!(sig.len() + 1 != 0);", "}", ""]
     return "\n".join(out)

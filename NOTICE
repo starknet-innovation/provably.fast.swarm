@@ -30,12 +30,18 @@ files below are not licensed under it, and neither is the provably.fast name.
   research/falcon/public/docs/logo-openzeppelin.svg,
   research/proven/public/docs/antigravity-mark.svg,
   research/proven/public/docs/kimi-mark.png,
+  research/quantum/public/docs/tools/qsharp.png,
+  research/quantum/public/docs/tools/cirq.svg,
+  research/quantum/public/docs/tools/qualtran.svg,
+  research/quantum/public/docs/tools/stim.svg,
+  research/quantum/public/docs/tools/marks.svg,
   and the GitHub mark drawn inline in the pages' HTML and in
   research/discovery/thread-pages/worker.js.
 - The project's own mascot (a chihuahua) and artwork: the mascot, favicon, share-card and sky
   images in research/discovery/site/assets/, research/falcon/public/docs/,
-  research/proven/public/docs/ and docs/assets/, and the images embedded in services/checks/card-assets.js. All
-  rights in them are reserved by the copyright holder.
+  research/proven/public/docs/, research/quantum/public/docs/ (bunker-dog.webp, og.png,
+  favicon.svg, favicon-light.svg) and docs/assets/, and the images embedded in
+  services/checks/card-assets.js. All rights in them are reserved by the copyright holder.
 
 Third-party code:
 

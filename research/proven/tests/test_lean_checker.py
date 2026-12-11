@@ -599,5 +599,29 @@ class StepTests(unittest.TestCase):
             self.assertEqual(check.read_job(), (T1, []))
 
 
+class SelftestRunner(unittest.TestCase):
+    def load_selftest(self):
+        spec = importlib.util.spec_from_file_location("lean_selftest_run", LEAN / "checker" / "selftest" / "run.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_nonzero_container_exit_fails_even_with_valid_json_stdout(self):
+        selftest = self.load_selftest()
+        payload = json.dumps({"verdict": "CHECKED", "reason_code": "LEAN_KERNEL_VERIFIED"})
+        failed = mock.Mock(returncode=137, stdout=payload + "\n", stderr="OOM killed")
+        with mock.patch.object(selftest.subprocess, "run", return_value=failed):
+            got, why = selftest.receipt("lean-checker:test", "Control", "-- src", Path("/tmp"), None)
+        self.assertIsNone(got)
+        self.assertIn("status 137", why)
+        self.assertIn("OOM killed", why)
+
+        ok_proc = mock.Mock(returncode=0, stdout=payload + "\n", stderr="")
+        with mock.patch.object(selftest.subprocess, "run", return_value=ok_proc):
+            got, why = selftest.receipt("lean-checker:test", "Control", "-- src", Path("/tmp"), None)
+        self.assertEqual(got, {"verdict": "CHECKED", "reason_code": "LEAN_KERNEL_VERIFIED"})
+        self.assertEqual(why, "")
+
+
 if __name__ == "__main__":
     unittest.main()
