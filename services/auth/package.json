@@ -20,12 +20,12 @@
     "gate:linux-after-host": "npm run dependencies:check && npm run typecheck && npm run build && npm test"
   },
   "dependencies": {
-    "better-auth": "1.7.2"
+    "better-auth": "1.7.30"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261201.1",
-    "miniflare": "3.20250718.3",
+    "@cloudflare/workers-types": "5.20261207.1",
+    "miniflare": "5.20261207.0",
     "typescript": "7.0.2",
-    "wrangler": "4.171.0"
+    "wrangler": "4.172.0"
   }
 }
