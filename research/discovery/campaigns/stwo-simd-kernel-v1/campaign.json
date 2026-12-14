@@ -1,0 +1,124 @@
+{
+  "campaign_id": "stwo-simd-kernel-v1",
+  "challenge": {
+    "allowed_paths": [
+      "crates/stwo/src/prover/backend/simd/fft/ifft.rs",
+      "crates/stwo/src/prover/backend/simd/fft/rfft.rs"
+    ],
+    "forbidden_paths": [
+      ".cargo/**",
+      ".github/**",
+      "**/Cargo.toml",
+      "**/Cargo.lock",
+      "**/build.rs",
+      "**/benches/**",
+      "**/tests/**",
+      "rust-toolchain.toml",
+      "scripts/**",
+      "crates/stwo/src/core/**",
+      "crates/stwo/src/core/pcs/**",
+      "crates/stwo/src/core/fri/**",
+      "crates/stwo/src/core/vcs/**"
+    ],
+    "selection_basis": "Existing upstream kernel benchmark and direct CPU-reference parity tests; a schema-v2 measured profile is pending regeneration.",
+    "summary": "Reduce SIMD circle FFT/IFFT kernel time without changing outputs, public APIs, parallel semantics, or security behavior."
+  },
+  "commands": {
+    "benchmark": [
+      "{python}",
+      "-I",
+      "-S",
+      "{lab_root}/scripts/criterion_metric.py",
+      "--worktree",
+      "{worktree}",
+      "--target-dir",
+      "{target_dir}",
+      "--toolchain",
+      "nightly-2026-01-15",
+      "--bench",
+      "fft",
+      "--filter",
+      "iffts/simd ifft/20",
+      "--result-fragment",
+      "iffts/simd ifft/20"
+    ],
+    "proof_smoke": [
+      [
+        "{cargo}",
+        "+nightly-2026-01-15",
+        "test",
+        "-p",
+        "stwo-examples",
+        "--features",
+        "parallel",
+        "test_simd_poseidon_prove",
+        "--release",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ]
+    ],
+    "reserved_checks": [
+      [
+        "{cargo}",
+        "+nightly-2026-01-15",
+        "test",
+        "-p",
+        "stwo",
+        "--features",
+        "prover,parallel",
+        "prover::backend::simd::circle::tests",
+        "--lib"
+      ]
+    ],
+    "visible_checks": [
+      [
+        "{cargo}",
+        "+nightly-2026-01-15",
+        "test",
+        "-p",
+        "stwo",
+        "--features",
+        "prover,parallel",
+        "prover::backend::simd::fft::",
+        "--lib"
+      ]
+    ]
+  },
+  "measurement": {
+    "environment": {
+      "LOG_N_INSTANCES": "12",
+      "RAYON_NUM_THREADS": "8",
+      "RUSTFLAGS": "-Awarnings -C target-cpu=native -C opt-level=3"
+    },
+    "host_policy": {
+      "cpu_features": "hw.optional.arm.AdvSIMD hw.optional.arm.AdvSIMD_HPFPCvt hw.optional.arm.FEAT_AES hw.optional.arm.FEAT_AFP hw.optional.arm.FEAT_BF16 hw.optional.arm.FEAT_BTI hw.optional.arm.FEAT_CRC32 hw.optional.arm.FEAT_CSSC hw.optional.arm.FEAT_CSV2 hw.optional.arm.FEAT_CSV3 hw.optional.arm.FEAT_DIT hw.optional.arm.FEAT_DPB hw.optional.arm.FEAT_DPB2 hw.optional.arm.FEAT_DotProd hw.optional.arm.FEAT_EBF16 hw.optional.arm.FEAT_ECV hw.optional.arm.FEAT_FCMA hw.optional.arm.FEAT_FHM hw.optional.arm.FEAT_FP16 hw.optional.arm.FEAT_FPAC hw.optional.arm.FEAT_FPACCOMBINE hw.optional.arm.FEAT_FRINTTS hw.optional.arm.FEAT_FlagM hw.optional.arm.FEAT_FlagM2 hw.optional.arm.FEAT_HBC hw.optional.arm.FEAT_I8MM hw.optional.arm.FEAT_JSCVT hw.optional.arm.FEAT_LRCPC hw.optional.arm.FEAT_LRCPC2 hw.optional.arm.FEAT_LSE hw.optional.arm.FEAT_LSE2 hw.optional.arm.FEAT_MTE hw.optional.arm.FEAT_MTE2 hw.optional.arm.FEAT_MTE4 hw.optional.arm.FEAT_MTE_CANONICAL_TAGS hw.optional.arm.FEAT_MTE_NO_ADDRESS_TAGS hw.optional.arm.FEAT_MTE_STORE_ONLY hw.optional.arm.FEAT_PACIMP hw.optional.arm.FEAT_PAuth hw.optional.arm.FEAT_PAuth2 hw.optional.arm.FEAT_PMULL hw.optional.arm.FEAT_RDM hw.optional.arm.FEAT_RPRES hw.optional.arm.FEAT_SB hw.optional.arm.FEAT_SHA1 hw.optional.arm.FEAT_SHA256 hw.optional.arm.FEAT_SHA3 hw.optional.arm.FEAT_SHA512 hw.optional.arm.FEAT_SME hw.optional.arm.FEAT_SME2 hw.optional.arm.FEAT_SME2p1 hw.optional.arm.FEAT_SME_B16B16 hw.optional.arm.FEAT_SME_F16F16 hw.optional.arm.FEAT_SME_F64F64 hw.optional.arm.FEAT_SME_I16I64 hw.optional.arm.FEAT_SVE_B16B16 hw.optional.arm.FEAT_WFxT hw.optional.arm.FP_SyncExceptions hw.optional.arm.SME_B16F32 hw.optional.arm.SME_BI32I32 hw.optional.arm.SME_F16F32 hw.optional.arm.SME_F32F32 hw.optional.arm.SME_I16I32 hw.optional.arm.SME_I8I32 hw.optional.arm64 hw.optional.armv8_1_atomics hw.optional.armv8_2_fhm hw.optional.armv8_2_sha3 hw.optional.armv8_2_sha512 hw.optional.armv8_3_compnum hw.optional.armv8_crc32 hw.optional.armv8_gpi hw.optional.floatingpoint hw.optional.neon hw.optional.neon_fp16 hw.optional.neon_hpfp hw.optional.ucnormal_mem",
+      "cpu_model": "Apple M5 Max",
+      "host_model": "Mac17,7",
+      "kernel_version": "25.6.0",
+      "logical_cpu_count": 18,
+      "machine": "arm64",
+      "memory_bytes": 68719476736,
+      "physical_cpu_count": 18,
+      "power_policy": "lowpowermode=unreported",
+      "system": "Darwin"
+    },
+    "max_log_bytes": 2000000,
+    "max_relative_mad": 0.08,
+    "min_free_disk_bytes": 10737418240,
+    "minimum_speedup": 1.03,
+    "pairs": 3,
+    "statistic": "median",
+    "timeout_seconds": 1200,
+    "warmup_runs": 1
+  },
+  "schema_version": 1,
+  "title": "Stwo SIMD FFT/IFFT discovery pilot",
+  "truth_label": "RESEARCH_ONLY_NOT_PROMOTED",
+  "upstream": {
+    "commit": "dd1787bc9748f0afbbede34f47f91bbef64f6f6d",
+    "repository": "https://github.com/starkware-libs/proving.git",
+    "toolchain": "nightly-2026-01-15",
+    "tree": "22505ecee8195e1a3b0800b5b2724c9bc10d1c36"
+  }
+}

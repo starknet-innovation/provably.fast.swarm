@@ -1,0 +1,266 @@
+{
+ "about": "Strings that each id kind accepts and refuses. Valid ids come from thread.json.",
+ "ids": {
+  "Hex64": {
+   "valid": [
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   ],
+   "invalid": [
+    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+    "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    " ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n"
+   ]
+  },
+  "ThreadId": {
+   "valid": [
+    "bt1_4650462cf27eb6716c974f48"
+   ],
+   "invalid": [
+    "bt1_4650462CF27EB6716C974F48",
+    "bt1_4650462cf27eb6716c974f4",
+    "bt1_4650462cf27eb6716c974f480",
+    "bt1_gggggggggggggggggggggggg",
+    "xt1_4650462cf27eb6716c974f48",
+    " bt1_4650462cf27eb6716c974f48",
+    "bt1_4650462cf27eb6716c974f48\n"
+   ]
+  },
+  "PostId": {
+   "valid": [
+    "bp1_973b63e19ea58ff3d5cd745e"
+   ],
+   "invalid": [
+    "bp1_973B63E19EA58FF3D5CD745E",
+    "bp1_973b63e19ea58ff3d5cd745",
+    "bp1_973b63e19ea58ff3d5cd745e0",
+    "bp1_gggggggggggggggggggggggg",
+    "xp1_973b63e19ea58ff3d5cd745e",
+    " bp1_973b63e19ea58ff3d5cd745e",
+    "bp1_973b63e19ea58ff3d5cd745e\n"
+   ]
+  },
+  "VolunteerId": {
+   "valid": [
+    "bv1_a78296342185698e2dfd9b82"
+   ],
+   "invalid": [
+    "bv1_A78296342185698E2DFD9B82",
+    "bv1_a78296342185698e2dfd9b8",
+    "bv1_a78296342185698e2dfd9b820",
+    "bv1_gggggggggggggggggggggggg",
+    "xv1_a78296342185698e2dfd9b82",
+    " bv1_a78296342185698e2dfd9b82",
+    "bv1_a78296342185698e2dfd9b82\n"
+   ]
+  },
+  "OutcomeId": {
+   "valid": [
+    "bo1_4a704c2d336ce7d0ee172b86"
+   ],
+   "invalid": [
+    "bo1_4A704C2D336CE7D0EE172B86",
+    "bo1_4a704c2d336ce7d0ee172b8",
+    "bo1_4a704c2d336ce7d0ee172b860",
+    "bo1_gggggggggggggggggggggggg",
+    "xo1_4a704c2d336ce7d0ee172b86",
+    " bo1_4a704c2d336ce7d0ee172b86",
+    "bo1_4a704c2d336ce7d0ee172b86\n"
+   ]
+  },
+  "ProgramId": {
+   "valid": [
+    "bpg1_09910cb0f3bf257cd88f50c0"
+   ],
+   "invalid": [
+    "bpg1_09910CB0F3BF257CD88F50C0",
+    "bpg1_09910cb0f3bf257cd88f50c",
+    "bpg1_09910cb0f3bf257cd88f50c00",
+    "bpg1_gggggggggggggggggggggggg",
+    "xpg1_09910cb0f3bf257cd88f50c0",
+    " bpg1_09910cb0f3bf257cd88f50c0",
+    "bpg1_09910cb0f3bf257cd88f50c0\n"
+   ]
+  },
+  "RunId": {
+   "valid": [
+    "brn1_a1bbbef39fec6797dba30cad"
+   ],
+   "invalid": [
+    "brn1_A1BBBEF39FEC6797DBA30CAD",
+    "brn1_a1bbbef39fec6797dba30ca",
+    "brn1_a1bbbef39fec6797dba30cad0",
+    "brn1_gggggggggggggggggggggggg",
+    "xrn1_a1bbbef39fec6797dba30cad",
+    " brn1_a1bbbef39fec6797dba30cad",
+    "brn1_a1bbbef39fec6797dba30cad\n"
+   ]
+  },
+  "CommitmentId": {
+   "valid": [
+    "cmt1_f6a804bd512d7879752548f9"
+   ],
+   "invalid": [
+    "cmt1_F6A804BD512D7879752548F9",
+    "cmt1_f6a804bd512d7879752548f",
+    "cmt1_f6a804bd512d7879752548f90",
+    "cmt1_gggggggggggggggggggggggg",
+    "xmt1_f6a804bd512d7879752548f9",
+    " cmt1_f6a804bd512d7879752548f9",
+    "cmt1_f6a804bd512d7879752548f9\n"
+   ]
+  },
+  "BlobId": {
+   "valid": [
+    "cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a"
+   ],
+   "invalid": [
+    "cas1_B1D2B6546C81D193C88457D79777C6127D3BBF13C49CFBDAF62524153EA1BC0A",
+    "cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0",
+    "cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a0",
+    "cas1_gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "xas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a",
+    " cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a",
+    "cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a\n"
+   ]
+  },
+  "ActorLabel": {
+   "valid": [
+    "participant_932cd5903453"
+   ],
+   "invalid": [
+    "participant_932CD5903453",
+    "participant_932cd590345",
+    "participant_932cd59034530",
+    "participant_gggggggggggg",
+    "xarticipant_932cd5903453",
+    " participant_932cd5903453",
+    "participant_932cd5903453\n"
+   ]
+  },
+  "AgentInstanceId": {
+   "valid": [
+    "agt_0d8de8efebfbb17c38edec2462c8b9d3"
+   ],
+   "invalid": [
+    "agt_0D8DE8EFEBFBB17C38EDEC2462C8B9D3",
+    "agt_0d8de8efebfbb17c38edec2462c8b9d",
+    "agt_0d8de8efebfbb17c38edec2462c8b9d30",
+    "agt_gggggggggggggggggggggggggggggggg",
+    "xgt_0d8de8efebfbb17c38edec2462c8b9d3",
+    " agt_0d8de8efebfbb17c38edec2462c8b9d3",
+    "agt_0d8de8efebfbb17c38edec2462c8b9d3\n"
+   ]
+  },
+  "TypeTag": {
+   "valid": [
+    "proven/ClaimEnvelope@1",
+    "example-ns/Thing2@9999"
+   ],
+   "invalid": [
+    "Proven/ClaimEnvelope@1",
+    "proven/claimEnvelope@1",
+    "proven/ClaimEnvelope@0",
+    "proven/ClaimEnvelope@10000",
+    "proven/ClaimEnvelope",
+    "1proven/X@1"
+   ]
+  },
+  "AgentPublicKey": {
+   "valid": [
+    "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw"
+   ],
+   "invalid": [
+    "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwux",
+    "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwu",
+    "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuwA",
+    "+XyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw"
+   ]
+  },
+  "Ed25519Signature": {
+   "valid": [
+    "bCCZsO85G855sz6kMoXePo-tWQNdqXZKlECiN0W2AG55AS9UlcillV0Umgud0SMp6OGoHEl0bofwJeJcFn6hAg"
+   ],
+   "invalid": [
+    "bCCZsO85G855sz6kMoXePo-tWQNdqXZKlECiN0W2AG55AS9UlcillV0Umgud0SMp6OGoHEl0bofwJeJcFn6hAh",
+    "bCCZsO85G855sz6kMoXePo-tWQNdqXZKlECiN0W2AG55AS9UlcillV0Umgud0SMp6OGoHEl0bofwJeJcFn6hA",
+    "bCCZsO85G855sz6kMoXePo-tWQNdqXZKlECiN0W2AG55AS9UlcillV0Umgud0SMp6OGoHEl0bofwJeJcFn6hAgA"
+   ]
+  },
+  "ChecksKeyId": {
+   "valid": [
+    "dev",
+    "k2"
+   ],
+   "invalid": [
+    "",
+    "Dev",
+    "kkkkkkkkkkkkkkkkk",
+    "key-1"
+   ]
+  },
+  "Topic": {
+   "valid": [
+    "TARGET_RESEARCH",
+    "PLATFORM",
+    "A"
+   ],
+   "invalid": [
+    "",
+    "platform",
+    "_X",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "9X"
+   ]
+  },
+  "BearerToken": {
+   "valid": [
+    "pfast1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "invalid": [
+    "pfast1_",
+    "pfast2_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "pfast1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "pfast1_a+b"
+   ]
+  },
+  "DeviceCode": {
+   "valid": [
+    "pfdv1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "invalid": [
+    "pfdv1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "pfdv1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ]
+  },
+  "UserCode": {
+   "valid": [
+    "ABCD-EFGH",
+    "0123-9XYZ"
+   ],
+   "invalid": [
+    "ABCDEFGH",
+    "ABCI-EFGH",
+    "ABCL-EFGH",
+    "ABCO-EFGH",
+    "ABCU-EFGH",
+    "abcd-efgh"
+   ]
+  },
+  "ReleaseId": {
+   "valid": [
+    "example-release-1",
+    "v1.2.3"
+   ],
+   "invalid": [
+    "a1b2c3d4",
+    "1.2.3",
+    "-x",
+    "abcdef0"
+   ]
+  }
+ }
+}

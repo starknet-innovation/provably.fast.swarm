@@ -1,0 +1,31 @@
+{
+ "schema": "provably.fast/pq-account-cost/1",
+ "measured_at": "2026-10-22",
+ "toolchain": {
+  "scarb": "2.18.0",
+  "snforge": "0.60.0"
+ },
+ "baseline_commit": "78c83599f57ecb28847ba3ebc4528598318129b8",
+ "mldsa": {
+  "account": "MlDsa44CachedAccount",
+  "record": "mj_eed20939d09d4d44a656b22f5719ce03",
+  "record_score_l2_gas": 174783026,
+  "patch_sha256": "90079e7d75e82ceae2c124497e0baceac20adaa4d7151aa1e3a859b6a78cd3af",
+  "verify_l2_gas": 175004811,
+  "key_setup_l2_gas": 153179283,
+  "validate_l2_gas": 45776248,
+  "deploy_l2_gas": 377112933,
+  "uncached_validate_l2_gas": 177576571,
+  "felt_cases": 70,
+  "casm_bytecode_felts": 79664,
+  "sierra_class_bytes": 4056437
+ },
+ "falcon": {
+  "account": "Falcon512ShakeAccount",
+  "validate_overhead_l2_gas": 1833370
+ },
+ "falcon1024": {
+  "account": "Falcon1024Account",
+  "validate_overhead_l2_gas": 3333280
+ }
+}

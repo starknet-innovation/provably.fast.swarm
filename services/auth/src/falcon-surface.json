@@ -1,0 +1,25 @@
+{
+  "commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+  "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+  "directories": [
+    "crates/falcon_512/src/",
+    "crates/ntt/src/"
+  ],
+  "base_blobs": {
+    "crates/falcon_512/src/falcon.cairo": "ab83acb6621f38011af5a0197e063b4a5cccb9f7",
+    "crates/falcon_512/src/hashing.cairo": "63e90f32846af2bc65dc64345bb22917054df3c9",
+    "crates/falcon_512/src/hashing/hash_to_point.cairo": "9673b32080a397e9fb9e9c28636b420eedeb5a6b",
+    "crates/falcon_512/src/hashing/shake256.cairo": "e212de61ca63117656726f326fd7cd023649907d",
+    "crates/falcon_512/src/lib.cairo": "f1d50ec74b26828c590f61eb5f2cc33af05bd560",
+    "crates/falcon_512/src/packing.cairo": "150f1638be2734ee5f44433784aac448aa88c178",
+    "crates/falcon_512/src/zq.cairo": "fe0b5c4d5252ba3fd53bf020a60654928fc9d9f5",
+    "crates/ntt/src/bitrev.cairo": "c702a672a2476ce930dfcf5c089b33d00174bbc3",
+    "crates/ntt/src/engine.cairo": "aff94b48bcb946a2b00040ff077063dcd746d19b",
+    "crates/ntt/src/falcon512.cairo": "ef94c2f317244f152ecdcaaec7426554ea265c5b",
+    "crates/ntt/src/falcon512_fast.cairo": "08c9df43a717f2e7c60d9600a77824ac0f3e3640",
+    "crates/ntt/src/lib.cairo": "ce4d1b41abe7871d7c369914cfdf7692a0789e15",
+    "crates/ntt/src/roots.cairo": "7739c11239cde09b5ae19155f454dd8462ee744d",
+    "crates/ntt/src/roots_felt.cairo": "12dedc6808deabf27fe84a5ca632d74c27aea596",
+    "crates/ntt/src/roots_scaled.cairo": "d6c521f6636ae928c49cbfde0aa1f905559fe204"
+  }
+}

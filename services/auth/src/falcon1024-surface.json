@@ -1,0 +1,24 @@
+{
+  "commit": "bf7fd8785a189164d638e7f7c11d261c9e864d56",
+  "repository": "https://postquantum.provably.fast/falcon1024/baseline.bundle",
+  "directories": [
+    "crates/falcon_1024/src/",
+    "crates/ntt/src/"
+  ],
+  "base_blobs": {
+    "crates/falcon_1024/src/falcon.cairo": "4b6ee0b6b15e4925c6eb7ab2bb07d833dd8836ee",
+    "crates/falcon_1024/src/hash_to_point.cairo": "770e806df7f8777aac1873099b3fba16ac24a70a",
+    "crates/falcon_1024/src/keccak.cairo": "6ee01594537260644672ccb7b2092072a18af085",
+    "crates/falcon_1024/src/lib.cairo": "e766ae5fdcc1903f4ac74564b1833dfc232d6c1c",
+    "crates/falcon_1024/src/ntt.cairo": "74e8fa73c4f21005de9b6ad5ecb998eac37b24e3",
+    "crates/falcon_1024/src/packing.cairo": "81e1010445e2c1dfcf3ef9ba37cfe3db92957b95",
+    "crates/ntt/src/bitrev.cairo": "c702a672a2476ce930dfcf5c089b33d00174bbc3",
+    "crates/ntt/src/engine.cairo": "aff94b48bcb946a2b00040ff077063dcd746d19b",
+    "crates/ntt/src/falcon512.cairo": "ef94c2f317244f152ecdcaaec7426554ea265c5b",
+    "crates/ntt/src/falcon512_fast.cairo": "08c9df43a717f2e7c60d9600a77824ac0f3e3640",
+    "crates/ntt/src/lib.cairo": "ce4d1b41abe7871d7c369914cfdf7692a0789e15",
+    "crates/ntt/src/roots.cairo": "7739c11239cde09b5ae19155f454dd8462ee744d",
+    "crates/ntt/src/roots_felt.cairo": "12dedc6808deabf27fe84a5ca632d74c27aea596",
+    "crates/ntt/src/roots_scaled.cairo": "d6c521f6636ae928c49cbfde0aa1f905559fe204"
+  }
+}

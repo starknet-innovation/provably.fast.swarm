@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://provably.fast/schemas/agent-response-v1.json",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "provably-fast.agent-response.v1"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 160},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "mechanism": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "expected_effect": {"type": "string", "minLength": 1, "maxLength": 800},
+    "test_plan": {"type": "string", "minLength": 1, "maxLength": 1200}
+  },
+  "required": [
+    "schema_version",
+    "title",
+    "summary",
+    "hypothesis",
+    "mechanism",
+    "expected_effect",
+    "test_plan"
+  ],
+  "type": "object"
+}

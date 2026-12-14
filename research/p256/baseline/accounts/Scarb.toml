@@ -1,0 +1,22 @@
+[package]
+name = "p256_accounts"
+version.workspace = true
+edition.workspace = true
+cairo-version.workspace = true
+scarb-version.workspace = true
+
+[dependencies]
+starknet.workspace = true
+p256_verify = { path = "../crates/p256_verify" }
+
+[dev-dependencies]
+snforge_std.workspace = true
+assert_macros.workspace = true
+
+[[target.starknet-contract]]
+allowed-libfuncs-list.name = "audited"
+sierra = true
+casm = true
+
+[tool]
+scarb.workspace = true

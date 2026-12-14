@@ -1,0 +1,17 @@
+{
+  "commit": "7ab3ce3d3a68894fbcc95a1496671651ecdf93ca",
+  "repository": "https://postquantum.provably.fast/slhdsa/baseline.bundle",
+  "directories": [
+    "crates/slh_dsa_128s/src/"
+  ],
+  "base_blobs": {
+    "crates/slh_dsa_128s/src/address.cairo": "c451878335be28a89709d064f0d83611df7f3556",
+    "crates/slh_dsa_128s/src/encoding.cairo": "a4dbc9a3f63e17d03ab139acb5d98f4d80d163a2",
+    "crates/slh_dsa_128s/src/fors.cairo": "a916165b2494f5f903cdaae0e15ef2e0802d67ca",
+    "crates/slh_dsa_128s/src/lib.cairo": "58cc8ceabe685ac25aa914bbb70d89482d236e31",
+    "crates/slh_dsa_128s/src/shake.cairo": "d0a7fd8129de38058d7d48fa14967a9fb722e1ca",
+    "crates/slh_dsa_128s/src/verify.cairo": "74cadf36e6d9f37d8479214972f7c00efd754c91",
+    "crates/slh_dsa_128s/src/wots.cairo": "c61ffca590dd87d911ecd86fb00352dfdab03109",
+    "crates/slh_dsa_128s/src/xmss.cairo": "00238155381cadaad43275f0359b33760a02207c"
+  }
+}

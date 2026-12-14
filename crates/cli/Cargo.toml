@@ -1,0 +1,22 @@
+[package]
+name = "provably-fast-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "provably-fast"
+path = "src/main.rs"
+
+[dependencies]
+provably-fast-artifacts = { path = "../artifacts" }
+provably-fast-baseline = { path = "../baseline" }
+provably-fast-candidates = { path = "../candidates" }
+provably-fast-replay = { path = "../replay" }
+provably-fast-strict-profile = { path = "../strict-profile" }
+clap.workspace = true
+libc.workspace = true
+getrandom.workspace = true
+sha2.workspace = true

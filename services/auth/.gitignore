@@ -1,0 +1,6 @@
+.dev.vars
+.dev.vars.*
+.wrangler/
+dist/
+node_modules/
+wrangler.production.json

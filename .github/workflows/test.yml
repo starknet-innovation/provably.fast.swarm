@@ -1,0 +1,124 @@
+# Runs every public test suite on each pull request and on main. The test job runs scripts/test.sh:
+# the evaluators, the starks kit and Lean checker, the quantum kit, the keeper, the bulletin
+# specification, and the bulletin API's build and tests. The rust job runs the Stwo evaluator's
+# checks (crates/), the same four cargo commands and the same setup as the internal repository's
+# gate, and the quantum evaluator's tests.
+#
+# Each action is pinned to the full commit SHA of the release tag in its comment; the tags were
+# resolved to commits with the GitHub API on 2026-12-08. Dependabot (dependabot.yml) proposes
+# updates. No secrets, read-only token, no cache.
+
+name: Tests
+
+'on':
+  pull_request:
+  push:
+    branches: ['main']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Public test suites
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: one bulletin API test compares the Worker with its source at the
+          # commit before migration 0034. This repository's history starts after that commit, so
+          # the test skips here and says why; it can tell only when it sees the whole history. It
+          # runs where that commit exists.
+          fetch-depth: 0
+
+      - name: Python 3.11, the oldest version the code supports
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install the bulletin API's packages, with install scripts off
+        working-directory: services/auth
+        run: npm ci --ignore-scripts
+
+      - name: Run every suite
+        env:
+          REQUIRE_NODE: '1'
+        run: scripts/test.sh
+
+  rust:
+    name: Rust evaluators
+    runs-on: ubuntu-24.04
+    # The internal gate runs these checks and its Python suites in one step, with no cache. On its
+    # last 7 runs on GitHub (2026-10-04) that whole step took 15 to 22 minutes. The Rust workspace
+    # has changed only in comments and READMEs since. A cold runner also installs the toolchain and
+    # builds every dependency first; 60 minutes leaves room for that.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The containment tests run candidates under runc at the path the evaluator pins
+      # (docs/SWARM_CONTAINMENT.md), never one found on PATH.
+      - name: Install runc at /usr/bin/runc
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq runc
+          runc_path="$(command -v runc)"
+          if [ "$runc_path" != "/usr/bin/runc" ]; then
+            sudo ln -sf "$runc_path" /usr/bin/runc
+          fi
+          runc --version
+
+      # Two test files build a statically linked worker: the contained root file system has no
+      # dynamic loader. Run from the repository root, rustup installs the toolchain
+      # rust-toolchain.toml pins and adds the target to it.
+      - name: Install the musl target
+        run: |
+          rustup target add x86_64-unknown-linux-musl
+          sudo apt-get install -y -qq musl-tools
+          musl-gcc --version
+
+      # The tests prove real STARKs, and an unoptimized stwo takes most of the time. This optimizes
+      # dependencies only, and in the user's Cargo config: the workspace Cargo.toml's bytes are part
+      # of the evaluator's identity.
+      - name: Optimize dependencies in test builds
+        run: printf '[profile.dev.package."*"]\nopt-level = 3\n' >> "${CARGO_HOME:-$HOME/.cargo}/config.toml"
+
+      - name: cargo fmt --all --check
+        run: cargo fmt --all --check
+
+      - name: cargo check --locked
+        run: cargo check --locked
+
+      - name: cargo clippy --locked --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # quantum.provably.fast's evaluator is a crate of its own, with its own lockfile. Its image
+      # build runs the same command (research/quantum/evaluator/Dockerfile) with Rust 1.89; from the
+      # repository root, rustup uses the toolchain rust-toolchain.toml pins.
+      - name: cargo test --release --locked, quantum evaluator
+        run: cargo test --release --locked --manifest-path research/quantum/evaluator/Cargo.toml
+
+      # runc needs root to create the provably-fast cgroup under the cgroup v2 root and to map the
+      # candidate's user ids, and the controllers must be enabled at both levels. sudo resets HOME,
+      # so the toolchain's paths are passed on.
+      - name: cargo test --locked, as root
+        run: |
+          echo "+pids +memory +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control
+          sudo mkdir -p /sys/fs/cgroup/provably-fast
+          echo "+pids +memory +cpu" | sudo tee /sys/fs/cgroup/provably-fast/cgroup.subtree_control
+          sudo env "PATH=$PATH" "RUSTUP_HOME=$HOME/.rustup" "CARGO_HOME=$HOME/.cargo" cargo test --locked

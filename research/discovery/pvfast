@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+from pathlib import Path
+
+
+# Checked before anything else, in syntax every Python 3 parses (no __future__
+# import, no f-strings): older interpreters otherwise fail deep inside the lab
+# with errors that do not name the cause. Matches the `doctor` python check.
+if sys.version_info < (3, 11):
+    message = "pvfast needs Python 3.11 or newer; this is Python %s" % (
+        sys.version.split()[0])
+    # Same precedence as devex_cli.error_format(), which this interpreter may
+    # not be able to import: --format, then PVFAST_FORMAT, then the terminal.
+    arguments = sys.argv[1:]
+    chosen = None
+    for index, argument in enumerate(arguments):
+        if argument.startswith("--format="):
+            chosen = argument.split("=", 1)[1]
+        elif argument == "--format" and index + 1 < len(arguments):
+            chosen = arguments[index + 1]
+    if chosen not in ("json", "human", "markdown"):
+        chosen = os.environ.get("PVFAST_FORMAT") or None
+        if chosen is None:
+            chosen = "human" if sys.stdout.isatty() else "json"
+    if chosen in ("human", "markdown"):
+        print(message + ". Install a newer python3 and rerun.", file=sys.stderr)
+    else:  # json, or an unrecognised pin: fail closed to the machine contract
+        print(json.dumps({
+            "message": message, "next_action": "Install Python 3.11+ and rerun",
+            "reason_code": "PYTHON_UNSUPPORTED", "retryable": False,
+            "schema": "provably.fast/devex-error/v1", "status": "ERROR",
+        }, sort_keys=True))
+    raise SystemExit(2)
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from pvfast_lab.devex_cli import main  # noqa: E402
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

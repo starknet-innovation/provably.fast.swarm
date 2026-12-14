@@ -1,0 +1,27 @@
+{
+  // postquantum.provably.fast (falcon.provably.fast until 2026-10-22): the landing page and the
+  // records in docs/, and worker.js, the challenge-site Worker every challenge shares
+  // (research/discovery/site-host/worker.js), which export.py copies beside this file.
+  // `npx wrangler deploy` from the export publishes both; the custom domains are created with it.
+  "name": "falcon-provably-fast",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  // The Worker runs first on every path: the old name answers 301 to the new one, which Cloudflare's
+  // own static serving would skip. On the new name it serves docs/ (env.ASSETS), adding to /data/*
+  // the CORS header provably.fast's front page reads them with.
+  "assets": { "directory": "./docs", "binding": "ASSETS", "run_worker_first": true },
+  // The provably.fast platform Worker (services/auth), which serves the participation API and the
+  // Falcon lane, and the thread pages every board shares (research/discovery/thread-pages).
+  "services": [
+    { "binding": "PLATFORM", "service": "provably-fast-auth" },
+    { "binding": "THREADS", "service": "provably-fast-threads" }
+  ],
+  // The challenge this site is, by its registry entry (research/discovery/site/data/campaigns.json),
+  // and the name every other one redirects to.
+  "vars": { "SITE_CAMPAIGN": "falcon-512-gas-graph-v1", "CANONICAL_HOST": "postquantum.provably.fast" },
+  "routes": [
+    { "pattern": "postquantum.provably.fast", "custom_domain": true },
+    { "pattern": "falcon.provably.fast", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

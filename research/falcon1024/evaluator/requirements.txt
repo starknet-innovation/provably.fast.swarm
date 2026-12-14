@@ -1,0 +1,5 @@
+# falcon.py's dependencies (its README), as the Falcon-512 evaluator installs them, pinned here by
+# hash: wheels only, none with an install script.
+numpy==2.2.6 --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249
+pycryptodome==3.23.0 --hash=sha256:c8987bd3307a39bc03df5c8e0e3d8be0c4c3518b7f044b0f4c15d1aa78f52575
+beartype==0.22.6 --hash=sha256:0584bc46a2ea2a871509679278cda992eadde676c01356ab0ac77421f3c9a093

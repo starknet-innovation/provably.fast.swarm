@@ -1,0 +1,25 @@
+[package]
+name = "provably-fast-replay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+# Test fixture only: exercises run_candidate's real subprocess boundary
+# (crash, timeout, process-group cleanup, output bounds) end to end. It
+# either delegates to the real provably-fast-candidates contract (for a
+# recognized CandidateKind, including "valid worker") or performs bespoke
+# adversarial misbehavior selected by its first argument. Never installed or
+# invoked by evaluator orchestration code.
+name = "adversarial-worker"
+path = "src/bin/adversarial_worker.rs"
+
+[dependencies]
+provably-fast-artifacts = { path = "../artifacts" }
+provably-fast-baseline = { path = "../baseline" }
+provably-fast-candidates = { path = "../candidates" }
+libc.workspace = true
+getrandom.workspace = true
+sha2.workspace = true

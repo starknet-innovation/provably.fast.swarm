@@ -1,0 +1,245 @@
+/* Standings, Updates and Your work: points, medals, tiers and crowns on the front page's kit and
+   inks. Medal and tier colours are the only new ones; both themes set them. */
+:root {
+  --gold: #e3b341; --silver: #b9c0cb; --bronze: #c98d5d;
+  --tier-expert: var(--blue); --tier-master: var(--violet); --tier-gm: var(--amber);
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --gold: #9a6f00; --silver: #6f7885; --bronze: #95562a; } }
+:root[data-theme="light"] { --gold: #9a6f00; --silver: #6f7885; --bronze: #95562a; }
+
+.st-hero { grid-template-columns: minmax(0, 1fr); }
+/* Under the sky (sky.js) the standings' head keeps its DJ on the ground at the right. */
+.st-hero.sky-hero:has(.st-dj) { grid-template-columns: minmax(0, 1fr) auto; }
+.st-dj { align-self: end; width: clamp(160px, 17vw, 240px); margin-bottom: calc(6px - var(--ground)); }
+.st-dj img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .st-hero.sky-hero:has(.st-dj) { grid-template-columns: 1fr; } .st-dj { justify-self: end; width: 150px; } }
+.st-band { max-width: var(--max); margin: 0 auto; padding: clamp(28px, 4vw, 52px) var(--gutter) 0; }
+.st-band h2 { margin: 0; color: var(--ink); font: 600 clamp(22px, 2vw, 28px)/1.2 var(--display); letter-spacing: -.02em; }
+.st-empty { margin: 0; padding: 18px 0; color: var(--muted); font-size: 14px; list-style: none; }
+
+/* Faces: a GitHub face or a pseudonym's mark, ringed in the person's highest tier. */
+.st-face { position: relative; display: inline-grid; flex: none; place-items: center; width: var(--s, 36px); height: var(--s, 36px); }
+.st-face img, .st-face .mark { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line-2); }
+.st-face.is-expert img, .st-face.is-expert .mark { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tier-expert); }
+.st-face.is-master img, .st-face.is-master .mark { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tier-master); }
+.st-face.is-gm img, .st-face.is-gm .mark { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tier-gm); }
+.st-face .mark.is-drawn { --mark-bg: color-mix(in srgb, var(--env, var(--ink-2)) 14%, var(--bg-2)); padding: 2px; background: var(--mark-bg); color: var(--env, var(--ink-2)); }
+.st-face .crown { position: absolute; top: -9px; left: 50%; width: 16px; height: 11px; color: var(--gold); transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+
+/* Crowns: one card per board record, in the challenge's colour. */
+.st-crowns { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+/* Two rows of crowns are kept free while the boards are read, so the bands below do not show and then
+   jump away as the crowns fill in (a layout shift of 0.25 on a desktop screen). */
+@media (min-width: 761px) { .st-crowns:has(> .st-empty) { min-height: 316px; } }
+.st-crown { display: flex; align-items: center; gap: 14px; padding: 14px 16px 12px; border: 1px solid color-mix(in srgb, var(--env) 28%, var(--line)); border-radius: 16px;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--env) 12%, transparent), transparent 60%), var(--card); color: inherit; text-decoration: none; }
+.st-crown:hover, .st-crown:focus-visible { border-color: color-mix(in srgb, var(--env) 60%, var(--line-2)); }
+.st-crown-body { display: grid; gap: 2px; min-width: 0; }
+.st-crown-board { color: var(--env); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-crown-who { color: var(--ink); font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-crown-since { color: var(--muted); font-size: 12.5px; }
+.st-crown-from { color: var(--ink-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-crown-figure { color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+/* What has been done, in the hero: borderless figures. */
+.st-totals { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 26px 0 0; }
+.st-totals .kit-fig b { font-size: clamp(26px, 2.6vw, 34px); }
+/* Latest work: one line per piece of verified work, in its challenge's colour. */
+.st-latest { display: grid; margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.st-latest a { display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 14px; text-decoration: none; }
+.st-latest a:hover .st-latest-what { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.st-latest b { color: var(--ink); font-weight: 600; }
+.st-latest-what { overflow: hidden; color: var(--env, var(--ink-2)); text-overflow: ellipsis; white-space: nowrap; }
+.st-latest small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.st-points-sub { flex-basis: 100%; order: 3; }
+.st-waiting { margin: 14px 0 0; color: var(--ink-2); font-size: 14px; }
+.st-waiting b { color: var(--amber); font-variant-numeric: tabular-nums; }
+
+/* The points board: a row per person, opened to show the work behind the points. */
+.st-band .kit-tabs { margin-left: auto; }
+.st-table { margin-top: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; }
+.st-row { border-bottom: 1px solid var(--line); }
+.st-row:last-child { border-bottom: 0; }
+.st-row > summary { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) minmax(0, 210px) minmax(0, 150px) 96px; align-items: center; gap: 14px; padding: 12px 18px; cursor: pointer; list-style: none; }
+.st-row > summary::-webkit-details-marker { display: none; }
+.st-row > summary:hover, .st-row[open] > summary { background: var(--card-hi); }
+.st-row > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+.st-place { color: var(--ink); font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.st-row:nth-child(-n+3) .st-place { color: color-mix(in srgb, var(--gold) 80%, var(--ink)); }
+.st-move { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-move.is-up { color: var(--record); }
+.st-move.is-down { color: var(--muted); }
+.st-move.is-new { color: var(--accent); }
+.st-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.st-name { display: grid; gap: 2px; min-width: 0; }
+.st-name b { color: var(--ink); font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-name small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-medals { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.st-medal { display: inline-flex; align-items: center; gap: 5px; }
+.st-medal::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -2px 0 rgb(0 0 0 / .18); }
+.st-medal.is-gold { --c: var(--gold); }
+.st-medal.is-silver { --c: var(--silver); }
+.st-medal.is-bronze { --c: var(--bronze); }
+.st-tier { justify-self: start; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--t) 80%, var(--ink)); background: color-mix(in srgb, var(--t) 14%, transparent); }
+.st-tier.is-expert { --t: var(--tier-expert); }
+.st-tier.is-master { --t: var(--tier-master); }
+.st-tier.is-gm { --t: var(--tier-gm); }
+.st-points { color: var(--ink); font-size: 19px; font-weight: 650; letter-spacing: -.02em; text-align: right; font-variant-numeric: tabular-nums; }
+.st-work { display: grid; gap: 14px; padding: 4px 18px 18px 120px; }
+.st-work h3 { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.st-work ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.st-work li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.st-work li a { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-work li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Your work: each medal with its mark and a receipt the checks Worker signs. */
+.st-work li.has-receipt { grid-template-columns: 14px 26px minmax(0, 1fr) auto auto; align-items: center; }
+.st-work-mark { width: 26px; height: 26px; color: var(--env, var(--ink-2)); }
+.st-receipt { padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--ink-2); font: 500 12px var(--sans); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.st-receipt:hover:not(:disabled) { color: var(--ink); border-color: var(--muted); }
+.st-receipt:disabled { opacity: .6; cursor: progress; }
+.st-receipt.is-signed { border-color: color-mix(in srgb, var(--green) 55%, var(--line-2)); color: var(--green); }
+.st-receipt.is-none { border-style: dashed; color: var(--muted); cursor: default; }
+.st-work li small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+/* A medal's receipt and its share, side by side; the share menu opens under its button. */
+.st-acts { display: inline-flex; gap: 6px; }
+.st-share { position: relative; display: inline-flex; }
+.st-share-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; min-width: 150px; padding: 6px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--card); box-shadow: 0 14px 40px color-mix(in srgb, #000 28%, transparent); }
+.st-share-menu[hidden] { display: none; }
+.st-share-menu :is(a, button) { padding: 7px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 500 13px var(--sans); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.st-share-menu :is(a, button):hover, .st-share-menu :is(a, button):focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+/* The share row keeps its place before the work is read, so what is under the hero does not drop
+   when the button arrives (0.21 of a desktop screen on /you?login=). */
+.you-share { min-height: 25px; margin: 12px 0 0; }
+/* The work sections stay out of sight, holding the screen, until they are filled at once: empty,
+   they showed as headings that then pushed each other down (0.85 of a phone's screen). */
+#you-main.is-reading { min-height: 100svh; visibility: hidden; }
+/* A phone's line under the name is two lines in every state; it keeps them while the work is read. */
+@media (max-width: 640px) { #you-sub { min-height: 2lh; } }
+.you-share .st-share-menu { right: auto; left: 0; }
+.st-work .st-medal::before, .st-work .dot { width: 9px; height: 9px; }
+.st-work .dot { display: inline-block; border-radius: 50%; background: var(--c, var(--line-2)); }
+.st-more { display: block; margin: 14px auto 0; padding: 9px 18px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
+.st-more:hover { background: var(--card); }
+
+/* Models: which model found which records. */
+.st-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
+.st-models li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.st-models b { color: var(--ink); font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-models span { color: var(--ink); font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.st-models small { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+.st-bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--violet), var(--pink)); }
+
+/* How it works: four short rules, opened one at a time. */
+.st-rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin-top: 16px; }
+.st-rules details { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.st-rules summary { color: var(--ink); font-weight: 600; cursor: pointer; }
+.st-rules details p { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; max-width: 64ch; }
+
+@media (max-width: 900px) {
+  .st-row > summary { grid-template-columns: 34px minmax(0, 1fr) 84px; grid-template-areas: "place who points" "move medals tier"; gap: 6px 12px; padding: 12px 14px; }
+  .st-place { grid-area: place; }
+  .st-move { grid-area: move; text-align: right; }
+  .st-who { grid-area: who; }
+  .st-medals { grid-area: medals; }
+  .st-tier { grid-area: tier; justify-self: end; }
+  .st-points { grid-area: points; }
+  .st-work { padding: 4px 14px 16px; }
+  .st-rules-grid { grid-template-columns: 1fr; }
+}
+
+/* Updates: one block a week, sealed with the hash of its credits. */
+.up-blocks { display: grid; gap: 16px; }
+/* While the boards are read the weeks' place holds the screen, so the footer does not jump down. */
+.up-blocks:has(> .up-reading) { min-height: 100svh; }
+.up-block { display: grid; gap: 12px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.up-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.up-head h2 { font-size: clamp(19px, 1.6vw, 22px); }
+.up-seal { padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); font: 12px var(--code); }
+.up-sealed { display: inline-flex; align-self: center; align-items: center; gap: 10px; }
+.up-seal-mark { width: 30px; height: 30px; color: var(--ink-2); }
+.up-feed { color: var(--ink-2); font-size: 14px; text-underline-offset: 3px; }
+.up-feed:hover { color: var(--ink); }
+.up-new { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+.up-new a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.up-new a:hover { text-decoration: underline; }
+.up-facts { margin: 0; color: var(--ink-2); font-size: 14px; }
+.up-rules { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.up-rules a { color: var(--amber); font-size: 14px; text-decoration: none; }
+.up-rules a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.up-people { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0; padding: 0; list-style: none; }
+.up-people a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13.5px; text-decoration: none; }
+.up-people a:hover span { color: var(--ink); }
+.up-people b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.up-records { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.up-records li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; font-size: 13.5px; }
+.up-board { color: var(--env); font-weight: 600; }
+.up-records a { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-records a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.up-records small { color: var(--muted); }
+
+/* Your work: a face, the figures, the three tracks with how far to the next tier, one next step. */
+.you-head { display: flex; align-items: center; gap: 22px; }
+.you-face:empty { display: none; }
+.you-figs { display: flex; flex-wrap: wrap; gap: 18px 44px; }
+/* The days: square cells in the front page's pixel style, faint when empty, lit in the challenge's colour. */
+.you-days-line { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; }
+.you-days { margin-top: 14px; overflow-x: auto; }
+.you-days svg { display: block; }
+.you-days .day-label { fill: var(--muted); font: 11px var(--sans); }
+.you-days .day { fill: var(--env, var(--ink)); }
+.you-days .day.l0 { fill: var(--ink); opacity: var(--ghost); }
+.you-days .day.l1 { opacity: .4; } .you-days .day.l2 { opacity: .62; } .you-days .day.l3 { opacity: .82; } .you-days .day.l4 { opacity: 1; }
+.you-figs .kit-fig b { font-size: clamp(26px, 3vw, 40px); letter-spacing: -.02em; }
+.you-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.you-tracks li { --t: var(--muted); display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.you-tracks li.is-expert { --t: var(--tier-expert); }
+.you-tracks li.is-master { --t: var(--tier-master); }
+.you-tracks li.is-gm { --t: var(--tier-gm); }
+.you-tracks b { color: var(--muted); font-size: 13px; font-weight: 600; }
+.you-tracks li > span:not(.you-meter) { color: var(--t); font-size: 20px; font-weight: 650; }
+.you-tracks small { color: var(--muted); font-size: 12.5px; }
+.you-meter { display: block; height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.you-meter i { display: block; height: 100%; border-radius: 6px; background: var(--t); }
+.you-next { display: grid; gap: 8px; margin: 14px 0 0; padding-left: 1.2em; }
+.you-next a { color: var(--ink); text-underline-offset: 3px; }
+.you-work { margin-top: 10px; padding: 0; }
+/* Signed out: a login opens anyone's page, since every figure is public. */
+.you-find { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.you-find-field { display: flex; flex: 1 1 220px; align-items: center; gap: 2px; max-width: 340px; height: 46px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg-2); color: var(--muted); font-size: 15px; transition: border-color .2s; }
+.you-find-field:focus-within { border-color: var(--accent); }
+.you-find input { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; }
+.you-find input::placeholder { color: var(--muted); opacity: .7; }
+.you-find .cta { height: 46px; padding: 0 24px; border: 0; cursor: pointer; font-family: inherit; }
+.you-alt { display: flex; flex-wrap: wrap; gap: 18px; margin: 18px 0 0; font-size: 14px; }
+.you-alt a { color: var(--ink-2); text-underline-offset: 3px; }
+.you-alt a:hover { color: var(--ink); }
+@media (max-width: 900px) {
+  .you-tracks { grid-template-columns: 1fr; }
+  .up-records li { grid-template-columns: minmax(0, 1fr) auto; }
+  .up-board { grid-column: 1 / -1; }
+}
+/* On a phone the crowns sit two abreast, so the points board is a short scroll away. */
+@media (max-width: 640px) {
+  .st-crowns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .st-crown { gap: 10px; padding: 10px 10px 8px; }
+  .st-crown .st-face { --s: 30px !important; }
+  .st-crown-who { font-size: 14px; }
+}
+/* On a phone a medal's title takes its own line, its board and its receipt the next. */
+@media (max-width: 640px) {
+  .st-work li.has-receipt { grid-template-columns: 14px 26px minmax(0, 1fr) auto; row-gap: 2px; }
+  .st-work li.has-receipt > :is(.st-medal, .st-work-mark) { grid-row: span 2; }
+  .st-work li.has-receipt > a { grid-column: 3 / 5; }
+  .st-work li.has-receipt > small { grid-column: 3; }
+}
+@media (max-width: 640px) {
+  .st-latest a { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: 2px; }
+  .st-latest a > .st-face { grid-row: span 2; }
+  .st-latest-what { grid-column: 2 / 4; white-space: normal; }
+  .st-latest small { grid-column: 3; grid-row: 1; }
+  .st-totals { gap: 12px 24px; }
+}
+.you-signin { margin: 22px 0 0; }
+.you-signin .cta { height: 48px; padding: 0 26px; }
+.you-signin .auth-icon { width: 18px; height: 18px; }
+.you-find-go { height: 46px; padding: 0 22px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.you-find-go:hover { border-color: var(--ink-2); }

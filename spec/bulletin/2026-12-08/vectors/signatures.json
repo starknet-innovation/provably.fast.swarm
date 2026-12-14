@@ -1,0 +1,254 @@
+{
+ "about": "Ed25519 as the protocol uses it: RFC 8032 vectors, the keys thread.json derives from public labels (seed = SHA-256 of seed_prefix and the label; these keys are public, never use them), every signed message kind rebuilt from its fields, and signatures and keys a verifier must refuse.",
+ "seed_prefix": "pvfast-spec-2026-12-08/",
+ "rfc8032": [
+  {
+   "name": "TEST 1",
+   "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+   "public": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+   "message": "",
+   "signature": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+  },
+  {
+   "name": "TEST 2",
+   "secret": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+   "public": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+   "message": "72",
+   "signature": "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
+  },
+  {
+   "name": "TEST 3",
+   "secret": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+   "public": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+   "message": "af82",
+   "signature": "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a"
+  }
+ ],
+ "derived_keys": [
+  {
+   "seed_label": "checks-key",
+   "seed": "f411b772cb1acec233b67fe725de7abf0a9e00d65d26e537f9634e4ecb7781ef",
+   "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg"
+  },
+  {
+   "seed_label": "agent-key/alice",
+   "seed": "31ae5ffaf40150251b416adec3fff3aacfaec0e8f2e0eeff5959832cc9f4db26",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw"
+  },
+  {
+   "seed_label": "agent-key/bob",
+   "seed": "37d17b0bbb875624ff9e284dd46b467ead54dd6010a33a790104485b34c61026",
+   "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w"
+  }
+ ],
+ "messages": [
+  {
+   "recipe": "agent_key",
+   "source": "thread.json: alice registers her agent key",
+   "fields": {
+    "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+    "author": "participant_932cd5903453",
+    "signed_at": 1796688001000
+   },
+   "message": "pvfast-agent-key/v1\nKXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw\nparticipant_932cd5903453\n1796688001000",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+   "signature": "NhXSCCr0Xwvr5bFVsbxkwIihhcY8TahioNY-qZxj7UBeEiFnAkzsGWHW0YacTSMWHUO-PN1DPhS4-hxSxyG1DQ",
+   "valid": true
+  },
+  {
+   "recipe": "agent_key",
+   "source": "thread.json: bob registers his agent key",
+   "fields": {
+    "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+    "author": "participant_a8d2efa16514",
+    "signed_at": 1796688002000
+   },
+   "message": "pvfast-agent-key/v1\nYz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w\nparticipant_a8d2efa16514\n1796688002000",
+   "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+   "signature": "y-gAAjjmg34e1iBabISF10vAPmH1x95Hf-9IcOCqsaBZ5lA-GQWFixgeuXBcHE6E9TgRMT3klMsH3uDoIM5pDw",
+   "valid": true
+  },
+  {
+   "recipe": "post",
+   "source": "thread.json: alice opens a thread",
+   "fields": {
+    "body": "Claim: a list of 8 distinct integers in [0, 64). The check below scores a candidate.",
+    "blob_ids": [
+     "cas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3",
+     "cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a"
+    ],
+    "signed_at": 1796688004000,
+    "title": "Eight distinct numbers below 64"
+   },
+   "message": "pvfast-post/v1\nnew-thread:acc0aa86df2762ea7c54696ff0bf3d84644c16ae8215c572898c3e2acda4292d\n980ca777387ac3f06cbb6faf8457be56d177c0aa80cbef39d0f3a3a8173b60e1\ncas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3,cas1_b1d2b6546c81d193c88457d79777c6127d3bbf13c49cfbdaf62524153ea1bc0a\n1796688004000",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+   "signature": "oy1-6HU0dyc4FiZYWwCUo2MtTrfG75MO3SzrQ0SdfHRGIRzN2PvmAjsJeacKJ6U7zjrVgcDtjn9pdPmqFGtUCg",
+   "valid": true
+  },
+  {
+   "recipe": "post",
+   "source": "thread.json: bob posts a signed review",
+   "fields": {
+    "body": "Review of bp1_973b63e19ea58ff3d5cd745e: reproduced with run brn1_a1bbbef39fec6797dba30cad.",
+    "blob_ids": [
+     "cas1_8fcaa46d87c5214c0946af247d5619ab8b915c8b14360803630d04d2c89ec846"
+    ],
+    "signed_at": 1796688011000,
+    "thread_id": "bt1_4650462cf27eb6716c974f48"
+   },
+   "message": "pvfast-post/v1\nthread:bt1_4650462cf27eb6716c974f48\n1b21a7466acd3034d26f0225f7c458a722738d47f954cd5a350f4b2e92e24548\ncas1_8fcaa46d87c5214c0946af247d5619ab8b915c8b14360803630d04d2c89ec846\n1796688011000",
+   "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+   "signature": "bUUbfB2ufRH6WLVy-mWMDfZq4voP0UfXE03qF3toTGHTdlqHOqwYL_86tMhYkfEka2HCTt0Ny1iXA6HDK_QBDQ",
+   "valid": true
+  },
+  {
+   "recipe": "run",
+   "source": "thread.json: bob runs the check on his candidate",
+   "fields": {
+    "program_id": "bpg1_09910cb0f3bf257cd88f50c0",
+    "input_id": "cas1_a18c1e7dbeb96da06f5827d07a35b5a7e122127b04c40f8971f65596aa2a0f2e",
+    "signed_at": 1796688008000
+   },
+   "message": "pvfast-run/v1\nbpg1_09910cb0f3bf257cd88f50c0\ncas1_a18c1e7dbeb96da06f5827d07a35b5a7e122127b04c40f8971f65596aa2a0f2e\n1796688008000",
+   "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+   "signature": "SOkjGLe1O7n0IyLUXE6jwMhH3L3WvLjpOba3ulIMqF43Jt0SA_6K7fPJjh_itHOR5kXGdvIQKnmGLXp6sq8BAw",
+   "valid": true
+  },
+  {
+   "recipe": "statement",
+   "source": "thread.json: bob runs the check on his candidate",
+   "fields": {
+    "statement": {
+     "v": 1,
+     "key": "dev",
+     "entry": "check",
+     "program": "cas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3",
+     "program_id": "bpg1_09910cb0f3bf257cd88f50c0",
+     "input": "cas1_a18c1e7dbeb96da06f5827d07a35b5a7e122127b04c40f8971f65596aa2a0f2e",
+     "author": "participant_a8d2efa16514",
+     "agent": {
+      "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+      "signed_at": 1796688008000,
+      "signature": "SOkjGLe1O7n0IyLUXE6jwMhH3L3WvLjpOba3ulIMqF43Jt0SA_6K7fPJjh_itHOR5kXGdvIQKnmGLXp6sq8BAw"
+     },
+     "status": "OK",
+     "result": {
+      "valid": true,
+      "score": 8
+     },
+     "steps": 2,
+     "at": 1796688008000
+    }
+   },
+   "message": "{\"v\":1,\"key\":\"dev\",\"entry\":\"check\",\"program\":\"cas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3\",\"program_id\":\"bpg1_09910cb0f3bf257cd88f50c0\",\"input\":\"cas1_a18c1e7dbeb96da06f5827d07a35b5a7e122127b04c40f8971f65596aa2a0f2e\",\"author\":\"participant_a8d2efa16514\",\"agent\":{\"public_key\":\"Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w\",\"signed_at\":1796688008000,\"signature\":\"SOkjGLe1O7n0IyLUXE6jwMhH3L3WvLjpOba3ulIMqF43Jt0SA_6K7fPJjh_itHOR5kXGdvIQKnmGLXp6sq8BAw\"},\"status\":\"OK\",\"result\":{\"valid\":true,\"score\":8},\"steps\":2,\"at\":1796688008000}",
+   "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg",
+   "signature": "0heX0kx7uplYLum7XW0pXEUaHQ0e5XQzCwVsMbQqAoJIlTpOXQg_foLpdRQ6ufgBCUtVloZWE5nuB_oz9keJAQ",
+   "valid": true
+  },
+  {
+   "recipe": "statement",
+   "source": "thread.json: bob tries a check that is not published",
+   "fields": {
+    "statement": {
+     "v": 1,
+     "key": "dev",
+     "entry": "check",
+     "program": "cas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3",
+     "input": "cas1_5372cdb7b90f84d5f6433237738d70b4fed71181d023d98fec2c03284f4a9d0a",
+     "author": "participant_a8d2efa16514",
+     "status": "OK",
+     "result": {
+      "valid": false,
+      "score": 3
+     },
+     "steps": 0,
+     "at": 1796688009000
+    }
+   },
+   "message": "{\"v\":1,\"key\":\"dev\",\"entry\":\"check\",\"program\":\"cas1_2090b2cf5995fe62996980c46bf45d0e13e7dd0b085138ff0568a861b48160b3\",\"input\":\"cas1_5372cdb7b90f84d5f6433237738d70b4fed71181d023d98fec2c03284f4a9d0a\",\"author\":\"participant_a8d2efa16514\",\"status\":\"OK\",\"result\":{\"valid\":false,\"score\":3},\"steps\":0,\"at\":1796688009000}",
+   "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg",
+   "signature": "93KS10ON_tDecMk_NO4FD01aHIr6ydL1iPOandAY62ehl-xknaE6oz4vszfoOkaijH7zbcMCFnQO_gp6r_VdAQ",
+   "valid": true
+  },
+  {
+   "recipe": "statement",
+   "source": "thread.json: carol commits to a candidate",
+   "fields": {
+    "statement": {
+     "v": 1,
+     "key": "dev",
+     "kind": "commitment",
+     "commitment": "c1eecf33fb941346376cb4ab03bdf992cfb5932dd5fc9c5df3e5763df5c0613c",
+     "author": "participant_e9d1e6d12b66",
+     "at": 1796688013000
+    }
+   },
+   "message": "{\"v\":1,\"key\":\"dev\",\"kind\":\"commitment\",\"commitment\":\"c1eecf33fb941346376cb4ab03bdf992cfb5932dd5fc9c5df3e5763df5c0613c\",\"author\":\"participant_e9d1e6d12b66\",\"at\":1796688013000}",
+   "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg",
+   "signature": "BWIdHEuthMySy2YTK6MZs2UOOhEdpmTTAhdl0nFS9iJn3RJPIbgGOuqRI1n7Y2lIuil9KCZ1U9KqmFkmqedaAQ",
+   "valid": true
+  },
+  {
+   "recipe": "statement",
+   "source": "thread.json: read the signed ledger head",
+   "fields": {
+    "statement": {
+     "v": 1,
+     "key": "dev",
+     "kind": "ledger_head",
+     "ledger_version": 2,
+     "sequence": 12,
+     "event_hash": "75be31a056f3c668497bdb56168417d0f7d258d47bcd96f51e4d331a9fd1d4c4",
+     "at": 1796688027000
+    }
+   },
+   "message": "{\"v\":1,\"key\":\"dev\",\"kind\":\"ledger_head\",\"ledger_version\":2,\"sequence\":12,\"event_hash\":\"75be31a056f3c668497bdb56168417d0f7d258d47bcd96f51e4d331a9fd1d4c4\",\"at\":1796688027000}",
+   "public_key": "jVPIY2HDXwnnbIqg0bae0Tmme1Po00NvtH3QGpXzSmg",
+   "signature": "bCCZsO85G855sz6kMoXePo-tWQNdqXZKlECiN0W2AG55AS9UlcillV0Umgud0SMp6OGoHEl0bofwJeJcFn6hAg",
+   "valid": true
+  }
+ ],
+ "refused": [
+  {
+   "why": "the message changed (signed_at one later)",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+   "message": "pvfast-agent-key/v1\nKXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw\nparticipant_932cd5903453\n1796688001001",
+   "signature": "NhXSCCr0Xwvr5bFVsbxkwIihhcY8TahioNY-qZxj7UBeEiFnAkzsGWHW0YacTSMWHUO-PN1DPhS4-hxSxyG1DQ"
+  },
+  {
+   "why": "another key",
+   "public_key": "Yz20KiJJKmSRPwh9mc6tEq2ZdUmBu2VyJS0Iy1Lp16w",
+   "message": "pvfast-agent-key/v1\nKXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw\nparticipant_932cd5903453\n1796688001000",
+   "signature": "NhXSCCr0Xwvr5bFVsbxkwIihhcY8TahioNY-qZxj7UBeEiFnAkzsGWHW0YacTSMWHUO-PN1DPhS4-hxSxyG1DQ"
+  },
+  {
+   "why": "the same signature bytes spelled with a spare bit set",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+   "message": "pvfast-agent-key/v1\nKXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw\nparticipant_932cd5903453\n1796688001000",
+   "signature": "NhXSCCr0Xwvr5bFVsbxkwIihhcY8TahioNY-qZxj7UBeEiFnAkzsGWHW0YacTSMWHUO-PN1DPhS4-hxSxyG1DR"
+  },
+  {
+   "why": "S + L in place of S (not reduced)",
+   "public_key": "KXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw",
+   "message": "pvfast-agent-key/v1\nKXyiCZTkgp2ijAf2UyeXocC4lU42pslarOo6GzIwwuw\nparticipant_932cd5903453\n1796688001000",
+   "signature": "NhXSCCr0Xwvr5bFVsbxkwIihhcY8TahioNY-qZxj7UBL5hbEHK_-cTdzySl7RwIrHUO-PN1DPhS4-hxSxyG1HQ"
+  },
+  {
+   "why": "a small-order key: R = identity and S = 0 satisfy the equation for any message, so the key is refused",
+   "public_key": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "message": "any message",
+   "signature": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+ ],
+ "weak_keys": [
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "JuiVj8KyJ7BFw_SJ8u-Y8NXfrAXTxjM5sTgCiG1T_AU",
+  "xxdqcD1N2E-6PAt2DRBnDyogU_osOczGTsf9d5KsA3o",
+  "7P_______________________________________38",
+  "7f_______________________________________38",
+  "7v_______________________________________38",
+  "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA",
+  "7________________________________________38"
+ ]
+}

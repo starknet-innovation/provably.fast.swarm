@@ -1,0 +1,476 @@
+{
+ "max_patch_bytes": 1048576,
+ "path_policy": {
+  "crates/stwo/src/prover/air/accumulation.rs": {
+   "base_blob": "8b71e059681c968c8eb8ddfd973c04d8c0641c4f",
+   "protected_regions": [
+    [
+     215,
+     312
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/air/component_prover.rs": {
+   "base_blob": "699fbef894363764f33eb33ba7dc04b5e3d1d964",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/air/mod.rs": {
+   "base_blob": "178dc9f0a1d701fcd47a17147b078e1099f2cbab",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/mod.rs": {
+   "base_blob": "0d46d7f9e8e5927be57ec49950a0f1ce81e53427",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/accumulation.rs": {
+   "base_blob": "057d6f228b9030ece047ba12f3945551539916e7",
+   "protected_regions": [
+    [
+     81,
+     146
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/batch_inverse.rs": {
+   "base_blob": "594b0a31a54e3762f0556c6d62b433658cb529d6",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/bit_reverse.rs": {
+   "base_blob": "3750002250650fef801497c23542ac3e0dedf8d4",
+   "protected_regions": [
+    [
+     144,
+     205
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/blake2s.rs": {
+   "base_blob": "d9c7e84e51f1506c69429f33c7c849f04d49f22d",
+   "protected_regions": [
+    [
+     409,
+     499
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/blake2s_lifted.rs": {
+   "base_blob": "835b2f1f31b8abf43d4d298db6087d7a47abff9c",
+   "protected_regions": [
+    [
+     350,
+     426
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/circle.rs": {
+   "base_blob": "228c1cf64b62a809d6bcee19022bac645aab7101",
+   "protected_regions": [
+    [
+     604,
+     887
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/cm31.rs": {
+   "base_blob": "b7f8095506c3a804e9655628f1e2b42142273f29",
+   "protected_regions": [
+    [
+     236,
+     353
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/column.rs": {
+   "base_blob": "c421a10497be4b5e1eb5beae8f996aeee64681ff",
+   "protected_regions": [
+    [
+     754,
+     879
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/conversion.rs": {
+   "base_blob": "6d3f2a0d0cb1f24d6b03d9f36137acc1a76850e4",
+   "protected_regions": [
+    [
+     86,
+     117
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/domain.rs": {
+   "base_blob": "39ce9c00d59710629e6df140c4f07f11b9324f24",
+   "protected_regions": [
+    [
+     92,
+     136
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fft/ifft.rs": {
+   "base_blob": "998ce93d1ccbbb6e25875222ed844095ba0cc8c4",
+   "protected_regions": [
+    [
+     528,
+     701
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fft/mod.rs": {
+   "base_blob": "469ee98724df8ca97ec5c7a8040c6002f1645a07",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/fft/rfft.rs": {
+   "base_blob": "b522d7633f327e87e3bd6ada1bbe2713c6a4af60",
+   "protected_regions": [
+    [
+     547,
+     723
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fri.rs": {
+   "base_blob": "4ac6b7fed6b26374964e4b9c43b1888b1401575f",
+   "protected_regions": [
+    [
+     294,
+     390
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/grind.rs": {
+   "base_blob": "cef08afdd6cb7dcd0a7eb351bc44fc2f93b8ea70",
+   "protected_regions": [
+    [
+     203,
+     259
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/keccak256.rs": {
+   "base_blob": "04b8187b9cac56d6b09874b0b25b329a635889f3",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/keccak256_permutation.rs": {
+   "base_blob": "51837068ceb1ead9cafb492726170732578da5e7",
+   "protected_regions": [
+    [
+     104,
+     192
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/gkr.rs": {
+   "base_blob": "c1f0dd38c4f896867bea4091274ac1b3cdafb5b9",
+   "protected_regions": [
+    [
+     452,
+     597
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/mle.rs": {
+   "base_blob": "9211e62aa31bfee3a8bf324503ff44274f988d72",
+   "protected_regions": [
+    [
+     92,
+     131
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/mod.rs": {
+   "base_blob": "34395e9851d165d7937de3f2b6588fac610fae78",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/m31.rs": {
+   "base_blob": "4d662ccbebe3850af5ef6930641cb189f842870e",
+   "protected_regions": [
+    [
+     634,
+     739
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/mod.rs": {
+   "base_blob": "c81113b49595283b3cdfdf9f2ae40ea30065b65d",
+   "protected_regions": [
+    [
+     14,
+     41
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/poseidon252.rs": {
+   "base_blob": "e8464007759dce8c63ebfa2f354abc8357ca385f",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/poseidon252_lifted.rs": {
+   "base_blob": "9ba953e2478865a0a8549a3180214af932736acb",
+   "protected_regions": [
+    [
+     129,
+     212
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/prefix_sum.rs": {
+   "base_blob": "6f2f868ed2f7391749f9625afb1695d630477d68",
+   "protected_regions": [
+    [
+     151,
+     197
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/qm31.rs": {
+   "base_blob": "dc8ef880d527b04d0ebb495ea3361f4ecbb94a16",
+   "protected_regions": [
+    [
+     384,
+     509
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/quotients.rs": {
+   "base_blob": "709e1b702fb0e0e1aa6f83ec76e737946ddc9783",
+   "protected_regions": [
+    [
+     285,
+     382
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/utils.rs": {
+   "base_blob": "dac1614bf04a23fef2e7173530ffe16bea445442",
+   "protected_regions": [
+    [
+     159,
+     184
+    ],
+    [
+     187,
+     244
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/very_packed_m31.rs": {
+   "base_blob": "9ae97d102a6cc665fd22d2384abee43be36f7cb4",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/channel/logging_channel.rs": {
+   "base_blob": "9dd0b47b1888a0aaeb01f9ac531acb3a0c280c2b",
+   "protected_regions": [
+    [
+     113,
+     156
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/channel/mod.rs": {
+   "base_blob": "c0ddf898736ddfc90f4dd8a9564667e4e4d056e0",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/fri.rs": {
+   "base_blob": "a812de40b4da2dc951c77726b65770d7a3f812f3",
+   "protected_regions": [
+    [
+     429,
+     610
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/line.rs": {
+   "base_blob": "0307724184e38b7f7b8e194b66731dd7222a879a",
+   "protected_regions": [
+    [
+     101,
+     159
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/gkr_prover.rs": {
+   "base_blob": "9187f0857e7f070075a1a4db31f7c38d4d7a998b",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/lookups/mle.rs": {
+   "base_blob": "0af785af1d0d5ee9a378d23be50d7721bcb359ca",
+   "protected_regions": [
+    [
+     67,
+     106
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/mod.rs": {
+   "base_blob": "8f7351a96aff265f7e404b8edb73b3be50991c25",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/lookups/sumcheck.rs": {
+   "base_blob": "0221a217c2a9eda51769d12e0496f6d5bbfabdac",
+   "protected_regions": [
+    [
+     196,
+     284
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/utils.rs": {
+   "base_blob": "615599ef0e4ca82e74b87c0bb1900d2c242859ba",
+   "protected_regions": [
+    [
+     223,
+     299
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/mempool.rs": {
+   "base_blob": "fab951c30fd76548c60d1127c2b77b936f4e8a06",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/mod.rs": {
+   "base_blob": "2adf423bbd2ff5307cd5e7d8541e3d312228251d",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/pcs/mod.rs": {
+   "base_blob": "9cb14c2aa131fea5df4cb176f853fc44e98a42a6",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/pcs/quotient_ops.rs": {
+   "base_blob": "124addecae1f9e2aad5a8c46ddcc9c30e4e148f0",
+   "protected_regions": [
+    [
+     162,
+     343
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/evaluation.rs": {
+   "base_blob": "98e1adfc292e40bcfdb9a995c608cbabcbf8ca5d",
+   "protected_regions": [
+    [
+     166,
+     188
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/mod.rs": {
+   "base_blob": "dc87eec763a2779c91e0cc4e66cdf3f334103fac",
+   "protected_regions": [
+    [
+     11,
+     50
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/ops.rs": {
+   "base_blob": "26d458f6ba25e7497f4e7c4ccb2156159b9c5395",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/poly/circle/poly.rs": {
+   "base_blob": "99b7dda3c871c3b4577823c8e783029e7e679d60",
+   "protected_regions": [
+    [
+     73,
+     103
+    ],
+    [
+     105,
+     119
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/secure_poly.rs": {
+   "base_blob": "9a71bf4be28fa771a8ab15129d1a37263168d021",
+   "protected_regions": [
+    [
+     144,
+     176
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/mod.rs": {
+   "base_blob": "d0b4530bbc20ea76326c95c562f4f6299c0cd9ae",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/poly/twiddles.rs": {
+   "base_blob": "c256d1065c0df560c4abbf5958d7a5bcd849f1f6",
+   "protected_regions": [
+    [
+     79,
+     135
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/secure_column.rs": {
+   "base_blob": "a77f522038f8752f12fe7bcd8b050332b78d786e",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/mod.rs": {
+   "base_blob": "6e45c7c73ce6fb74480e9e19abc8f3ad08d2274a",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/ops.rs": {
+   "base_blob": "d1c7871648ded5fda1ec4331d6a1c20709ec38e3",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/prover.rs": {
+   "base_blob": "fbbbf574d24673d9e86f757d5e0a77a8d6d2662c",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/mod.rs": {
+   "base_blob": "6e45c7c73ce6fb74480e9e19abc8f3ad08d2274a",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/ops.rs": {
+   "base_blob": "626926461160105c0ffa41bde0b4d18646551553",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/prover.rs": {
+   "base_blob": "f6ed054f923289b9b6f9abc7f49444119d0521a2",
+   "protected_regions": [
+    [
+     169,
+     313
+    ]
+   ]
+  }
+ },
+ "policy_id": "stwo-prover-tier1-internal-v1",
+ "rules": {
+  "changed_file_status": "MODIFIED_REGULAR_FILE_ONLY",
+  "detached_work": "ZERO_NET_NEW_DETACHED_EXECUTION_IDENTIFIERS",
+  "protected_regions": "BASE_CFG_TEST_REGIONS",
+  "token_patterns": [
+   "unsafe",
+   "target_feature(",
+   "spawn",
+   "spawn_fifo",
+   "spawn_broadcast",
+   "spawn_unchecked",
+   "build_global",
+   "build_scoped",
+   "pthread_create",
+   "fork",
+   "vfork",
+   "posix_spawn"
+  ],
+  "unsafe_tokens": "ZERO_NET_NEW_EXECUTABLE_TOKENS"
+ },
+ "schema": "provably.fast/internal-source-policy/v1",
+ "surface": {
+  "excluded": [
+   "crates/stwo/src/prover/backend/cpu/",
+   "crates/stwo/src/prover/backend/simd/blake2s_ref.rs",
+   "crates/stwo/src/prover/lookups/gkr_verifier.rs"
+  ],
+  "file_count": 60,
+  "root": "crates/stwo/src/prover/"
+ },
+ "truth_label": "INTERNAL_STATIC_SOURCE_POLICY_NOT_AN_EVALUATION",
+ "upstream": {
+  "commit": "dd1787bc9748f0afbbede34f47f91bbef64f6f6d",
+  "repository": "https://github.com/starkware-libs/proving.git",
+  "toolchain": "nightly-2026-01-15",
+  "tree": "22505ecee8195e1a3b0800b5b2724c9bc10d1c36"
+ }
+}

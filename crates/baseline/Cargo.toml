@@ -1,0 +1,13 @@
+[package]
+name = "provably-fast-baseline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+provably-fast-artifacts = { path = "../artifacts" }
+provably-fast-strict-profile = { path = "../strict-profile" }
+sha2.workspace = true
+stwo.workspace = true

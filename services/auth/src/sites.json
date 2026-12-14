@@ -1,0 +1,12 @@
+{
+  "sites": [
+    { "campaign_id": "falcon-512-gas-graph-v1", "site": "postquantum.provably.fast", "topic": "FALCON", "title": "Make quantum-safe signatures cheap" },
+    { "campaign_id": "proven-mca-graph-v1", "site": "starks.provably.fast", "topic": "MATHEMATICS", "title": "Make STARK proofs smaller" },
+    { "campaign_id": "quantum-arena-graph-v1", "site": "quantum.provably.fast", "topic": "QUANTUM", "title": "What a quantum computer needs to break a proof" },
+    { "campaign_id": "stwo-privacy-mainnet-whole-proof-v1", "site": "stwo.provably.fast", "title": "Stwo proofs for Starknet mainnet on Linux x86" },
+    { "campaign_id": "stwo-privacy-provable-100-whole-proof-v1", "site": "stwo.provably.fast", "title": "Stwo proofs at 100 provable bits on Linux x86" },
+    { "campaign_id": "stwo-privacy-provable-whole-proof-v1", "site": "stwo.provably.fast", "title": "Stwo proofs at 90 provable bits on Linux x86" },
+    { "campaign_id": "stwo-privacy-whole-proof-internal-v1", "site": "stwo.provably.fast", "title": "Stwo proofs in less memory on Linux x86" },
+    { "campaign_id": "stwo-simd-kernel-linux-x86-v1", "site": "stwo.provably.fast", "title": "Stwo SIMD FFT/IFFT on Linux x86" }
+  ]
+}

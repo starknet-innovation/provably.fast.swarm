@@ -1,0 +1,27 @@
+[package]
+name = "quantum-eval"
+version = "0.1.0"
+edition = "2021"
+description = "quantum.provably.fast's evaluator: simulates a reversible circuit on bit-sliced inputs, checks it against the unit's reference, and counts Toffolis, qubits and depth"
+license = "MIT"
+
+[[bin]]
+name = "qeval"
+path = "src/main.rs"
+
+[dependencies]
+num-bigint = "0.4"
+num-traits = "0.2"
+num-integer = "0.1"
+sha2 = "0.10"
+sha3 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+
+[workspace]

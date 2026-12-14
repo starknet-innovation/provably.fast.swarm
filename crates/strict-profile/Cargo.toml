@@ -1,0 +1,20 @@
+[package]
+name = "provably-fast-strict-profile"
+description = "Evaluator-owned strict verification profile for the pinned Stwo state-machine workload"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+bench = false
+
+[dependencies]
+provably-fast-artifacts = { path = "../artifacts" }
+serde.workspace = true
+serde-zap.workspace = true
+stwo.workspace = true
+stwo-constraint-framework.workspace = true
+stwo-examples.workspace = true
+itertools.workspace = true
+num-traits.workspace = true

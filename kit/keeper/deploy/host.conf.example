@@ -1,0 +1,32 @@
+# Host paths for deploy/install.sh. Copy this file to deploy/host.conf (git ignores it), set each
+# value for this host, and make the copy root's: install.sh refuses a host.conf others may change.
+# One KEY=value per line, no quotes or spaces; lines that start with # are comments. install.sh
+# refuses a missing key, a key it does not know, a key set twice, and a value that is not an absolute
+# path of letters, digits and . _ / -, or that has a . or .. part or a trailing /.
+# The values below are examples.
+
+# The keeper's home, owned by agents; install.sh creates it if it is missing. It holds the code
+# (release/), the virtual environment (venv/) and the public starks checkout (public/). Root runs
+# nothing from it, and the units fill it in as @KEEPER_HOME@.
+KEEPER_HOME=/opt/starks-keeper
+
+# The settings file systemd reads for the keeper's units (RESPONDER_MODE and the other variables of
+# the README's Configuration). install.sh writes RESPONDER_MODE=dry to it if it does not exist and
+# makes it root's, mode 644. Every directory above it must be one only root may change.
+KEEPER_ENV_FILE=/etc/default/starks-keeper
+
+# The Lean spool. The keeper puts jobs in in/ and reads receipts in out/, which only the root runner
+# writes; the runner also keeps done/ and receipts/. Every directory above it must be one only root may change, and it may not
+# contain or sit inside KEEPER_HOME, the state directory or KEEPER_RUNNER_DIR.
+KEEPER_SPOOL=/var/spool/starks-lean
+
+# Where root keeps the Lean runner (lean-runner.sh), its checker (check.py) and the spool helper
+# (lean-spool.py); starks-lean-runner.service runs the runner from here. install.sh builds the new
+# copy beside it, as KEEPER_RUNNER_DIR.new, and renames it into place. Every directory above it must
+# be one only root may change, and it may not contain or sit inside KEEPER_HOME, the state directory
+# or KEEPER_SPOOL.
+KEEPER_RUNNER_DIR=/usr/local/lib/starks-lean-runner
+
+# Not set here: the state directory is /var/lib/ followed by the StateDirectory= name in
+# starks-responder.service, the one place that unit's sandbox lets the keeper write. install.sh
+# derives it and fills it in as @KEEPER_STATE@.

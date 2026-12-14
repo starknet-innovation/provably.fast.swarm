@@ -1,0 +1,13 @@
+# Pure-Python helpers a check commonly needs; no asyncio, files or operating system.
+require("abc")
+require("base64")
+require("collections")
+require("collections-defaultdict")
+require("copy")
+require("datetime")
+require("fnmatch")
+require("functools")
+require("hmac")
+require("itertools")
+require("operator")
+require("time")

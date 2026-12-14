@@ -1,0 +1,20 @@
+[workspace]
+members = [
+    "crates/p256_verify",
+    "accounts",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024_07"
+cairo-version = "2.18.0"
+scarb-version = "2.18.0"
+license = "MIT"
+
+[workspace.dependencies]
+starknet = "2.18.0"
+snforge_std = "0.59.0"
+assert_macros = "2.18.0"
+
+[workspace.tool.scarb]
+allow-prebuilt-plugins = ["snforge_std"]

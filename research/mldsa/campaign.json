@@ -1,0 +1,43 @@
+{
+  "schema": "provably.fast/mldsa-campaign/1",
+  "campaign_id": "ml-dsa-44-gas-v1",
+  "title": "ML-DSA-44 verification on Starknet",
+  "baseline": {
+    "repository": "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+    "upstream_commit": "bece5c07eeea5784e570c01108ec000d2d04ae40",
+    "overlay": "research/mldsa/baseline",
+    "commit": "78c83599f57ecb28847ba3ebc4528598318129b8",
+    "bundle": "https://postquantum.provably.fast/mldsa/baseline.bundle",
+    "license": "MIT"
+  },
+  "scored_function": "pqbench_ml_dsa_44::MlDsa44Verifier::verify",
+  "spec": "ML-DSA-44 (FIPS 204), ML-DSA.Verify, pure, with the empty context; the message is the transaction hash as 32 big-endian bytes; the public key (1,312 bytes) and the signature (2,420 bytes) are 43 and 79 felts of 31 little-endian bytes each, every felt canonical",
+  "meter": "Sierra gas, Starknet Foundry's default tracked resource, by paired subtraction",
+  "toolchain": {
+    "scarb": "2.18.0",
+    "snforge": "0.59.0",
+    "dilithium_py": "1.5.1",
+    "universal_sierra_compiler": "2.9.1"
+  },
+  "surface": {
+    "allowed": [
+      "crates/ml_dsa_44/src/**/*.cairo"
+    ],
+    "forbidden": []
+  },
+  "held_out": {
+    "signatures": 16,
+    "keys": 8
+  },
+  "rules": [
+    "A patch changes or adds .cairo files on the surface, never deletes or renames one, and stays under 256 KiB.",
+    "Any cfg attribute other than #[cfg(test)] is refused: the test runner would compile different code than the account.",
+    "The account using the verifier must build with mainnet's audited libfuncs within Starknet's class limits.",
+    "A score above Starknet's 100M validation gas cap still counts; a record whose dearest held-out signature fits under the cap is marked so.",
+    "A record's account uses at most 70% of each of Starknet's class limits, 57,344 CASM bytecode felts and 2,862,612 Sierra class bytes, or 75% (61,440 and 3,067,084) when the result is at least 2x cheaper than the baseline, so SRC9 and session keys still fit beside it. A larger result still scores; it sets no record."
+  ],
+  "record_margin_gas": 3000,
+  "costly_rejection_factor": 1.25,
+  "validation_gas_cap": 100000000,
+  "license_of_submissions": "MIT"
+}

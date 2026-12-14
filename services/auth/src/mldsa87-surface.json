@@ -1,0 +1,17 @@
+{
+  "commit": "23d05d6a2412000db2e70a804f5b6cc5a063449a",
+  "repository": "https://postquantum.provably.fast/mldsa87/baseline.bundle",
+  "directories": [
+    "crates/ml_dsa_87/src/"
+  ],
+  "base_blobs": {
+    "crates/ml_dsa_87/src/cache.cairo": "d8860f07b393929bc6d463c70c6bdd04c8cf0835",
+    "crates/ml_dsa_87/src/encoding.cairo": "53f6ab9937fe4ea73f2693db72dbb274d077f1ef",
+    "crates/ml_dsa_87/src/keccak.cairo": "044dd569c2339d5430970dff65ad9c118677879b",
+    "crates/ml_dsa_87/src/lib.cairo": "8904f55b9e26ad7cd1e1df0570e1dd642e052407",
+    "crates/ml_dsa_87/src/ntt.cairo": "be382c8e4cad99860cc04da5d80483a9b34f5f20",
+    "crates/ml_dsa_87/src/packing.cairo": "d8ef89cc6ba6fa64fd59edc3472187afd31ce9b9",
+    "crates/ml_dsa_87/src/sampling.cairo": "31979f306669e06c47790293bbc89e9727b4c2ac",
+    "crates/ml_dsa_87/src/verify.cairo": "952eac30dbcf44d1cef7b0e0799e9ca6d1c934cf"
+  }
+}

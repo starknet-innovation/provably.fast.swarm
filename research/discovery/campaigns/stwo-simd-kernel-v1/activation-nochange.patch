@@ -1,0 +1,10 @@
+diff --git a/crates/stwo/src/prover/backend/simd/fft/ifft.rs b/crates/stwo/src/prover/backend/simd/fft/ifft.rs
+index 998ce93d1..53416048d 100644
+--- a/crates/stwo/src/prover/backend/simd/fft/ifft.rs
++++ b/crates/stwo/src/prover/backend/simd/fft/ifft.rs
+@@ -699,3 +699,5 @@ mod tests {
+         res
+     }
+ }
++
++// discovery activation run: no-change candidate

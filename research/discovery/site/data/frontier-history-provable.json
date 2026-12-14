@@ -1,0 +1,26 @@
+{
+  "base_commit": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+  "branch": "provable-season",
+  "frontiers": [
+    {
+      "campaign_digest": "00025b47f7e59fff8fac82a3d0441a77b0922da7091f007e71c53372ea3c9456",
+      "commit": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+      "job": null,
+      "parent": null,
+      "patch_sha256": null,
+      "ratio": 1.0,
+      "write_up": null
+    },
+    {
+      "campaign_digest": "8862a374d3d0305c7089cc4990d27e2fff7f0a1f8d771f2b4cc7f4731d691878",
+      "commit": "8d458c533ee01084140991d5b6e38f9961c3fe56",
+      "job": "056f162c-bd3e-451b-9529-0be809de9d71",
+      "parent": "1d7c6f752d286a765e4f551c976140c8ad7b024a",
+      "patch_sha256": "c8ff94fe684599e5d7c2e5e027e24526ae54a6fd7956be94f6342b9d15ac53d8",
+      "ratio": 0.7588200429443563,
+      "write_up": null
+    }
+  ],
+  "repository": "https://github.com/starknet-innovation/proving",
+  "schema": "provably.fast/frontier-history/1"
+}

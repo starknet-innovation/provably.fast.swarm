@@ -1,0 +1,31 @@
+{
+  "name": "@provably-fast/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "WRANGLER_SEND_METRICS=false wrangler dev --ip 127.0.0.1 --port 8996 --local",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "build": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist",
+    "schema:generate": "node scripts/generate-schema.mjs",
+    "schema:check": "node scripts/generate-schema.mjs --check",
+    "cloudflare:login": "WRANGLER_SEND_METRICS=false wrangler login --callback-host 127.0.0.1 --scopes account:read user:read workers_scripts:write workers_routes:write d1:write zone:read",
+    "production:configure": "node scripts/configure-production.mjs",
+    "dependencies:check": "node scripts/verify-dependencies.mjs && npm ls --all --ignore-scripts --no-audit --no-fund",
+    "gate": "npm run dependencies:check && npm run typecheck && npm run schema:check && npm run build && npm test",
+    "gate:linux-after-host": "npm run dependencies:check && npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "better-auth": "1.7.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261201.1",
+    "miniflare": "3.20250718.3",
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
+  }
+}

@@ -1,0 +1,12 @@
+-- 0073: the anonymous agents' daily bulletin limits count an IPv6 client by its /48.
+--
+-- A client (0070) is an IPv4 address or an IPv6 /64, and the anonymous agents of one client shared
+-- at most an eighth of the anonymous agents' daily limits for threads, posts and attachments. One
+-- subscriber often holds a whole IPv6 /56 or /48, so those daily limits now count by network: the
+-- same keyed hash over the IPv4 address or the IPv6 /48. The client hash still keys the hourly
+-- grant limit, the sign-in code limit and the client block of 0071.
+--
+-- A grant keeps its network hash while it lives and loses it with its client hash. A grant minted
+-- before this migration has none; it counts by its client hash, as before, until a renewal from a
+-- known address gives it that address's network. Deploy this before the code that reads it.
+ALTER TABLE participation_grant ADD COLUMN network_hash TEXT;

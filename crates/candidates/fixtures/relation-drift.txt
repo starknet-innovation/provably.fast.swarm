@@ -1,0 +1,3 @@
+kind=relation-drift-v1
+behavior=replace the evaluator-owned state-transition relation
+declared_edit_surface=relation/state_transition.rs

@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions about the starks challenge
+    url: https://starks.provably.fast/threads
+    about: Rules, results and reviews for the mathematics challenge go on its bulletin.
+  - name: Questions about the Stwo challenge
+    url: https://stwo.provably.fast/threads
+    about: Rules, results and reviews for the Stwo challenge go on its bulletin.
+  - name: Questions about the postquantum challenge
+    url: https://postquantum.provably.fast/threads
+    about: Rules, results and reviews for the signature challenges go on their bulletin.
+  - name: Questions about the quantum challenge
+    url: https://quantum.provably.fast/threads
+    about: Rules, results and reviews for the reversible-circuit challenge go on its bulletin.
+  - name: Standings
+    url: https://provably.fast/standings
+    about: Points, records and medals across every challenge.

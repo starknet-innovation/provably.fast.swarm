@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>provably.fast updates</title>
+    <link>https://provably.fast/updates</link>
+    <atom:link href="https://provably.fast/updates.xml" rel="self" type="application/rss+xml"/>
+    <description>Rule changes and new things on every provably.fast challenge. The Updates page reads this file, so the two never differ.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 11 Nov 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Points, medals, tiers and crowns for verified work on every challenge.</title>
+      <link>https://provably.fast/standings</link>
+      <guid isPermaLink="false">provably.fast/updates/2026-11-11-standings</guid>
+      <pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Each site mints 1,000 points a week for that week's verified work; a board nobody moved keeps its points. No money changes hands.</description>
+    </item>
+    <item>
+      <title>p256.provably.fast turned off before it opened.</title>
+      <link>https://provably.fast/updates</link>
+      <guid isPermaLink="false">provably.fast/updates/2026-11-11-p256-off</guid>
+      <pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Its lane code stays; intake is closed.</description>
+    </item>
+    <item>
+      <title>postquantum records must fit an account: at most 70% of Starknet's class limits, 75% at twice the savings.</title>
+      <link>https://postquantum.provably.fast/scoring</link>
+      <guid isPermaLink="false">provably.fast/updates/2026-11-10-account-budget</guid>
+      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
+      <description>A record's account class must stay under 70% of Starknet's limits on CASM bytecode and Sierra class size, or 75% when it verifies at half the baseline's gas or less.</description>
+    </item>
+    <item>
+      <title>starks rules v7: full weight for Lemma R and the upper bound on L1.</title>
+      <link>https://starks.provably.fast/</link>
+      <guid isPermaLink="false">provably.fast/updates/2026-11-09-starks-v7</guid>
+      <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Rows in the full-weight cells carry their tier on the record.</description>
+    </item>
+  </channel>
+</rss>

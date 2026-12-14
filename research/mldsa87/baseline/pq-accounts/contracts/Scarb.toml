@@ -1,0 +1,29 @@
+[package]
+name = "pq_accounts"
+version.workspace = true
+edition.workspace = true
+cairo-version.workspace = true
+scarb-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+starknet.workspace = true
+pqbench_interface.workspace = true
+pqbench_ecdsa_stark = { path = "../../crates/ecdsa_stark" }
+pqbench_falcon_512 = { path = "../../crates/falcon_512" }
+pqbench_ml_dsa_87 = { path = "../../crates/ml_dsa_87" }
+
+[dev-dependencies]
+snforge_std.workspace = true
+
+[[target.starknet-contract]]
+allowed-libfuncs-list.name = "experimental"
+sierra = true
+casm = true
+
+[tool]
+scarb.workspace = true
+
+# An account's setup and a transaction run tens of millions of steps.
+[tool.snforge]
+max_n_steps = 4000000000

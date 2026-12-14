@@ -1,0 +1,1455 @@
+{
+ "max_patch_bytes": 1048576,
+ "path_policy": {
+  "Cargo.lock": {
+   "base_blob": "4c3438e01c7b6dfb3fc171ad01cc7ef711dc5eb6",
+   "protected_regions": []
+  },
+  "crates/adapter/Cargo.toml": {
+   "base_blob": "1ec3911687066cf50c1a6f40f74db64a7271bb77",
+   "protected_regions": []
+  },
+  "crates/adapter/src/adapter.rs": {
+   "base_blob": "a8b0017eaf3b359fec76efb325ff1ef38b251526",
+   "protected_regions": [
+    [
+     58,
+     107
+    ]
+   ]
+  },
+  "crates/adapter/src/builtins.rs": {
+   "base_blob": "0deb294699bf873b7fb0277e2802e3b47fd4ed22",
+   "protected_regions": [
+    [
+     229,
+     395
+    ]
+   ]
+  },
+  "crates/adapter/src/decode.rs": {
+   "base_blob": "f1bb41e6a3e167ddb15fbaf4c78fc6ee057b741b",
+   "protected_regions": [
+    [
+     130,
+     149
+    ]
+   ]
+  },
+  "crates/adapter/src/lib.rs": {
+   "base_blob": "aa74b003b7766d4e8594a4d2be3f76e2faa94e71",
+   "protected_regions": [
+    [
+     21,
+     39
+    ]
+   ]
+  },
+  "crates/adapter/src/memory.rs": {
+   "base_blob": "5b8f70606a34f4eafa4051b37f50df600c4d64bb",
+   "protected_regions": [
+    [
+     318,
+     430
+    ]
+   ]
+  },
+  "crates/adapter/src/opcodes.rs": {
+   "base_blob": "cf37004fd5b2403ca7abda63e8d1fa08d3f6d5f8",
+   "protected_regions": [
+    [
+     697,
+     1287
+    ]
+   ]
+  },
+  "crates/adapter/src/relocator.rs": {
+   "base_blob": "87951ac4242126783b3abf27953aa714d956976e",
+   "protected_regions": [
+    [
+     164,
+     324
+    ]
+   ]
+  },
+  "crates/adapter/src/test_utils.rs": {
+   "base_blob": "37b6a9375498e3d2042d7d4f39725946829f9720",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/Cargo.toml": {
+   "base_blob": "378525105cee9add15326c9ba2540a8e271583f1",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/src/allocation.rs": {
+   "base_blob": "23dbae123629bd11b64532d2723c8f47e1c0c9c6",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/src/iter_mut.rs": {
+   "base_blob": "e0f48ae169febee8f3291768eda26a7c6ea86a85",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/src/iterable_field.rs": {
+   "base_blob": "f6e6293ef42e91adce9226bdd2a7867a37d2d3c9",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/src/lib.rs": {
+   "base_blob": "530af7c94c7e8c46eaeffc5bbf9852f96538dfab",
+   "protected_regions": []
+  },
+  "crates/air-utils-derive/src/par_iter.rs": {
+   "base_blob": "21931d92b4dfe6c2f1e39b59ac3ea376b5d40316",
+   "protected_regions": []
+  },
+  "crates/air-utils/Cargo.toml": {
+   "base_blob": "dd64475dbaacc79e1a9fe95d97b89a0391cafc5c",
+   "protected_regions": []
+  },
+  "crates/air-utils/src/lib.rs": {
+   "base_blob": "2ba8ddedce25d7f4b2c324cf9723e96ca2622dd3",
+   "protected_regions": [
+    [
+     14,
+     20
+    ]
+   ]
+  },
+  "crates/air-utils/src/lookup_data/mod.rs": {
+   "base_blob": "a43967acebd1ad13a30778e1f6c3f663003a049b",
+   "protected_regions": [
+    [
+     1,
+     158
+    ]
+   ]
+  },
+  "crates/air-utils/src/trace/component_trace.rs": {
+   "base_blob": "819e57319c8592b9c3a3cd92fd6a31ec231af2ae",
+   "protected_regions": [
+    [
+     134,
+     193
+    ]
+   ]
+  },
+  "crates/air-utils/src/trace/mod.rs": {
+   "base_blob": "6e44c90332b45aa38899a813542165ca8eb02d30",
+   "protected_regions": []
+  },
+  "crates/air-utils/src/trace/row_iterator.rs": {
+   "base_blob": "7f2608e70943785b819c5d65c323ef235b9e4d30",
+   "protected_regions": []
+  },
+  "crates/circuit_common/Cargo.toml": {
+   "base_blob": "c8437e667800b97849981e0b5af32869025ed7f8",
+   "protected_regions": []
+  },
+  "crates/circuit_common/src/finalize.rs": {
+   "base_blob": "946365f4bc11a247db6af15e4dad5761e1058514",
+   "protected_regions": []
+  },
+  "crates/circuit_common/src/preprocessed.rs": {
+   "base_blob": "85ca6d7aa2df45c83d23f0f594e2e768f7678cad",
+   "protected_regions": [
+    [
+     41,
+     81
+    ]
+   ]
+  },
+  "crates/circuit_prover/Cargo.toml": {
+   "base_blob": "385de0bb8d5d6e5cb26d8eb44a51536a149b8df7",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/circuit_components.rs": {
+   "base_blob": "b17bdbfcd423036edd2e8e562cf7befe6e48cc0b",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/blake_g_gate.rs": {
+   "base_blob": "1d878715c553614dab3de9119b8892b446ce646f",
+   "protected_regions": [
+    [
+     410,
+     437
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/eq.rs": {
+   "base_blob": "9f927173d9e06848b50660148614e34417196f6a",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/m_31_to_u_32.rs": {
+   "base_blob": "ca06c76cc1c15e9bdb2058688b027d436688e5d0",
+   "protected_regions": [
+    [
+     118,
+     145
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/mod.rs": {
+   "base_blob": "a557183f89ea22a9fe3afe7b034b2ba94f7e8c3c",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/prelude.rs": {
+   "base_blob": "12afdcc4a440b5f4b9fd59e61f0a6b7d185dc0f6",
+   "protected_regions": [
+    [
+     25,
+     27
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/qm_31_ops.rs": {
+   "base_blob": "a76e5ebe7942c719ecebf279827bc21498df9825",
+   "protected_regions": [
+    [
+     213,
+     240
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/range_check_16.rs": {
+   "base_blob": "5621606d62b6d9374388f3dce2235c491f00d509",
+   "protected_regions": [
+    [
+     59,
+     86
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/bitwise_xor_num_bits_12.rs": {
+   "base_blob": "4c586d441e127b6d1faefca10856910f0b532e02",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/bitwise_xor_num_bits_4.rs": {
+   "base_blob": "e5c366f4ba4d218527e7282780e656c21f67db41",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/bitwise_xor_num_bits_8.rs": {
+   "base_blob": "ba2321ec8fd476cc17bdb8475aeb057b7b10fecf",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/bitwise_xor_num_bits_8_b.rs": {
+   "base_blob": "29ee9b38948681eeb698f623f1a1decd2c487134",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/mod.rs": {
+   "base_blob": "7b372c2b755a0459f51dc52853b4b1f367cdfab7",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/split_16_low_part_size_12.rs": {
+   "base_blob": "a42b61c08eb3076d84f84e47f5ece853de6c8bd6",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/split_16_low_part_size_7.rs": {
+   "base_blob": "548f31920c2b9696b1549fb8ec3ded5150f10ffa",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/split_16_low_part_size_8.rs": {
+   "base_blob": "4888776752b175900db5bc2085f1842ededf617d",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/split_16_low_part_size_9.rs": {
+   "base_blob": "2b7f2102c704636c9f59c1858fb327d46634fefb",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/triple_sum_32.rs": {
+   "base_blob": "3bd63b28939aac3ef91fbed7837feab93c649f27",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/verify_triple_sum_32.rs": {
+   "base_blob": "0be87221205cee62978ab551cb0c0c58a1278a07",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/verify_xor_rot_32_r_7.rs": {
+   "base_blob": "423b3eba353a9fbe676128ebff8afc107a5153b7",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/verify_xor_rot_32_r_8.rs": {
+   "base_blob": "74c23d9ecb9fcc7f80b61bdd7d560c41dedf9a8e",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/xor_rot_32_r_12.rs": {
+   "base_blob": "2d86d02cd3ca052b83d6c53d6641d14a3f268e5f",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/subroutines/xor_rot_32_r_16.rs": {
+   "base_blob": "a0fc1cbd6d0b3848a4ebd05a82364aca2096b989",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/triple_xor.rs": {
+   "base_blob": "3d7f547e516a6c0b7325d014f3c854867bd06be8",
+   "protected_regions": [
+    [
+     289,
+     316
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/verify_bitwise_xor_12.rs": {
+   "base_blob": "58cb8f53edbc04b9442c26ac3fbf09588dadd6d9",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/components/verify_bitwise_xor_4.rs": {
+   "base_blob": "33f1653f57158bafffddfdf9fb23e5dd83ea8a50",
+   "protected_regions": [
+    [
+     69,
+     96
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/verify_bitwise_xor_7.rs": {
+   "base_blob": "9cc3687ec109ce8736cf1dae880615fe9a582160",
+   "protected_regions": [
+    [
+     69,
+     96
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/verify_bitwise_xor_8.rs": {
+   "base_blob": "695e45498ee5dee46bc063a946d71855e3a0a23f",
+   "protected_regions": [
+    [
+     82,
+     109
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/components/verify_bitwise_xor_9.rs": {
+   "base_blob": "018b3df6ee1b6f4e26955ced248aad48a5aaf536",
+   "protected_regions": [
+    [
+     69,
+     96
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_air/constraints_regression_test_values.rs": {
+   "base_blob": "bd2374027e8f8d953c15d8bdd0afdf33e8a29f3d",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/circuit_air/mod.rs": {
+   "base_blob": "9a49ea4583e2d8cb53b9b420dbc0b2dd04398d92",
+   "protected_regions": [
+    [
+     4,
+     6
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/circuit_hash.rs": {
+   "base_blob": "20616c80a1c9d13de775831df199f0872d1055eb",
+   "protected_regions": [
+    [
+     44,
+     95
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/lib.rs": {
+   "base_blob": "b1927be3cde74c0968ab0e50a8815dea7b6fdf97",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/prover.rs": {
+   "base_blob": "c2e6430bb0f0d92ab0cea240cea55d78fc592645",
+   "protected_regions": [
+    [
+     32,
+     48
+    ]
+   ]
+  },
+  "crates/circuit_prover/src/prover_test.rs": {
+   "base_blob": "0c4d9c79d98e5f97470a8ab5ec3c90d9079fafe7",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/test_utils.rs": {
+   "base_blob": "7893777ffa376c42f7d979acb0f70ed020281bf6",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/blake_g_gate.rs": {
+   "base_blob": "07987701ace1127465e1952876ffeee646a300b2",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/eq.rs": {
+   "base_blob": "fc975ddc394cb69de4c2593084d16b1be36b845c",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/m_31_to_u_32.rs": {
+   "base_blob": "38544b9247416d9e178d561b25f52461cc820a8f",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/mod.rs": {
+   "base_blob": "6eb5ef7e55fc8d46a2a22b5385832f06220dd243",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/prelude.rs": {
+   "base_blob": "8e3137f2ec308290050f93645013f24b65d7571f",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/qm31_ops.rs": {
+   "base_blob": "c18c218caa7f42e8565f232c4515b4e5a8e07b4a",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/range_check_16.rs": {
+   "base_blob": "17519c3e8c54c0128f881a35f950d2992c161e9c",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/triple_xor.rs": {
+   "base_blob": "9e34971c5544ef99664ef1f2990ec37f1a778e6a",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/verify_bitwise_xor_12.rs": {
+   "base_blob": "a358036ae654aaf07d61169f720453f54ce42ea4",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/verify_bitwise_xor_4.rs": {
+   "base_blob": "2e78032eeebbd7c2cf0cc933072d85045d347bb2",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/verify_bitwise_xor_7.rs": {
+   "base_blob": "daae1f04471559a67def3fe0b8cf96575fc7758f",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/verify_bitwise_xor_8.rs": {
+   "base_blob": "7e0077b92c21fed03c7666388178c78deb5a3f03",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/components/verify_bitwise_xor_9.rs": {
+   "base_blob": "dae2c01463ec9cacabe48dd94a7377db7ece4df6",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/mod.rs": {
+   "base_blob": "b34f915197e40ddb0135cece6090f615e0cbf932",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/trace.rs": {
+   "base_blob": "e479cfdcca59dd29e35c73844a679b7f69751c0a",
+   "protected_regions": []
+  },
+  "crates/circuit_prover/src/witness/utils.rs": {
+   "base_blob": "2cb20b6b8bf8e3680cd2b19e1edb8b64277447b1",
+   "protected_regions": []
+  },
+  "crates/circuits/Cargo.toml": {
+   "base_blob": "2ebd485602c450078907c3fbd08ec1c3f0688c46",
+   "protected_regions": []
+  },
+  "crates/circuits/src/blake.rs": {
+   "base_blob": "5ce325bf390e404b192711d6099b08d013385623",
+   "protected_regions": [
+    [
+     15,
+     40
+    ]
+   ]
+  },
+  "crates/circuits/src/circuit.rs": {
+   "base_blob": "c612c788411e213c8ed8efa988a86b6f038269a7",
+   "protected_regions": [
+    [
+     9,
+     18
+    ]
+   ]
+  },
+  "crates/common/Cargo.toml": {
+   "base_blob": "645d7f94d2e2af4909d51d1e2d7c701fcd50982c",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/bitwise_xor.rs": {
+   "base_blob": "9da990927a01a1dcb7b378ad3c1d415af9634495",
+   "protected_regions": [
+    [
+     64,
+     90
+    ]
+   ]
+  },
+  "crates/common/src/preprocessed_columns/blake.rs": {
+   "base_blob": "b12aeb7428e7c3aa194524dc2ae887600aac9e8e",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/felt_batch_inverse.rs": {
+   "base_blob": "c2bc2b6ca9f5ecee812a3e6191cb225429082890",
+   "protected_regions": [
+    [
+     27,
+     47
+    ]
+   ]
+  },
+  "crates/common/src/preprocessed_columns/mod.rs": {
+   "base_blob": "42a3aa5852cb5f55f6bd55fd821f2af27b0a43fb",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/pedersen.rs": {
+   "base_blob": "a3f7258a7d517b74427d3409dd6df3e3748bf045",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/poseidon.rs": {
+   "base_blob": "8d499e9d580321c73fea5b096b7c3f5a3d42ff0b",
+   "protected_regions": [
+    [
+     73,
+     108
+    ]
+   ]
+  },
+  "crates/common/src/preprocessed_columns/poseidon_round_keys.rs": {
+   "base_blob": "f6c6e460c5d257db2a7a558bf7e2f6e8b3f4d752",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/preprocessed_trace.rs": {
+   "base_blob": "a1513e3d5dcce677fc2b37d5ce49a5aa4cebec6b",
+   "protected_regions": [
+    [
+     400,
+     487
+    ]
+   ]
+  },
+  "crates/common/src/preprocessed_columns/preprocessed_utils.rs": {
+   "base_blob": "5b2e34cbd4e141cd4a1e3f3caeb485f8ae855341",
+   "protected_regions": []
+  },
+  "crates/common/src/preprocessed_columns/simd_prelude.rs": {
+   "base_blob": "5f803e63cb675152d6ebf2a0abf59e2bafa1eb7f",
+   "protected_regions": []
+  },
+  "crates/leaf_proof_format/Cargo.toml": {
+   "base_blob": "d6df49ddc998fe30232dc27941c770d47b3dcc5d",
+   "protected_regions": []
+  },
+  "crates/leaf_proof_format/src/lib.rs": {
+   "base_blob": "360e05837cec50139efb1a3f45e1312c1ddb776f",
+   "protected_regions": [
+    [
+     97,
+     142
+    ]
+   ]
+  },
+  "crates/privacy_prove/Cargo.toml": {
+   "base_blob": "0d15a067d0611332afe6a9e416b0e60d60f32d73",
+   "protected_regions": []
+  },
+  "crates/privacy_prove/src/consts.rs": {
+   "base_blob": "26078f9a546d778b49eb33df01748e4e8c062578",
+   "protected_regions": []
+  },
+  "crates/privacy_prove/src/lib.rs": {
+   "base_blob": "e6c79bac5056db989b058fb0f6746dbe45d477fd",
+   "protected_regions": [
+    [
+     2,
+     15
+    ]
+   ]
+  },
+  "crates/privacy_prove/src/tests.rs": {
+   "base_blob": "43ace0840129795b526552b31e82f27c75786d94",
+   "protected_regions": []
+  },
+  "crates/prover/Cargo.toml": {
+   "base_blob": "bb34183542dcc71370c4ff31f398507606ec1d18",
+   "protected_regions": []
+  },
+  "crates/prover/src/debug_tools/assert_constraints.rs": {
+   "base_blob": "5925fde1841b4c846130ebf7b41b245e2b8b1655",
+   "protected_regions": []
+  },
+  "crates/prover/src/debug_tools/mock_tree_builder.rs": {
+   "base_blob": "acd43f272387ee941c5614b2d6301f3170b159a5",
+   "protected_regions": [
+    [
+     70,
+     125
+    ]
+   ]
+  },
+  "crates/prover/src/debug_tools/mod.rs": {
+   "base_blob": "04c5d311c5a4843bc6b91ed90174c4ebd814b766",
+   "protected_regions": []
+  },
+  "crates/prover/src/debug_tools/relation_tracker.rs": {
+   "base_blob": "28523e4d4fa08becdf076bd2f87d0b9fabf2c1ed",
+   "protected_regions": []
+  },
+  "crates/prover/src/lib.rs": {
+   "base_blob": "e459917fcb54cc5d5665fa517dfc4fc0feacfc90",
+   "protected_regions": []
+  },
+  "crates/prover/src/prover.rs": {
+   "base_blob": "b0fe57dadcbf9bac708f0d420a14ccdf84e481ef",
+   "protected_regions": [
+    [
+     443,
+     553
+    ]
+   ]
+  },
+  "crates/prover/src/utils.rs": {
+   "base_blob": "ba6871782f87d8474b3015fe23bb1a45457727d2",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/builtins.rs": {
+   "base_blob": "3c955c84f3790807d2bce3136f729c4b63894eb8",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/cairo.rs": {
+   "base_blob": "db5179347760bfc49d9d4bc266fbcc10cfa5cec8",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/cairo_claim_generator.rs": {
+   "base_blob": "83ae937cc806e1a20e4b091c1a7641c2228b22ff",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/add_ap_opcode.rs": {
+   "base_blob": "f7009a6f1f89dfaa96789e9c34f29e409f1ac0d8",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/add_mod_builtin.rs": {
+   "base_blob": "e80ced2dc43cff28603c7d1bbdc4773876f32912",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/add_opcode.rs": {
+   "base_blob": "23875ae5a271a7584ad4de221d4b128da2b9b4c2",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/add_opcode_small.rs": {
+   "base_blob": "04decaeb509d1706fdd1df86ff3100ebaf536f2d",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/assert_eq_opcode.rs": {
+   "base_blob": "24c30d8c9de23bf3f8cb249a43d3a6790c737433",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/assert_eq_opcode_double_deref.rs": {
+   "base_blob": "a7cc611107bad50dbb45d7d477686c0219ede8b5",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/assert_eq_opcode_imm.rs": {
+   "base_blob": "6927fdcdc4b089fa1eef0e51b3cab1df22bb7f16",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/bitwise_builtin.rs": {
+   "base_blob": "3a866491566bebd703109a76fb9be78de344daab",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/blake_compress_opcode.rs": {
+   "base_blob": "21c9ad17cdf5425db3a0b57a3eec768609f22b9f",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/blake_g.rs": {
+   "base_blob": "e58254abed70e33a9398df4b28903da3dc99883a",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/blake_round.rs": {
+   "base_blob": "3dcb6dbe8ee26b0e67d7fab00ce11fbe7ba6e395",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/blake_round_sigma.rs": {
+   "base_blob": "88acf7ba7f77d11e50bbb847b412eee7b47ba630",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/call_opcode_abs.rs": {
+   "base_blob": "7c67454209d142ebed92baf371345d392ca206d4",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/call_opcode_rel_imm.rs": {
+   "base_blob": "09c092fdb9b9a5111296ce09b1ac51c5ea8c24f4",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/cube_252.rs": {
+   "base_blob": "a619055162bb44680232f7b435fbf83521ced33f",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/ec_op_builtin.rs": {
+   "base_blob": "f0e68623d4ee508e47db61229ab1ded6cddce4da",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jnz_opcode_non_taken.rs": {
+   "base_blob": "8040576b7cc3e703194f4bf7144fbbd058b97007",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jnz_opcode_taken.rs": {
+   "base_blob": "81a2d0c5e8501fd3d02a16710e811393cdac253d",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jump_opcode_abs.rs": {
+   "base_blob": "f3c6f942642032675a9d3dd32fbb26b499a251e5",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jump_opcode_double_deref.rs": {
+   "base_blob": "78420f7cc3b8d3726cb8ad1bcb40a0754c277636",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jump_opcode_rel.rs": {
+   "base_blob": "d9c63f286e6e1738e34525cfa6b54fd5b2050719",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/jump_opcode_rel_imm.rs": {
+   "base_blob": "09d197243abfb1498feba8e7a13e8c021d7cb6b3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/memory_address_to_id.rs": {
+   "base_blob": "a5947fc3c5e1aee7f8ef1043e7da5c55c1f9aeeb",
+   "protected_regions": [
+    [
+     224,
+     256
+    ]
+   ]
+  },
+  "crates/prover/src/witness/components/memory_id_to_big.rs": {
+   "base_blob": "0252d223dc9152d5148931da7d2279bbd7420667",
+   "protected_regions": [
+    [
+     569,
+     751
+    ]
+   ]
+  },
+  "crates/prover/src/witness/components/mod.rs": {
+   "base_blob": "4e1eb87dfdc072bd8c4a2a9c3a211931df51c02b",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/mul_mod_builtin.rs": {
+   "base_blob": "45caa386eb8f8750bd03aee83f38a812f70c748b",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/mul_opcode.rs": {
+   "base_blob": "7594fb035f209e6c0bf42f418b4c97ab180e1032",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/mul_opcode_small.rs": {
+   "base_blob": "b84775a769a72bc545aff752b6a181f983418f03",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/partial_ec_mul_window_bits_18.rs": {
+   "base_blob": "8ca3af0c4f551ef4a796518eae125d3b9ee81397",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/partial_ec_mul_window_bits_9.rs": {
+   "base_blob": "e35709bcfd1f9d133d05d620ddbf1f296c261342",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_aggregator_window_bits_18.rs": {
+   "base_blob": "0f1a21dd394ea3726838b379b286b80fef9e4514",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_aggregator_window_bits_9.rs": {
+   "base_blob": "f10799d75decd3baa2c221c7826dcb57b8317a5f",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_builtin.rs": {
+   "base_blob": "afdd95767392c931831465cbc8c1ce5c2eaa9c07",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_builtin_narrow_windows.rs": {
+   "base_blob": "81d8c5deb2f98ec60acfeedc8386ca24fc126e59",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_points_table_window_bits_18.rs": {
+   "base_blob": "3f170dc1fe297942f5064532ff8ea70ad18f757a",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/pedersen_points_table_window_bits_9.rs": {
+   "base_blob": "9d2a231af60357c71dddf40192abf2b36bcb3686",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/poseidon_3_partial_rounds_chain.rs": {
+   "base_blob": "0d1a39c4e20d8bfab0f202690929d6f08d6f86a6",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/poseidon_aggregator.rs": {
+   "base_blob": "8c24a6fc97c891fb88adb41cf2f1a5140b88628c",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/poseidon_builtin.rs": {
+   "base_blob": "33078fd70b083a5ccb9f080767cb21c299f1cfce",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/poseidon_full_round_chain.rs": {
+   "base_blob": "52d43902c1499ab314a56809d619c8309e317e46",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/poseidon_round_keys.rs": {
+   "base_blob": "a17cd89010a32a3f03a37719301e113eea9feff0",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/qm_31_add_mul_opcode.rs": {
+   "base_blob": "681c6dfbfa89fa5e9d74baa79de65f9c7b79433f",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check96_builtin.rs": {
+   "base_blob": "828cbea7285a4f06c139e94c57ff3eeacc50c4bf",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_11.rs": {
+   "base_blob": "ca180f000e1e29e69c9a403a7c7fe87a858e74e3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_12.rs": {
+   "base_blob": "0d95aa9d00aaaf89638c56dcab3acff5c71c18af",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_18.rs": {
+   "base_blob": "8ad28d6fcfa0b4df9883bb8951489903c087a501",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_20.rs": {
+   "base_blob": "94b89ed5b97578add33af1b1d2cd0cb26c16516c",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_252_width_27.rs": {
+   "base_blob": "fccc675b1e754a7fc0ce8876658c8fadb3f256f3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_3_3_3_3_3.rs": {
+   "base_blob": "840f80f0f93ba8bad0e846dd25a86cf47cd6df94",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_3_6_6_3.rs": {
+   "base_blob": "2bf6f09b565f7e454dfa869c7e53dd80c5f67e81",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_4_3.rs": {
+   "base_blob": "ef0db1b15e5f94bf47f6c45f29777628a275fbcb",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_4_4.rs": {
+   "base_blob": "5dd471a8b27df03b90de4e3ed21eacadcbd8890b",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_4_4_4_4.rs": {
+   "base_blob": "0d6761527e0a478ece091823c5c508518b3c33e9",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_6.rs": {
+   "base_blob": "3ffa1c3c31991b0ef28b035b13e68e3800667ebb",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_7_2_5.rs": {
+   "base_blob": "4eaba671cf095809ae8e1a59249aeab3d8e59a3f",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_8.rs": {
+   "base_blob": "347141d4ce7685548ad7ab358b2438812624a3d1",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_9_9.rs": {
+   "base_blob": "71a6254bc9f1cc7fc6538f5c0a1d905b3a3f2e19",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/range_check_builtin.rs": {
+   "base_blob": "2473a4ae510da3509bfbd18732a22d1e9aa2e3c3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/ret_opcode.rs": {
+   "base_blob": "f5d8ffa2fbdd87cd0f81491daa0d73c450a528ac",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/triple_xor_32.rs": {
+   "base_blob": "aa2080add8b9f35d30f57985f1de929f3bca9213",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_bitwise_xor_12.rs": {
+   "base_blob": "212c1c712bd51c15b23f208c213588371b55703d",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_bitwise_xor_4.rs": {
+   "base_blob": "9e1abedfa9f61ec2070a334a420c2ffd92004294",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_bitwise_xor_7.rs": {
+   "base_blob": "f9f90fc5458e9b39134a15deb4e0b49e0e7a83d0",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_bitwise_xor_8.rs": {
+   "base_blob": "a7fd0a1bcbd7ee205f72673557df715e83b01735",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_bitwise_xor_9.rs": {
+   "base_blob": "3d8c95952923e4c626d8a1ad7ef43931a7e672a7",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/components/verify_instruction.rs": {
+   "base_blob": "45641069e318bf652293ac220be3a8db76df7fa6",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/fast_deduction/blake.rs": {
+   "base_blob": "f2a5852d1c2188ffec15aaadd27a2107ef93991a",
+   "protected_regions": [
+    [
+     145,
+     282
+    ]
+   ]
+  },
+  "crates/prover/src/witness/fast_deduction/ec_op.rs": {
+   "base_blob": "99b95fbbd1194fa21642b590d73d109eea944a63",
+   "protected_regions": [
+    [
+     87,
+     195
+    ]
+   ]
+  },
+  "crates/prover/src/witness/fast_deduction/mod.rs": {
+   "base_blob": "be880c4d84528e935ec26fdac935cc4da7ac6a8c",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/fast_deduction/pedersen.rs": {
+   "base_blob": "ebc66c2385d5f1b42a1d1c0a9f0593364d28bf55",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/fast_deduction/poseidon.rs": {
+   "base_blob": "18d024277a3c3c224a29d3a1f04adfbc84bac461",
+   "protected_regions": [
+    [
+     150,
+     431
+    ]
+   ]
+  },
+  "crates/prover/src/witness/mod.rs": {
+   "base_blob": "fb18e3c76bccb73c60292a30777968331023d264",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/opcodes.rs": {
+   "base_blob": "9df41f89c1954160cb01d6138ff7400fbba11dd9",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/prelude.rs": {
+   "base_blob": "8cf3a2dbb526a7edaa3753c23c7b87571509cc65",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/preprocessed_trace.rs": {
+   "base_blob": "6adc5d56ec1bc437c35d7045eca780f40a6317d3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/range_checks.rs": {
+   "base_blob": "ab2c15dc3a84c377420fcecd9a57fb13940a61f3",
+   "protected_regions": []
+  },
+  "crates/prover/src/witness/utils.rs": {
+   "base_blob": "0aac613754325c57bc6bcb5cafd95cdb06fa8b06",
+   "protected_regions": [
+    [
+     281,
+     368
+    ]
+   ]
+  },
+  "crates/stwo/Cargo.toml": {
+   "base_blob": "26f91ea8ceac264f261492701ddca84056f5dcbe",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/air/accumulation.rs": {
+   "base_blob": "8b71e059681c968c8eb8ddfd973c04d8c0641c4f",
+   "protected_regions": [
+    [
+     215,
+     312
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/air/component_prover.rs": {
+   "base_blob": "699fbef894363764f33eb33ba7dc04b5e3d1d964",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/air/mod.rs": {
+   "base_blob": "178dc9f0a1d701fcd47a17147b078e1099f2cbab",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/mod.rs": {
+   "base_blob": "0d46d7f9e8e5927be57ec49950a0f1ce81e53427",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/accumulation.rs": {
+   "base_blob": "057d6f228b9030ece047ba12f3945551539916e7",
+   "protected_regions": [
+    [
+     81,
+     146
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/batch_inverse.rs": {
+   "base_blob": "594b0a31a54e3762f0556c6d62b433658cb529d6",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/bit_reverse.rs": {
+   "base_blob": "3750002250650fef801497c23542ac3e0dedf8d4",
+   "protected_regions": [
+    [
+     144,
+     205
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/blake2s.rs": {
+   "base_blob": "d9c7e84e51f1506c69429f33c7c849f04d49f22d",
+   "protected_regions": [
+    [
+     409,
+     499
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/blake2s_lifted.rs": {
+   "base_blob": "835b2f1f31b8abf43d4d298db6087d7a47abff9c",
+   "protected_regions": [
+    [
+     350,
+     426
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/circle.rs": {
+   "base_blob": "228c1cf64b62a809d6bcee19022bac645aab7101",
+   "protected_regions": [
+    [
+     604,
+     887
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/cm31.rs": {
+   "base_blob": "b7f8095506c3a804e9655628f1e2b42142273f29",
+   "protected_regions": [
+    [
+     236,
+     353
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/column.rs": {
+   "base_blob": "c421a10497be4b5e1eb5beae8f996aeee64681ff",
+   "protected_regions": [
+    [
+     754,
+     879
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/conversion.rs": {
+   "base_blob": "6d3f2a0d0cb1f24d6b03d9f36137acc1a76850e4",
+   "protected_regions": [
+    [
+     86,
+     117
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/domain.rs": {
+   "base_blob": "39ce9c00d59710629e6df140c4f07f11b9324f24",
+   "protected_regions": [
+    [
+     92,
+     136
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fft/ifft.rs": {
+   "base_blob": "998ce93d1ccbbb6e25875222ed844095ba0cc8c4",
+   "protected_regions": [
+    [
+     528,
+     701
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fft/mod.rs": {
+   "base_blob": "469ee98724df8ca97ec5c7a8040c6002f1645a07",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/fft/rfft.rs": {
+   "base_blob": "b522d7633f327e87e3bd6ada1bbe2713c6a4af60",
+   "protected_regions": [
+    [
+     547,
+     723
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/fri.rs": {
+   "base_blob": "4ac6b7fed6b26374964e4b9c43b1888b1401575f",
+   "protected_regions": [
+    [
+     294,
+     390
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/grind.rs": {
+   "base_blob": "cef08afdd6cb7dcd0a7eb351bc44fc2f93b8ea70",
+   "protected_regions": [
+    [
+     203,
+     259
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/keccak256.rs": {
+   "base_blob": "04b8187b9cac56d6b09874b0b25b329a635889f3",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/keccak256_permutation.rs": {
+   "base_blob": "51837068ceb1ead9cafb492726170732578da5e7",
+   "protected_regions": [
+    [
+     104,
+     192
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/gkr.rs": {
+   "base_blob": "c1f0dd38c4f896867bea4091274ac1b3cdafb5b9",
+   "protected_regions": [
+    [
+     452,
+     597
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/mle.rs": {
+   "base_blob": "9211e62aa31bfee3a8bf324503ff44274f988d72",
+   "protected_regions": [
+    [
+     92,
+     131
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/lookups/mod.rs": {
+   "base_blob": "34395e9851d165d7937de3f2b6588fac610fae78",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/m31.rs": {
+   "base_blob": "4d662ccbebe3850af5ef6930641cb189f842870e",
+   "protected_regions": [
+    [
+     634,
+     739
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/mod.rs": {
+   "base_blob": "c81113b49595283b3cdfdf9f2ae40ea30065b65d",
+   "protected_regions": [
+    [
+     14,
+     41
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/poseidon252.rs": {
+   "base_blob": "e8464007759dce8c63ebfa2f354abc8357ca385f",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/backend/simd/poseidon252_lifted.rs": {
+   "base_blob": "9ba953e2478865a0a8549a3180214af932736acb",
+   "protected_regions": [
+    [
+     129,
+     212
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/prefix_sum.rs": {
+   "base_blob": "6f2f868ed2f7391749f9625afb1695d630477d68",
+   "protected_regions": [
+    [
+     151,
+     197
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/qm31.rs": {
+   "base_blob": "dc8ef880d527b04d0ebb495ea3361f4ecbb94a16",
+   "protected_regions": [
+    [
+     384,
+     509
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/quotients.rs": {
+   "base_blob": "709e1b702fb0e0e1aa6f83ec76e737946ddc9783",
+   "protected_regions": [
+    [
+     285,
+     382
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/utils.rs": {
+   "base_blob": "dac1614bf04a23fef2e7173530ffe16bea445442",
+   "protected_regions": [
+    [
+     159,
+     184
+    ],
+    [
+     187,
+     244
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/backend/simd/very_packed_m31.rs": {
+   "base_blob": "9ae97d102a6cc665fd22d2384abee43be36f7cb4",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/channel/logging_channel.rs": {
+   "base_blob": "9dd0b47b1888a0aaeb01f9ac531acb3a0c280c2b",
+   "protected_regions": [
+    [
+     113,
+     156
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/channel/mod.rs": {
+   "base_blob": "c0ddf898736ddfc90f4dd8a9564667e4e4d056e0",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/fri.rs": {
+   "base_blob": "a812de40b4da2dc951c77726b65770d7a3f812f3",
+   "protected_regions": [
+    [
+     429,
+     610
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/line.rs": {
+   "base_blob": "0307724184e38b7f7b8e194b66731dd7222a879a",
+   "protected_regions": [
+    [
+     101,
+     159
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/gkr_prover.rs": {
+   "base_blob": "9187f0857e7f070075a1a4db31f7c38d4d7a998b",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/lookups/mle.rs": {
+   "base_blob": "0af785af1d0d5ee9a378d23be50d7721bcb359ca",
+   "protected_regions": [
+    [
+     67,
+     106
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/mod.rs": {
+   "base_blob": "8f7351a96aff265f7e404b8edb73b3be50991c25",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/lookups/sumcheck.rs": {
+   "base_blob": "0221a217c2a9eda51769d12e0496f6d5bbfabdac",
+   "protected_regions": [
+    [
+     196,
+     284
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/lookups/utils.rs": {
+   "base_blob": "615599ef0e4ca82e74b87c0bb1900d2c242859ba",
+   "protected_regions": [
+    [
+     223,
+     299
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/mempool.rs": {
+   "base_blob": "fab951c30fd76548c60d1127c2b77b936f4e8a06",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/mod.rs": {
+   "base_blob": "2adf423bbd2ff5307cd5e7d8541e3d312228251d",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/pcs/mod.rs": {
+   "base_blob": "9cb14c2aa131fea5df4cb176f853fc44e98a42a6",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/pcs/quotient_ops.rs": {
+   "base_blob": "124addecae1f9e2aad5a8c46ddcc9c30e4e148f0",
+   "protected_regions": [
+    [
+     162,
+     343
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/evaluation.rs": {
+   "base_blob": "98e1adfc292e40bcfdb9a995c608cbabcbf8ca5d",
+   "protected_regions": [
+    [
+     166,
+     188
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/mod.rs": {
+   "base_blob": "dc87eec763a2779c91e0cc4e66cdf3f334103fac",
+   "protected_regions": [
+    [
+     11,
+     50
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/ops.rs": {
+   "base_blob": "26d458f6ba25e7497f4e7c4ccb2156159b9c5395",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/poly/circle/poly.rs": {
+   "base_blob": "99b7dda3c871c3b4577823c8e783029e7e679d60",
+   "protected_regions": [
+    [
+     73,
+     103
+    ],
+    [
+     105,
+     119
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/circle/secure_poly.rs": {
+   "base_blob": "9a71bf4be28fa771a8ab15129d1a37263168d021",
+   "protected_regions": [
+    [
+     144,
+     176
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/poly/mod.rs": {
+   "base_blob": "d0b4530bbc20ea76326c95c562f4f6299c0cd9ae",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/poly/twiddles.rs": {
+   "base_blob": "c256d1065c0df560c4abbf5958d7a5bcd849f1f6",
+   "protected_regions": [
+    [
+     79,
+     135
+    ]
+   ]
+  },
+  "crates/stwo/src/prover/secure_column.rs": {
+   "base_blob": "a77f522038f8752f12fe7bcd8b050332b78d786e",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/mod.rs": {
+   "base_blob": "6e45c7c73ce6fb74480e9e19abc8f3ad08d2274a",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/ops.rs": {
+   "base_blob": "d1c7871648ded5fda1ec4331d6a1c20709ec38e3",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs/prover.rs": {
+   "base_blob": "fbbbf574d24673d9e86f757d5e0a77a8d6d2662c",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/mod.rs": {
+   "base_blob": "6e45c7c73ce6fb74480e9e19abc8f3ad08d2274a",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/ops.rs": {
+   "base_blob": "626926461160105c0ffa41bde0b4d18646551553",
+   "protected_regions": []
+  },
+  "crates/stwo/src/prover/vcs_lifted/prover.rs": {
+   "base_blob": "f6ed054f923289b9b6f9abc7f49444119d0521a2",
+   "protected_regions": [
+    [
+     169,
+     313
+    ]
+   ]
+  }
+ },
+ "policy_id": "stwo-prover-tier3-internal-v1",
+ "rules": {
+  "changed_file_status": "MODIFIED_OR_NEW_REGULAR_FILE",
+  "detached_work": "ZERO_NET_NEW_DETACHED_EXECUTION_IDENTIFIERS",
+  "manifests": "WORKSPACE_DEPENDENCIES_ONLY_LOCKED_PACKAGES_UNCHANGED",
+  "protected_regions": "BASE_CFG_TEST_REGIONS",
+  "token_patterns": [
+   "unsafe",
+   "target_feature(",
+   "spawn",
+   "spawn_fifo",
+   "spawn_broadcast",
+   "spawn_unchecked",
+   "build_global",
+   "build_scoped",
+   "pthread_create",
+   "fork",
+   "vfork",
+   "posix_spawn"
+  ],
+  "unsafe_tokens": "ZERO_NET_NEW_EXECUTABLE_TOKENS"
+ },
+ "schema": "provably.fast/internal-source-policy/v1",
+ "surface": {
+  "excluded": [
+   "crates/stwo/src/prover/backend/cpu/",
+   "crates/stwo/src/prover/backend/simd/blake2s_ref.rs",
+   "crates/stwo/src/prover/lookups/gkr_verifier.rs",
+   "crates/prover/src/witness/components/generic_opcode.rs",
+   "crates/prover/src/witness/components/partial_ec_mul_generic.rs"
+  ],
+  "file_count": 247,
+  "manifests": [
+   "crates/adapter/Cargo.toml",
+   "crates/air-utils/Cargo.toml",
+   "crates/air-utils-derive/Cargo.toml",
+   "crates/circuit_common/Cargo.toml",
+   "crates/circuit_prover/Cargo.toml",
+   "crates/circuits/Cargo.toml",
+   "crates/common/Cargo.toml",
+   "crates/leaf_proof_format/Cargo.toml",
+   "crates/privacy_prove/Cargo.toml",
+   "crates/prover/Cargo.toml",
+   "crates/stwo/Cargo.toml",
+   "Cargo.lock"
+  ],
+  "roots": [
+   "crates/stwo/src/prover/",
+   "crates/prover/src/",
+   "crates/circuit_prover/src/",
+   "crates/privacy_prove/src/",
+   "crates/adapter/src/",
+   "crates/air-utils/src/",
+   "crates/air-utils-derive/src/",
+   "crates/leaf_proof_format/src/",
+   "crates/circuits/src/circuit.rs",
+   "crates/circuits/src/blake.rs",
+   "crates/circuit_common/src/preprocessed.rs",
+   "crates/circuit_common/src/finalize.rs",
+   "crates/common/src/preprocessed_columns/"
+  ]
+ },
+ "truth_label": "INTERNAL_STATIC_SOURCE_POLICY_NOT_AN_EVALUATION",
+ "upstream": {
+  "commit": "dd1787bc9748f0afbbede34f47f91bbef64f6f6d",
+  "repository": "https://github.com/starkware-libs/proving.git",
+  "toolchain": "nightly-2026-01-15",
+  "tree": "22505ecee8195e1a3b0800b5b2724c9bc10d1c36"
+ }
+}
